@@ -173,6 +173,33 @@ class EntidadPoliticaHistorica(models.Model):
         return self.nombre
 
 
+class BanderaHistorica(models.Model):
+    """Una bandera de una entidad, con los años en que se usó. La crea descargar_banderas, desde Wikidata
+    y desde las que se cargan a mano en data/banderas_manuales/: se puede regenerar, no va al respaldo."""
+
+    WIKIDATA = 'wikidata'
+    MANUAL = 'manual'
+    ORIGENES = [(WIKIDATA, 'Wikidata'), (MANUAL, 'A mano')]
+
+    entidad = models.ForeignKey(EntidadPoliticaHistorica, on_delete=models.CASCADE, related_name='banderas')
+    desde = models.IntegerField(null=True, blank=True, help_text='Primer año en que se usó; vacío si no consta.')
+    hasta = models.IntegerField(null=True, blank=True,
+                                help_text='Último año en que se usó; vacío si sigue o no consta.')
+    archivo = models.CharField(max_length=100, help_text='Nombre del archivo dentro de BANDERAS_DIR.')
+    origen = models.CharField(max_length=10, choices=ORIGENES)
+    fuente = models.URLField(max_length=500, blank=True, help_text='De dónde salió la imagen.')
+    licencia = models.CharField(max_length=100, blank=True)
+    autor = models.CharField(max_length=300, blank=True)
+
+    class Meta:
+        ordering = ['entidad', 'desde']
+        verbose_name = 'bandera histórica'
+        verbose_name_plural = 'banderas históricas'
+
+    def __str__(self):
+        return f'Bandera de {self.entidad} ({self.desde or "?"}–{self.hasta or ""})'
+
+
 class EntidadEpoca(models.Model):
     """Una entidad en un año con snapshot: dónde va su nombre en el mapa y con qué aguada se pinta.
     Lo calcula cruzar_historia a partir de la geometría de historical-basemaps (GPL): queda en la base,

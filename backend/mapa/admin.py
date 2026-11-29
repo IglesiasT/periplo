@@ -1,6 +1,7 @@
 from django.contrib import admin
 
 from .models import (
+    BanderaHistorica,
     EntidadPoliticaHistorica,
     FichaRegion,
     Marca,
@@ -65,6 +66,15 @@ class EntidadPoliticaHistoricaAdmin(admin.ModelAdmin):
     list_display = ['nombre', 'nombre_es']
     search_fields = ['nombre', 'nombre_es']
     readonly_fields = ['nombre_es']  # sale de data/entidades_es.json
+
+
+@admin.register(BanderaHistorica)
+class BanderaHistoricaAdmin(admin.ModelAdmin):
+    # Las crea descargar_banderas: se corrigen en data/, no acá.
+    list_display = ['entidad', 'desde', 'hasta', 'origen', 'licencia']
+    list_filter = ['origen']
+    search_fields = ['entidad__nombre', 'entidad__nombre_es']
+    readonly_fields = ['entidad', 'desde', 'hasta', 'archivo', 'origen', 'fuente', 'licencia', 'autor']
 
 
 @admin.register(RegionEpoca)

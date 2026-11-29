@@ -26,3 +26,4 @@ urlpatterns = [
 
 # En desarrollo Django sirve las fotos subidas (en producción lo haría el servidor web).
 urlpatterns += static(settings.MEDIA_URL, document_root=settings.MEDIA_ROOT)
+urlpatterns += static(settings.BANDERAS_URL, document_root=settings.BANDERAS_DIR)

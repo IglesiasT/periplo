@@ -149,6 +149,16 @@ export interface Epoca {
   rotulos: { entidad: string; lon: number; lat: number; area_km2: number }[]
   /** Qué aguada del tema le toca a cada entidad: distinta de la de sus vecinas (lo calcula el backend). */
   tonos: Record<string, number>
+  /** La bandera que usaba cada entidad ese año, si se conoce. La sirve Django (ver descargar_banderas). */
+  banderas: Record<string, BanderaHistorica>
+}
+
+export interface BanderaHistorica {
+  url: string
+  /** De dónde salió la imagen (su página en Commons), para el crédito. */
+  fuente: string
+  licencia: string
+  autor: string
 }
 
 export interface Foto {

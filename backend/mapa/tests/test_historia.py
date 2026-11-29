@@ -6,7 +6,7 @@ import pandas as pd
 from django.test import SimpleTestCase
 from rest_framework.test import APITestCase
 
-from ..models import EntidadEpoca, EntidadPoliticaHistorica, Region, RegionEpoca, Visita
+from ..models import BanderaHistorica, EntidadEpoca, EntidadPoliticaHistorica, Region, RegionEpoca, Visita
 
 
 class DescargarHistoriaTests(SimpleTestCase):
@@ -195,6 +195,17 @@ class EpocasApiTests(APITestCase):
                                                'area_km2': 4_000_000})
         self.assertEqual(datos['tonos'], {'Viceroyalty of the Río de la Plata': 0, 'Island tribes': 3})
         self.assertEqual(datos['nombres']['Island tribes'], 'Tribus isleñas')
+
+    def test_la_bandera_que_usaba_cada_entidad_ese_anio(self):
+        rio = EntidadPoliticaHistorica.objects.get(nombre='Viceroyalty of the Río de la Plata')
+        BanderaHistorica.objects.create(entidad=rio, desde=1776, hasta=1814, archivo='cruz.svg', origen='wikidata',
+                                        licencia='Public domain', autor='Alguien')
+        BanderaHistorica.objects.create(entidad=rio, desde=1815, archivo='otra.svg', origen='wikidata')
+
+        banderas = self.client.get('/api/historia/1800/').data['banderas']
+        # Perú no tiene ninguna: no aparece.
+        self.assertEqual(banderas, {'Viceroyalty of the Río de la Plata': {
+            'url': '/banderas-historicas/cruz.svg', 'fuente': '', 'licencia': 'Public domain', 'autor': 'Alguien'}})
 
     def test_nombres_en_castellano_desde_el_json(self):
         from ..epocas import aplicar_nombres_es

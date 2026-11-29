@@ -77,6 +77,7 @@ Lo que se pinta sale de dos fuentes que pueden no coincidir: las **visitas** (de
 - **`EntidadPoliticaHistorica`**: imperio, reino, estado o cultura que aparece en los snapshots históricos.
   - `nombre`: tal cual viene en historical-basemaps; identifica a la entidad en todos los años
   - `nombre_es`: opcional, sale de `backend/data/entidades_es.json`
+- **`BanderaHistorica`**: una bandera de una entidad, con los años en que se usó (`desde`, `hasta`), su archivo, origen (Wikidata o a mano), licencia y autor. Ver "Banderas históricas" más abajo.
 - **`EntidadEpoca`**: cada entidad en cada año; lo calcula `cruzar_historia` desde la geometría de historical-basemaps (GPL), así que queda en la base y no en el repo.
   - `anio`, `entidad`: FK
   - `lon`, `lat`: dónde va su nombre en el mapa (centro visual de su parte más grande)
@@ -151,6 +152,12 @@ Lo que se pinta sale de dos fuentes que pueden no coincidir: las **visitas** (de
    - Ejemplos de logros: "las 24 jurisdicciones argentinas", "todos los sucesores de la URSS", "las dos orillas del Bósforo".
    - Una ruta histórica es un logro con un objetivo por etapa: "La Campaña Libertadora" sigue a San Martín de Mendoza a Guayaquil.
 
+6. Banderas históricas (`mapa/banderas_historicas.py`): mirando un año, el popup y la lista de entidades pisadas muestran la bandera que usaba cada entidad ese año, con el filtro del tema y el autor y la licencia al pasar el mouse. No van en la lámina ni como íconos en el mapa.
+   - `vincular_wikidata` une cada entidad con su ítem de Wikidata en `backend/data/entidades_wikidata.json`, editable a mano: un ítem, `null`, o tramos `[{"qid", "desde", "hasta"}]` cuando la entidad cambió de estado (Baviera electorado → reino).
+   - `descargar_banderas` trae de Wikidata las banderas de cada ítem con sus fechas y las imágenes de Commons, y las deja en `backend/banderas/` (fuera del repo y del respaldo: se pueden volver a bajar). Un SVG chico queda tal cual; lo demás pasa a WebP de 64 px de alto. Lo ya bajado no se baja de nuevo. Al final lista las entidades que se quedan sin bandera en algún año.
+   - Las que faltan se cargan a mano en `backend/data/banderas_manuales/` (sí va al repo; ver su `LEEME.md`) y se aplican con `descargar_banderas --solo-manuales`. En los años que cubre, una bandera a mano gana.
+   - Django las sirve en `/banderas-historicas/` (no `/banderas/`, que son las de hoy y las sirve Vite).
+
 **Ojo:** las fronteras de historical-basemaps son aproximadas y no cubren todos los años. Sirven para un diario personal, no como fuente académica.
 
 ## MVP de arranque
@@ -185,5 +192,6 @@ Antes de dar algo por terminado, tiene que pasar entero.
 - **GADM:** descartado para los datos que se commitean. Su licencia es solo para uso no comercial y prohíbe redistribuir.
 - **historical-basemaps:** fronteras históricas.
 - **flag-icons** (MIT): banderas de los países. `npm run banderas` las copia a `frontend/public/banderas/` con el código del mapa (`ARG.svg`), usando el `iso_a2` que `descargar_natural_earth` deja en `paises.geojson`, y escribe la lista en `src/banderasDisponibles.ts`. Los países sin ISO (Somalilandia, Bir Tawil) quedan sin bandera.
+- **Wikidata y Wikimedia Commons:** de qué ítem es cada entidad y sus banderas con fechas. Cada imagen trae su licencia y autor de Commons, que se muestran con ella. No se commitean: las baja `descargar_banderas`.
 - **Nominatim:** geocodificación, si hace falta.
 - **API de Notion:** base Destinations del Travel Planner.

@@ -16,7 +16,7 @@ const viaje = {
 } as Viaje
 
 const epoca = (pisadas: string[]): Epoca => ({
-  anio: 1815, regiones: {}, nombres: { 'Spanish Empire': 'Imperio español' }, rotulos: [], tonos: {},
+  anio: 1815, regiones: {}, nombres: { 'Spanish Empire': 'Imperio español' }, rotulos: [], tonos: {}, banderas: {},
   pisadas: pisadas.map((entidad) => ({ entidad, regiones: [] })),
 })
 

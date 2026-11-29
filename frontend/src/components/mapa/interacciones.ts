@@ -3,7 +3,7 @@ import type { GeoJSONSource } from 'maplibre-gl'
 import type { Point } from 'geojson'
 import { paisConBandera, urlBandera } from '../../banderas'
 import { ETIQUETAS_ESTADO } from '../../etiquetas'
-import { nombreEntidad } from '../../historia'
+import { creditoBandera, nombreEntidad } from '../../historia'
 import type { Epoca, EstadoRegion } from '../../types'
 import { CAPAS_FOTOS, capasConsultables, type Lente, provinciasComoPaises } from './estilo'
 import { htmlPopupEntidad, htmlPopupFoto, htmlPopupRegion } from './popup'
@@ -51,18 +51,22 @@ export function conectarInteracciones(map: maplibregl.Map, estado: () => EstadoI
     const visita = feature.state.estado as EstadoRegion | undefined
     const original = epoca?.regiones[codigo]
     map.getCanvas().style.cursor = alClickearRegion ? 'crosshair' : 'pointer'
+    const banderaEpoca = original ? epoca?.banderas[original] : undefined
     // De lejos en un año se ve la entidad, no la provincia de hoy: solo su nombre y si la pisé.
     const html = epoca && comoPais()
       ? htmlPopupEntidad({
         nombre: original ? nombreEntidad(original, epoca) : 'Sin entidad en este mapa',
+        bandera: banderaEpoca?.url,
+        credito: banderaEpoca && creditoBandera(banderaEpoca),
         pisada: Boolean(original && epoca.pisadas.some((p) => p.entidad === original)),
         marcando: Boolean(alClickearRegion),
       })
       : htmlPopupRegion({
         nombre: String(feature.properties.nombre),
         // Un país, la suya; una provincia, la de su país (`padre`). Los departamentos no saben su país.
-        // En un año no: la bandera de hoy no es la de la entidad que ocupaba la región.
-        bandera: epoca ? null : urlBandera(paisConBandera([codigo, feature.properties.padre])),
+        // En un año, la de la entidad que ocupaba la región ese año, no la de hoy.
+        bandera: epoca ? banderaEpoca?.url : urlBandera(paisConBandera([codigo, feature.properties.padre])),
+        credito: epoca && (banderaEpoca ? creditoBandera(banderaEpoca) : ''),
         entidad: epoca && (original ? nombreEntidad(original, epoca) : 'Sin entidad en este mapa'),
         detalle: visita ? ETIQUETAS_ESTADO[visita] : 'Sin visitar',
         marcando: Boolean(alClickearRegion),
