@@ -10,6 +10,7 @@ For the full list of settings and their values, see
 https://docs.djangoproject.com/en/5.2/ref/settings/
 """
 
+import mimetypes
 import os
 from datetime import date
 from pathlib import Path
@@ -134,6 +135,13 @@ STATIC_URL = 'static/'
 # Archivos subidos (fotos). backend/media/ está en el .gitignore: las fotos no van al repo.
 MEDIA_URL = '/media/'
 MEDIA_ROOT = BASE_DIR / 'media'
+
+# Banderas históricas (ver mapa/banderas_historicas.py). Las genera descargar_banderas: fuera del repo y del respaldo.
+# No /banderas/: ahí van las de los países de hoy, que sirve Vite desde frontend/public/.
+BANDERAS_URL = '/banderas-historicas/'
+BANDERAS_DIR = BASE_DIR / 'banderas'
+# Windows no siempre sabe qué es un .webp y Django lo serviría como application/octet-stream.
+mimetypes.add_type('image/webp', '.webp')
 
 # Default primary key field type
 # https://docs.djangoproject.com/en/5.2/ref/settings/#default-auto-field

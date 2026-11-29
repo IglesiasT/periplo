@@ -1,5 +1,5 @@
 import type { Tema } from './tema'
-import type { Epoca } from './types'
+import type { BanderaHistorica, Epoca } from './types'
 
 /** 1800 → "1800", -500 → "500 a. C.". */
 export function formatearAnio(anio: number): string {
@@ -9,6 +9,12 @@ export function formatearAnio(anio: number): string {
 /** Nombre para mostrar: en castellano si está traducido, si no tal cual viene en historical-basemaps. */
 export function nombreEntidad(entidad: string, epoca: Epoca): string {
   return epoca.nombres[entidad] ?? entidad
+}
+
+/** El crédito de una bandera histórica, para el texto al pasar el mouse: "Bandera: autor · licencia". */
+export function creditoBandera({ autor, licencia }: BanderaHistorica): string {
+  const partes = [autor, licencia].filter(Boolean)
+  return partes.length ? `Bandera: ${partes.join(' · ')}` : 'Bandera'
 }
 
 /** Color de la entidad: la aguada de su tono, distinta de la de sus vecinas (lo reparte cruzar_historia).

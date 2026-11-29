@@ -80,7 +80,7 @@ describe('colores', () => {
   it('el relleno de una época usa la tierra y las aguadas del tema', () => {
     const epoca: Epoca = {
       anio: 1800, regiones: { 'AR-A': 'Spain', 'PE-CUS': 'Peru' }, nombres: {}, pisadas: [], rotulos: [],
-      tonos: {},
+      tonos: {}, banderas: {},
     }
     const relleno = rellenoHistorico(epoca, marcado)
     expect(coloresDe(relleno).filter((c) => !delTema.has(c))).toEqual([])
@@ -256,6 +256,7 @@ describe('rótulos de la época', () => {
       { entidad: 'Mapuche', lon: -71, lat: -39, area_km2: 200_000 },
     ],
     tonos: {},
+    banderas: {},
   }
 
   it('el estilo tiene su source vacía y su capa, oculta hasta que se elige un año', () => {

@@ -814,6 +814,12 @@ textarea {
   filter: var(--filtro-bandera);
 }
 
+/* Las históricas no tienen una proporción fija: Nepal, Suiza, los estandartes medievales. */
+.bandera.historica {
+  aspect-ratio: auto;
+  max-width: 2.2em;
+}
+
 .maplibregl-popup-content .bandera {
   height: 0.75em;
 }

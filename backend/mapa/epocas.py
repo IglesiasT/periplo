@@ -5,8 +5,9 @@ from pathlib import Path
 
 from django.conf import settings
 
+from .banderas_historicas import vigente
 from .estados import ids_regiones_visitadas
-from .models import EntidadEpoca, EntidadPoliticaHistorica, Region, RegionEpoca
+from .models import BanderaHistorica, EntidadEpoca, EntidadPoliticaHistorica, Region, RegionEpoca
 
 # Nombres en castellano escritos a mano, por nombre original de historical-basemaps. Es la fuente
 # de verdad: sobrevive a regenerar la base y pisa lo que se haya cambiado desde el admin.
@@ -93,6 +94,20 @@ def contar_entidades_pisadas() -> int:
     return len({entidad for o in ocupacion.values() for entidad in pisables(o)})
 
 
+def banderas_del_anio(anio: int, entidades) -> dict[str, dict]:
+    """La bandera que usaba cada entidad en ese año: {entidad: {url, fuente, licencia, autor}}.
+    Las que no tienen ninguna que cubra el año no aparecen (ver banderas_historicas.vigente)."""
+    por_entidad = defaultdict(list)
+    for bandera in BanderaHistorica.objects.filter(entidad__nombre__in=entidades).select_related('entidad'):
+        por_entidad[bandera.entidad.nombre].append(bandera)
+    banderas = {}
+    for entidad, candidatas in por_entidad.items():
+        if (b := vigente(candidatas, anio)) is not None:
+            banderas[entidad] = {'url': settings.BANDERAS_URL + b.archivo, 'fuente': b.fuente,
+                                 'licencia': b.licencia, 'autor': b.autor}
+    return banderas
+
+
 def anios_disponibles() -> list[int]:
     return list(RegionEpoca.objects.order_by('anio').values_list('anio', flat=True).distinct())
 
@@ -106,6 +121,7 @@ def calcular_epoca(anio: int) -> dict:
         pisadas: [{entidad, regiones: [{codigo, nombre}]}] de la que más regiones tiene a la que menos,
         rotulos: [{entidad, lon, lat, area_km2}] dónde va el nombre de cada entidad, de la más grande a la más chica,
         tonos: {entidad: tono} qué aguada del tema le toca: distinta de la de sus vecinas,
+        banderas: {entidad: {url, fuente, licencia, autor}} la que usaba ese año, si se conoce,
     }
     `entidad` es siempre el nombre original, que identifica a la entidad en todos los años.
     """
@@ -148,4 +164,5 @@ def calcular_epoca(anio: int) -> dict:
         ],
         'rotulos': rotulos,
         'tonos': tonos,
+        'banderas': banderas_del_anio(anio, set(tonos) | {principal(o) for o in ocupacion.values()}),
     }

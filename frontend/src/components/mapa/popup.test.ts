@@ -21,13 +21,19 @@ describe('htmlPopupRegion', () => {
   })
 
   it('muestra la entidad solo en un año histórico', () => {
-    expect(htmlPopupRegion({ ...base, entidad: 'Virreinato del Perú' })).toContain('<em>Virreinato del Perú</em>')
+    expect(htmlPopupRegion({ ...base, entidad: 'Virreinato del Perú' })).toContain('Virreinato del Perú</span></em>')
     expect(htmlPopupRegion(base).match(/<em>/g)).toHaveLength(1)
   })
 
   it('lleva la bandera del país solo si la tiene', () => {
     expect(htmlPopupRegion({ ...base, bandera: '/banderas/ARG.svg' })).toContain('<img class="bandera" src="/banderas/ARG.svg"')
     expect(htmlPopupRegion({ ...base, bandera: null })).not.toContain('<img')
+  })
+
+  it('en un año, la bandera histórica va con la entidad y lleva el crédito', () => {
+    const html = htmlPopupRegion({ ...base, entidad: 'Virreinato', bandera: '/banderas-historicas/a.svg', credito: 'Bandera: X' })
+    expect(html).toContain('<strong>Jujuy</strong>')
+    expect(html).toContain('<em><span class="con-bandera"><img class="bandera historica" src="/banderas-historicas/a.svg" alt="" title="Bandera: X">Virreinato')
   })
 
   it('escapa los nombres', () => {
@@ -38,9 +44,16 @@ describe('htmlPopupRegion', () => {
 })
 
 describe('htmlPopupEntidad', () => {
-  it('nombra solo la entidad, sin bandera, y dice si la pisé', () => {
+  it('lleva la bandera de la entidad ese año, con su crédito', () => {
+    const html = htmlPopupEntidad({ nombre: 'Yugoslavia', bandera: '/banderas-historicas/y.svg', credito: 'Bandera: <a>',
+      pisada: false, marcando: false })
+    expect(html).toContain('<img class="bandera historica" src="/banderas-historicas/y.svg"')
+    expect(html).not.toContain('<a>')
+  })
+
+  it('nombra solo la entidad, sin bandera si no se conoce, y dice si la pisé', () => {
     const html = htmlPopupEntidad({ nombre: 'Yugoslavia', pisada: false, marcando: false })
-    expect(html).toContain('<strong>Yugoslavia</strong>')
+    expect(html).toContain('>Yugoslavia</strong>')
     expect(html).toContain('Sin pisar')
     expect(html).not.toContain('<img')
     expect(htmlPopupEntidad({ nombre: 'Yugoslavia', pisada: true, marcando: false })).toContain('Pisaste su territorio')

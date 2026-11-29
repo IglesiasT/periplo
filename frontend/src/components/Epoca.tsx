@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { colorEntidad, formatearAnio, nombreEntidad } from '../historia'
+import { colorEntidad, creditoBandera, formatearAnio, nombreEntidad } from '../historia'
 import { usePedirEpocaPorAdelantado } from '../hooks/consultas'
 import { useReproduccion } from '../hooks/useReproduccion'
 import { esAntiguo, type Parada, paradaAnterior, paradasDe, paradaSiguiente } from '../paradas'
@@ -115,10 +115,12 @@ export function EntidadesPisadas({ epoca }: { epoca: Epoca }) {
           // Varios departamentos se llaman igual ("Capital"): se nombran una vez.
           const nombres = [...new Set(regiones.map((r) => r.nombre))]
           const resto = nombres.length - REGIONES_A_LA_VISTA
+          const bandera = epoca.banderas[entidad]
           return (
             <li key={entidad}>
               <span className="leyenda-color" style={{ background: colorEntidad(entidad, epoca, true, tema.aguadas) }} />
-              <span>
+              <span className="con-bandera">
+                {bandera && <img className="bandera historica" src={bandera.url} alt="" title={creditoBandera(bandera)} />}
                 {nombreEntidad(entidad, epoca)}
                 <span className="tenue">
                   {' · '}{nombres.slice(0, REGIONES_A_LA_VISTA).join(', ')}
