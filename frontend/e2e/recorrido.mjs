@@ -112,6 +112,7 @@ try {
   await cdp('Runtime.enable')
 
   comprobar('el mapa carga', await abrir('/'))
+  comprobar('arranca con solo el mapa: el panel plegado en su cartela', await evaluar("Boolean(document.querySelector('.panel.plegado .desplegar-panel')) && !document.querySelector('.panel .pestanias')"), await evaluar("location.href + ' | ' + document.querySelector('.panel')?.className + ' | ' + document.querySelector('.panel h2')?.textContent"))
   // El perfil es nuevo, así que el tema es el de por defecto (Atlas), que tiene rosa de los vientos.
   comprobar('la rosa de los vientos gira con el mapa', await (async () => {
     await evaluar('window.__mapaPeriplo.setBearing(40)')
@@ -144,6 +145,9 @@ try {
     return colores.size > 20
   })()`))
   await evaluar("document.querySelector('dialog.exportar').close()")
+
+  await evaluar("document.querySelector('.desplegar-panel').click()")
+  comprobar('la cartela abre el panel', await hasta("Boolean(document.querySelector('.panel .pestanias'))", 2000))
 
   const viajes = await evaluar("fetch('/api/viajes/').then((r) => r.json())")
   const viaje = viajes?.find((v) => v.visitas.length > 0)

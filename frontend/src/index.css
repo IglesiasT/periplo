@@ -32,27 +32,36 @@ textarea {
   color: inherit;
 }
 
-/* --- Layout: panel a la izquierda, mapa ocupando el resto --- */
+/* --- Layout: el mapa ocupa toda la ventana y el panel flota encima, en todos los temas. Cada tema lo viste a su
+   manera (borde, radio, sombra, desenfoque). Los 376px (panel más su margen) son MARGEN_PANEL de mapa/vista.ts. --- */
 
 .app {
-  display: flex;
+  position: relative;
   height: 100%;
 }
 
 .mapa {
-  position: relative;
-  flex: 1;
-  min-width: 0;
+  position: absolute;
+  inset: 0;
 }
 
 .panel {
+  position: absolute;
+  /* Encima del mapa, para que el asa que asoma sobre el borde no quede tapada. */
+  z-index: 2;
+  top: 16px;
+  bottom: 16px;
+  left: 16px;
   display: flex;
   flex-direction: column;
-  width: 360px;
-  flex-shrink: 0;
+  width: 344px;
   box-sizing: border-box;
+  overflow: hidden;
+  border: 1px solid var(--borde);
+  border-radius: var(--radio);
   background: var(--panel);
-  border-right: 1px solid var(--borde);
+  box-shadow: var(--sombra-tarjeta);
+  backdrop-filter: var(--desenfoque);
 }
 
 /* Lo que scrollea: el pie con el selector de tema queda siempre a la vista. */
@@ -61,72 +70,25 @@ textarea {
   min-height: 0;
   overflow-y: auto;
   scrollbar-width: thin;
-  padding: 28px 24px;
-}
-
-/* Panel flotante: el mapa ocupa toda la ventana y el panel y las tarjetas van encima.
-   Los 376px (panel más su margen) son los mismos que MARGEN_PANEL_FLOTANTE de mapa/vista.ts. */
-:root[data-panel='flotante'] .app {
-  position: relative;
-  display: block;
-}
-
-:root[data-panel='flotante'] .mapa {
-  position: absolute;
-  inset: 0;
-}
-
-:root[data-panel='flotante'] .panel {
-  position: absolute;
-  z-index: 2;
-  top: 16px;
-  bottom: 16px;
-  left: 16px;
-  width: 344px;
-  overflow: hidden;
-  border: 1px solid var(--borde);
-  border-radius: var(--radio);
-  box-shadow: var(--sombra-tarjeta);
-  backdrop-filter: var(--desenfoque);
-}
-
-:root[data-panel='flotante'] .panel-contenido {
   padding: 22px 20px;
 }
 
-:root[data-panel='flotante'] .leyenda,
-:root[data-panel='flotante'] .epoca-panel {
-  left: 376px;
-}
+/* --- Panel plegado: una cartela chica arriba a la izquierda, "Periplo · 4 países". Así arranca la app: solo el
+   mapa. El asa del borde lo pliega. --- */
 
-:root[data-panel='flotante'] .controles-mapa {
-  left: calc(50% + 188px);
-  max-width: calc(100% - 516px);
-}
-
-:root[data-panel='flotante'] .controles-mapa:has(.tarjeta-control) {
-  width: min(420px, calc(100% - 516px));
-}
-
-/* --- Panel plegado: una franja angosta con el nombre y la cifra de países. El asa en el borde lo pliega. --- */
-
-.panel {
-  position: relative;
-  /* Encima del mapa, para que el asa que asoma sobre el borde no quede tapada. */
-  z-index: 2;
-}
-
+/* El asa no puede salir del recuadro (que recorta las esquinas redondeadas): va adentro, sobre el borde. */
 .plegar-panel {
   position: absolute;
   z-index: 3;
   top: 50%;
-  right: -13px;
+  right: 0;
   width: 26px;
   height: 48px;
   padding: 0;
   transform: translateY(-50%);
   border: 1px solid var(--borde);
-  border-radius: var(--radio-control);
+  border-right: none;
+  border-radius: var(--radio-control) 0 0 var(--radio-control);
   background: var(--panel);
   color: var(--tenue);
   font-size: 1.25rem;
@@ -146,74 +108,56 @@ textarea {
 }
 
 .panel.plegado {
-  width: 52px;
+  bottom: auto;
+  width: auto;
 }
 
 .desplegar-panel {
   display: flex;
-  flex: 1;
-  flex-direction: column;
-  align-items: center;
-  gap: 14px;
-  width: 100%;
-  padding: 18px 0;
+  align-items: baseline;
+  gap: 8px;
+  padding: 9px 16px 10px;
   border: none;
   background: none;
   color: var(--tinta);
   cursor: pointer;
+  white-space: nowrap;
 }
 
 .desplegar-panel:hover {
   background: var(--papel-hondo);
 }
 
+.desplegar-nombre {
+  font-family: var(--titulo);
+  font-size: 1.25rem;
+  font-weight: var(--peso-titulo);
+  letter-spacing: 0.04em;
+  text-transform: var(--caso-titulo);
+}
+
+.desplegar-separador,
 .desplegar-flecha {
   color: var(--tenue);
-  font-size: 1.25rem;
+}
+
+.desplegar-flecha {
+  margin-left: 2px;
+  font-size: 1.125rem;
   line-height: 1;
 }
 
 .desplegar-panel .cifra-valor {
   color: var(--cifra);
   font-family: var(--fuente-cifra);
-  font-size: 1.5rem;
+  font-size: 1.25rem;
   font-weight: var(--peso-cifra);
   line-height: 1;
 }
 
-.desplegar-nombre {
-  writing-mode: vertical-rl;
-  transform: rotate(180deg);
-  font-family: var(--titulo);
-  font-size: 1.125rem;
-  letter-spacing: 0.08em;
-  text-transform: var(--caso-titulo);
-}
-
-/* Flotante, el asa no puede salir del recuadro (que recorta las esquinas redondeadas): va adentro, sobre el borde. */
-:root[data-panel='flotante'] .plegar-panel {
-  right: 0;
-  border-right: none;
-  border-radius: var(--radio-control) 0 0 var(--radio-control);
-}
-
-:root[data-panel='flotante'] .panel.plegado {
-  bottom: auto;
-  width: 52px;
-}
-
-:root[data-panel='flotante'] .panel-plegado .leyenda,
-:root[data-panel='flotante'] .panel-plegado .epoca-panel {
-  left: 84px;
-}
-
-:root[data-panel='flotante'] .panel-plegado .controles-mapa {
-  left: calc(50% + 42px);
-  max-width: calc(100% - 224px);
-}
-
-:root[data-panel='flotante'] .panel-plegado .controles-mapa:has(.tarjeta-control) {
-  width: min(420px, calc(100% - 224px));
+.desplegar-paises {
+  color: var(--tenue);
+  font-size: 0.9375rem;
 }
 
 /* El pie del panel: qué tema está puesto y los puntos para cambiarlo. */
@@ -223,13 +167,9 @@ textarea {
   justify-content: space-between;
   gap: 10px;
   margin: 0;
-  padding: 10px 24px;
+  padding: 10px 20px;
   border: none;
   border-top: 1px solid var(--linea);
-}
-
-:root[data-panel='flotante'] .pie-panel {
-  padding: 10px 20px;
 }
 
 .pie-panel legend {
@@ -1176,10 +1116,10 @@ textarea {
 
 /* --- Mapa --- */
 
+/* La leyenda: una tira chica al final de la barra del pie, atenuada hasta que se le pasa el mouse. */
 .leyenda {
-  position: absolute;
-  left: 16px;
-  bottom: 16px;
+  order: 1;
+  align-self: center;
   display: flex;
   flex-wrap: wrap;
   gap: 2px 14px;
@@ -1193,6 +1133,16 @@ textarea {
   color: var(--tenue);
   font-size: 0.8125rem;
   line-height: 1.4;
+  opacity: 0.5;
+}
+
+.leyenda:hover {
+  opacity: 1;
+}
+
+/* Con una tarjeta abierta (el slider de años, la repetición) la barra se angosta a su ancho: la leyenda se va. */
+.controles-mapa:has(.tarjeta-control) .leyenda {
+  display: none;
 }
 
 .leyenda li {
@@ -1231,24 +1181,36 @@ textarea {
   background: var(--tierra) !important;
 }
 
-/* --- Controles del mapa: la época, mi periplo y la vista. Plegados son una fila de chips arriba al centro;
-   lo que se despliega (el slider de años, la repetición) baja como tarjeta debajo de los chips. --- */
+/* --- La barra del pie: la época, mi periplo, la vista, exportar y la leyenda. Plegados son una fila de chips abajo,
+   centrada en lo que se ve del mapa; lo que se despliega (el slider de años, la repetición) sube como tarjeta.
+   Los 188px son la mitad de lo que tapa el panel abierto (MARGEN_PANEL). --- */
 
 .controles-mapa {
   position: absolute;
-  top: 12px;
-  left: 50%;
+  z-index: 1;
+  /* Por encima del renglón de los créditos, que va al ras del borde. */
+  bottom: 30px;
+  left: calc(50% + 188px);
   transform: translateX(-50%);
   display: flex;
   flex-wrap: wrap;
   justify-content: center;
-  align-items: flex-start;
+  align-items: flex-end;
   gap: 6px;
   width: max-content;
+  max-width: calc(100% - 516px);
+}
+
+.panel-plegado .controles-mapa {
+  left: 50%;
   max-width: calc(100% - 140px);
 }
 
 .controles-mapa:has(.tarjeta-control) {
+  width: min(420px, calc(100% - 516px));
+}
+
+.panel-plegado .controles-mapa:has(.tarjeta-control) {
   width: min(420px, calc(100% - 140px));
 }
 
@@ -1284,6 +1246,32 @@ textarea {
   outline-offset: 2px;
 }
 
+/* Un chip que es solo un ícono: cuadrado. */
+.chip-icono {
+  justify-content: center;
+  width: 32px;
+  padding: 0;
+}
+
+.chip:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+
+.chip:disabled:hover {
+  border-color: var(--marco);
+}
+
+.icono-svg {
+  flex-shrink: 0;
+  color: var(--tenue);
+}
+
+.chip:hover .icono-svg,
+.lentes-chip[open] .icono-svg {
+  color: var(--tinta);
+}
+
 .chip .epoca-titulo {
   color: var(--tenue);
   font-size: calc(0.75rem * var(--escala-etiqueta));
@@ -1296,9 +1284,9 @@ textarea {
   text-transform: var(--caso-titulo);
 }
 
-/* Lo desplegado ocupa su propia fila, debajo de los chips. */
+/* Lo desplegado ocupa su propia fila, encima de los chips. */
 .tarjeta-control {
-  order: 1;
+  order: -1;
   flex-basis: 100%;
   padding: 8px 16px;
   box-sizing: border-box;
@@ -1310,7 +1298,7 @@ textarea {
 }
 
 .controles-mapa .aviso-datos {
-  order: 2;
+  order: -2;
   flex-basis: 100%;
 }
 
@@ -1387,11 +1375,14 @@ textarea {
   border-color: var(--tinta);
 }
 
+/* Abre hacia arriba, porque la barra está al pie. */
 .lentes {
   position: absolute;
   z-index: 3;
-  top: calc(100% + 6px);
-  right: 0;
+  bottom: calc(100% + 6px);
+  left: 50%;
+  /* translate y no transform: la animación de aparecer usa transform y no tiene que pisar el centrado. */
+  translate: -50% 0;
   display: flex;
   flex-direction: column;
   gap: 2px;
@@ -1555,7 +1546,7 @@ textarea {
 
 .epoca-panel {
   position: absolute;
-  left: 16px;
+  left: 376px;
   bottom: 16px;
   width: min(320px, calc(100% - 32px));
   max-height: 45%;
@@ -1569,6 +1560,10 @@ textarea {
   box-shadow: var(--sombra-tarjeta);
   backdrop-filter: var(--desenfoque);
   font-size: 0.9375rem;
+}
+
+.panel-plegado .epoca-panel {
+  left: 16px;
 }
 
 .epoca-panel .cursiva {
@@ -1693,18 +1688,14 @@ textarea {
   font-size: 0.75rem;
 }
 
-/* La atribución no se pisa con la leyenda, que está abajo a la izquierda: si no entra, se parte en dos renglones.
-   El porcentaje es del ancho del mapa; lo que se resta es lo que ocupa la leyenda (más el panel, si flota). */
+/* Los créditos van en un solo renglón al ras del borde, debajo de la barra del pie, que queda por encima. La escala,
+   a la derecha, arriba de los créditos. */
 .maplibregl-ctrl-bottom-right {
-  max-width: calc(100% - 380px);
+  max-width: calc(100% - 20px);
 }
 
-:root[data-panel='flotante'] .maplibregl-ctrl-bottom-right {
-  max-width: calc(100% - 740px);
-}
-
-:root[data-panel='flotante'] .panel-plegado .maplibregl-ctrl-bottom-right {
-  max-width: calc(100% - 450px);
+.maplibregl-ctrl-bottom-right .maplibregl-ctrl-attrib {
+  margin: 0;
 }
 
 .maplibregl-ctrl.maplibregl-ctrl-attrib {
@@ -1760,33 +1751,8 @@ textarea {
   line-height: 1.45;
 }
 
-/* Exportar el mapa como imagen (Exportar.tsx): el botón va debajo del zoom; el diálogo es el modal de siempre, más ancho. */
-.exportar-boton {
-  position: absolute;
-  top: 94px;
-  right: 10px;
-  display: grid;
-  place-items: center;
-  width: 38px;
-  height: 38px;
-  padding: 0;
-  border: 1px solid var(--marco);
-  border-radius: var(--radio-control);
-  background: var(--panel);
-  backdrop-filter: var(--desenfoque);
-  color: var(--tinta);
-  cursor: pointer;
-}
-
-.exportar-boton:hover:not(:disabled) {
-  background: var(--papel-hondo);
-}
-
-.exportar-boton:disabled {
-  opacity: 0.5;
-  cursor: default;
-}
-
+/* Exportar el mapa como imagen (Exportar.tsx): el botón es un chip de la barra del pie; el diálogo es el modal de
+   siempre, más ancho. */
 .confirmacion.exportar {
   width: min(860px, calc(100vw - 32px));
   max-width: none;
@@ -1884,6 +1850,16 @@ textarea {
   .exportar-cuerpo {
     grid-template-columns: 1fr;
   }
+}
+
+/* Fuera de la vista, pero lo leen los lectores de pantalla. */
+.solo-lectores {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
 }
 
 /* La barrera de errores: reemplaza a toda la app. */
@@ -2029,6 +2005,11 @@ textarea {
 
 /* --- Lo que es solo del atlas: ornamentos de un libro impreso. Un tema nuevo no necesita nada de esto. --- */
 
+/* El panel es una lámina apoyada sobre el mapa: filete de tinta y sombra dura, sin desenfoque. */
+:root[data-tema='atlas'] .panel {
+  border-color: var(--marco);
+}
+
 :root[data-tema='atlas'] .estadisticas {
   border-top: 3px double var(--sepia);
 }
@@ -2132,11 +2113,15 @@ textarea {
   .chip,
   .panel button,
   .lentes label,
-  .exportar-boton,
+  .icono-svg,
   .plegar-panel,
   .continentes li,
   .marca {
     transition: background-color 0.15s, border-color 0.15s, color 0.15s, box-shadow 0.15s;
+  }
+
+  .leyenda {
+    transition: opacity 0.2s;
   }
 
   .panel .linea-viajes button:hover .marca {

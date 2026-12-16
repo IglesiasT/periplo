@@ -90,8 +90,6 @@ export interface Tema {
   }
   /** Lo que no es un valor CSS: cambia el layout o qué se dibuja. */
   rasgos: {
-    /** `fijo`: panel al costado del mapa. `flotante`: el mapa ocupa todo y el panel va encima. */
-    panel: 'fijo' | 'flotante'
     pestanias: 'filete' | 'pastilla' | 'caja'
     /** Cómo se ve un logro completo: lacre con rosa de los vientos, o disco con tilde. */
     sello: 'lacre' | 'disco'

@@ -36,11 +36,10 @@ export function variablesCss(tema: Tema): Record<string, string> {
 }
 
 /** Escribe el tema en el documento: sus variables CSS, su `color-scheme` y los `data-*` para el CSS que depende
- *  del tema, del panel flotante o de la forma de las pestañas. */
+ *  del tema o de la forma de las pestañas. */
 export function aplicarTema(tema: Tema, raiz: HTMLElement = document.documentElement) {
   for (const [variable, valor] of Object.entries(variablesCss(tema))) raiz.style.setProperty(variable, valor)
   raiz.style.colorScheme = tema.esquema
   raiz.dataset.tema = tema.id
-  raiz.dataset.panel = tema.rasgos.panel
   raiz.dataset.pestanias = tema.rasgos.pestanias
 }

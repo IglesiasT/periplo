@@ -77,7 +77,7 @@ export const orbita: Tema = {
     filtroIconos: 'invert(1)',
     filtroBandera: 'none',
   },
-  rasgos: { panel: 'flotante', pestanias: 'pastilla', sello: 'disco', rosa: false, lamina: 'cartela' },
+  rasgos: { pestanias: 'pastilla', sello: 'disco', rosa: false, lamina: 'cartela' },
   voz: {
     lema: 'Vistos desde arriba',
     cargando: 'Bajando las imágenes…',

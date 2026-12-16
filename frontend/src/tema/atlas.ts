@@ -89,7 +89,7 @@ export const atlas: Tema = {
     ok: '#4f6b3a',
     campo: 'rgba(255, 255, 255, 0.35)',
     sombra: '3px 3px 0 rgba(43, 33, 23, 0.18)',
-    sombraTarjeta: 'none',
+    sombraTarjeta: '3px 3px 0 rgba(43, 33, 23, 0.18)',
     velo,
   },
   fuentes: {
@@ -119,7 +119,7 @@ export const atlas: Tema = {
     filtroIconos: 'none',
     filtroBandera: 'sepia(0.45) saturate(0.75) contrast(0.95)',
   },
-  rasgos: { panel: 'fijo', pestanias: 'filete', sello: 'lacre', rosa: true, lamina: 'cartela' },
+  rasgos: { pestanias: 'filete', sello: 'lacre', rosa: true, lamina: 'cartela' },
   voz: {
     lema: 'Atlas y diario de viajes',
     cargando: 'Grabando las planchas del mapa…',

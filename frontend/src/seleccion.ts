@@ -20,6 +20,11 @@ export interface Seleccion {
 
 export const SIN_SELECCION: Seleccion = { pestania: 'viajes', viaje: null, logro: null, region: null }
 
+/** Si hay algo para leer en el panel: un viaje, un logro, una ficha u otra pestaña que la de siempre. La app arranca
+ *  con el panel plegado salvo que la URL traiga algo así, y elegir algo (una región en el mapa) lo abre. */
+export const hayAlgoElegido = ({ pestania, viaje, logro, region }: Seleccion): boolean =>
+  viaje !== null || logro !== null || region !== null || pestania !== SIN_SELECCION.pestania
+
 /** A qué pestaña lleva una tecla, parado en `actual`, como en cualquier grupo de pestañas: las flechas dan la vuelta.
  *  null si la tecla no es de navegación. */
 export function pestaniaPorTecla(actual: Pestania, tecla: string): Pestania | null {

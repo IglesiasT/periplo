@@ -5,6 +5,7 @@ import { useReproduccion } from '../hooks/useReproduccion'
 import { esAntiguo, type Parada, paradaAnterior, paradasDe, paradaSiguiente } from '../paradas'
 import { periodoDe } from '../periodos'
 import { useTema } from '../tema/contexto'
+import { IconoReloj } from './Iconos'
 import type { Epoca } from '../types'
 
 interface SelectorProps {
@@ -62,9 +63,9 @@ export function SelectorEpoca({ anios, anio, cargando, onCambiar }: SelectorProp
     return (
       <button
         type="button" className="chip" aria-expanded={false} onClick={() => setAbierto(true)}
-        title={`${periodo}. Mirar el mapa en otro año`}
+        aria-label={`Época: ${rotulo}`} title={`Época · ${periodo}. Mirar el mapa en otro año`}
       >
-        <span className="epoca-titulo">Época</span>
+        <IconoReloj />
         <span className="chip-valor">{rotulo}</span>
       </button>
     )
