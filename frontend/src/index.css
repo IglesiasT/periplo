@@ -2058,6 +2058,23 @@ textarea {
   color: var(--tinta);
 }
 
+/* Anterior y siguiente, arriba de la ficha: se recorre la vitrina sin volver a verla entera. */
+.vitrina-pasar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin: -8px 0 14px;
+  font-size: 0.85rem;
+  color: var(--tenue);
+}
+
+.vitrina-pasar .chip {
+  min-width: 44px;
+  justify-content: center;
+  font-size: 1.1rem;
+}
+
 .vitrina-ficha h3 {
   margin: 0;
   font-family: var(--titulo);

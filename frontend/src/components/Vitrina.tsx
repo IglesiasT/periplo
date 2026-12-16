@@ -103,6 +103,28 @@ export default function Vitrina({ logros, elegido, onElegir, onVerMapa }: Props)
     escena.current?.enfocar(elegido)
   }, [elegido])
 
+  // Con un logro elegido se pasa al anterior o al siguiente sin volver a la vitrina entera, en el orden de los
+  // estantes; del último se vuelve al primero.
+  const indice = ordenados.findIndex((l) => l.id === elegido)
+  const vecino = (paso: number) => (indice < 0 ? undefined : ordenados[(indice + paso + ordenados.length) % ordenados.length])
+  const anterior = vecino(-1), siguiente = vecino(1)
+  useEffect(() => {
+    if (indice < 0) return
+    const alApretar = (evento: KeyboardEvent) => {
+      // Las flechas ya las usa quien tenga el foco (las pestañas del panel, un campo de texto).
+      const destino = evento.target as HTMLElement | null
+      if (evento.defaultPrevented || evento.altKey || evento.ctrlKey || evento.metaKey) return
+      if (destino?.closest('input, textarea, select, [contenteditable], [role="tab"]')) return
+      const ir = evento.key === 'ArrowLeft' ? anterior : evento.key === 'ArrowRight' ? siguiente : null
+      if (ir) onElegirActual.current(ir.id)
+      else if (evento.key === 'Escape') onElegirActual.current(null)
+      else return
+      evento.preventDefault()
+    }
+    window.addEventListener('keydown', alApretar)
+    return () => window.removeEventListener('keydown', alApretar)
+  }, [indice, anterior, siguiente])
+
   const logro = logros.find((l) => l.id === elegido)
   const completos = logros.filter((l) => l.completo).length
   // Los cumplidos primero, como en la lista del panel.
@@ -124,6 +146,13 @@ export default function Vitrina({ logros, elegido, onElegir, onVerMapa }: Props)
       )}
       {logro && (
         <aside className="vitrina-ficha" aria-label={logro.nombre}>
+          {anterior && siguiente && (
+            <nav className="vitrina-pasar" aria-label="Otros logros">
+              <button type="button" className="chip" onClick={() => onElegir(anterior.id)} aria-label={`Anterior: ${anterior.nombre}`} title="Anterior (←)">‹</button>
+              <span>{indice + 1} de {ordenados.length}</span>
+              <button type="button" className="chip" onClick={() => onElegir(siguiente.id)} aria-label={`Siguiente: ${siguiente.nombre}`} title="Siguiente (→)">›</button>
+            </nav>
+          )}
           <h3>{logro.nombre}</h3>
           <p className="vitrina-ficha-avance">{logro.completo ? tema.voz.completo : `${logro.cumplidos} de ${logro.total}`}</p>
           <p className="vitrina-ficha-descripcion">{logro.descripcion}</p>

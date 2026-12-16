@@ -5,8 +5,9 @@ import type { Logro } from '../types'
 import type { Duenio } from './piezas'
 import type { Novedades } from './vistos'
 
-export const COLUMNAS = 3
-/** Lo que mide cada nicho: un estante tiene tres. */
+/** Cuántos estantes tiene la vitrina: con más logros crece a lo ancho, como una pared larga, y no hacia abajo. */
+export const FILAS = 3
+/** Lo que mide cada nicho. */
 export const ANCHO = 2.45
 export const ALTO = 2.2
 export const ESCALA_DIORAMA = 1.3
@@ -21,18 +22,21 @@ export interface Medidas {
   /** Cuántos logros hay: uno por nicho. */
   nichos: number
   filas: number
+  columnas: number
   anchoTotal: number
   altoTotal: number
 }
 
 export const medidasDe = (logros: number): Medidas => {
-  const filas = Math.max(1, Math.ceil(logros / COLUMNAS))
-  return { nichos: logros, filas, anchoTotal: COLUMNAS * ANCHO + 0.3, altoTotal: filas * ALTO + 0.3 }
+  const filas = Math.min(FILAS, Math.max(1, logros))
+  const columnas = Math.max(1, Math.ceil(logros / filas))
+  return { nichos: logros, filas, columnas, anchoTotal: columnas * ANCHO + 0.3, altoTotal: filas * ALTO + 0.3 }
 }
 
-/** Dónde va el nicho de cada logro: de arriba a la izquierda hacia abajo a la derecha. */
+/** Dónde va el nicho de cada logro: por columnas, de arriba abajo y de izquierda a derecha. Así los primeros
+ *  logros (los completos, los más avanzados) quedan a la izquierda, donde arranca la vista. */
 export function posicionDe(indice: number, { filas, anchoTotal }: Medidas): [number, number, number] {
-  const columna = indice % COLUMNAS, fila = filas - 1 - Math.floor(indice / COLUMNAS)
+  const columna = Math.floor(indice / filas), fila = filas - 1 - (indice % filas)
   return [-anchoTotal / 2 + 0.15 + ANCHO / 2 + columna * ANCHO, fila * ALTO, 0.05]
 }
 

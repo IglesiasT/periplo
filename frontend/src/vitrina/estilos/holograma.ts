@@ -8,7 +8,7 @@ import * as THREE from 'three'
 import type { VitrinaHolograma } from '../../tema/tipos'
 import type { Logro } from '../../types'
 import {
-  ALTO, ANCHO, Banderas, COLUMNAS, type Contexto, demoras, ESCALA_DIORAMA, type Estilo, esNueva, posicionDe, suavizar,
+  ALTO, ANCHO, Banderas, type Contexto, demoras, ESCALA_DIORAMA, type Estilo, esNueva, posicionDe, suavizar,
   texturaBandera,
 } from '../comun'
 import { armarDiorama } from '../dioramas'
@@ -67,9 +67,9 @@ type MaterialHolo = THREE.ShaderMaterial & { uniforms: { uAparicion: { value: nu
 
 export function holograma(V: VitrinaHolograma, contexto: Contexto): Estilo {
   const { renderer, escena, medidas, reducirMovimiento, inicio } = contexto
-  const { anchoTotal, altoTotal, filas } = medidas
+  const { anchoTotal, altoTotal, filas, columnas } = medidas
   renderer.toneMapping = THREE.NoToneMapping
-  escena.fog = new THREE.Fog(V.fondo, 14, 30)
+  escena.fog = new THREE.Fog(V.fondo, 20, 42)
   const tiempo = { value: 0 }
 
   function holo(color: string, linea: boolean, geometria: THREE.BufferGeometry): MaterialHolo {
@@ -122,7 +122,7 @@ export function holograma(V: VitrinaHolograma, contexto: Contexto): Estilo {
     filete.position.set(0, f * ALTO, 1.11)
     sala.add(filete)
   }
-  for (let c = 0; c <= COLUMNAS; c++) losa(0.06, altoTotal, 2.2, -anchoTotal / 2 + 0.15 + c * ANCHO, altoTotal / 2 - 0.15, 0)
+  for (let c = 0; c <= columnas; c++) losa(0.06, altoTotal, 2.2, -anchoTotal / 2 + 0.15 + c * ANCHO, altoTotal / 2 - 0.15, 0)
   // El fondo, una retícula tenue como una pantalla apagada; abajo, un piso de grilla que se pierde en la niebla.
   const reticula = (() => {
     const lienzo = document.createElement('canvas')
