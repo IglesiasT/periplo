@@ -268,6 +268,9 @@ export function rotulosComoGeoJSON(epoca: Epoca | undefined): FeatureCollection 
   }
 }
 
+/** El ancho del halo de papel del resaltado. Con un viaje elegido respira entre este y uno más ancho (respiracion.ts). */
+export const ANCHO_HALO = 6
+
 // Resaltado de una source: un halo de papel debajo y el trazo de tinta encima, para que se lea sobre
 // cualquier relleno. `opacidad(f)` arma la expresión con f como opacidad máxima: el zoom solo puede ir
 // en el interpolate de más afuera, así que el halo no puede ser la opacidad del trazo multiplicada.
@@ -275,7 +278,7 @@ function capasResaltado(source: Source, opacidad: (f: number) => Valor, tema: Te
   return [
     {
       id: `${source}-resaltada-halo`, type: 'line', source, layout: { 'line-join': 'round' },
-      paint: { 'line-color': tema.mapa.halo, 'line-width': 6, 'line-blur': 1.5, 'line-opacity': opacidad(0.85) },
+      paint: { 'line-color': tema.mapa.halo, 'line-width': ANCHO_HALO, 'line-blur': 1.5, 'line-opacity': opacidad(0.85) },
     },
     {
       id: `${source}-resaltada`, type: 'line', source, layout: { 'line-join': 'round' },

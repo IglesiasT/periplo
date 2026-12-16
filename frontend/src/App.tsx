@@ -1,5 +1,6 @@
-import { lazy, Suspense, useMemo, useState } from 'react'
+import { lazy, Suspense, useCallback, useMemo, useState } from 'react'
 import type * as maplibregl from 'maplibre-gl'
+import CartelLogro from './components/CartelLogro'
 import { EntidadesPisadas, SelectorEpoca } from './components/Epoca'
 import Exportar from './components/Exportar'
 import Leyenda from './components/mapa/Leyenda'
@@ -14,6 +15,7 @@ import {
 import { useAcercar } from './hooks/useAcercar'
 import { useEstadoUrl } from './hooks/useEstadoUrl'
 import { useMarcarRegion } from './hooks/useMarcarRegion'
+import { recienCompletos } from './logros'
 import { estadosHasta, nuevasEn, type ParadaRepeticion } from './repeticion'
 import { abrirFicha, elegirLogro, hayAlgoElegido, regionesDe, resaltadasDe, type Seleccion, viajeElegido } from './seleccion'
 import { useTema } from './tema/contexto'
@@ -45,6 +47,17 @@ export default function App() {
   const [panelPlegado, setPanelPlegado] = useState(() => !hayAlgoElegido(seleccion))
   // En la pestaña Logros, la vitrina ocupa el lugar del mapa; "Ver en el mapa" lo vuelve a mostrar.
   const [vistaLogros, setVistaLogros] = useState<'vitrina' | 'mapa'>('vitrina')
+  // El logro que se acaba de completar (al marcar, al cerrar un viaje): un cartel breve lo celebra. Al abrir la app
+  // no hay respuesta anterior, así que no se celebra lo que ya estaba completo.
+  const [logrosPrevios, setLogrosPrevios] = useState(logros.data)
+  const [celebrado, setCelebrado] = useState<string | null>(null)
+  if (logros.data !== logrosPrevios) {
+    const [nuevo] = recienCompletos(logrosPrevios, logros.data)
+    setLogrosPrevios(logros.data)
+    if (nuevo) setCelebrado(nuevo.id)
+  }
+  const logroCelebrado = logros.data?.find((l) => l.id === celebrado)
+  const cerrarCartel = useCallback(() => setCelebrado(null), [])
 
   const viaje = viajeElegido(seleccion, viajes.data)
   const alClickearRegion = useMarcarRegion(viaje, setAviso)
@@ -119,6 +132,7 @@ export default function App() {
         lente={lente}
         estados={estadosRepeticion ?? estados.data}
         resaltadas={resaltadas}
+        respira={Boolean(viaje) && !enRepeticion}
         encuadre={encuadre}
         alClickearRegion={marcando ? alClickearRegion : undefined}
         alElegirRegion={(codigo) => seleccionar(abrirFicha(seleccion, codigo), { acercar: false })}
@@ -181,6 +195,16 @@ export default function App() {
         </div>
         {epoca && <EntidadesPisadas epoca={epoca} />}
         </>)}
+        {logroCelebrado && (
+          <CartelLogro
+            logro={logroCelebrado} onCerrar={cerrarCartel}
+            onVer={() => {
+              cerrarCartel()
+              setVistaLogros('vitrina')
+              seleccionar(elegirLogro(seleccion, logroCelebrado.id), { acercar: false })
+            }}
+          />
+        )}
       </Mapa>
     </div>
   )

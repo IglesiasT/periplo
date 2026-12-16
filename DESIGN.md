@@ -343,6 +343,16 @@ La imagen que se comparte (PNG de 2160 px de lado corto). Arriba el mapa, rendid
 - **Cartela** (Atlas, Órbita, Cristal): marco doble en `marco`, filete en `borde` alrededor del mapa y rosa de los vientos si el tema la tiene.
 - **HUD** (Consola, Matriz): esquinas en ángulo en `carmin`, el título en `carmin-oscuro` y la acotación en `cifra`.
 - Sin nada elegido, el título es `voz.tituloLamina` de cada tema.
+## Motion
+
+Poco y con sentido: el movimiento celebra lo vivido o acompaña un cambio, nunca decora. Todo se apaga con `prefers-reduced-motion`.
+
+- **Tinta:** lo que se pinta entra de a una región, con un pulso que se apaga (`tinta.ts`). Al marcar, sale del click como una **onda**: un anillo del color de lo vivido que se abre y se apaga en 0,8 s. Un deseo o un "no fui" no se celebran.
+- **Cartel de logro:** un logro recién completado aparece arriba al centro, con el sello del tema, el nombre y "Ver en la vitrina". Se va solo a los 5 segundos. Al abrir la app no celebra lo que ya estaba completo.
+- **Respiración:** el halo del viaje elegido se ensancha y se angosta cada 2,8 s. Lo anima MapLibre con `line-width-transition`; con la pestaña oculta se queda quieto.
+- **Cambio de tema:** la pantalla de carga tapa el mapa viejo y se desvanece en 0,6 s cuando el nuevo está listo.
+- **Cifras y aperturas:** los países cuentan al cambiar, y las tarjetas y el panel entran con un fundido corto.
+
 ## Do's and Don'ts
 
 Las reglas sobre el tema, los deseos y el mapa valen para todos los temas. Las de forma (esquinas, sombras, desenfoque, blanco y negro puros, el uso del carmín) son del Atlas: cada tema define las suyas en su archivo.

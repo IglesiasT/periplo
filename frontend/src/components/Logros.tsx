@@ -56,7 +56,7 @@ function poligono(puntos: number, radio: (i: number) => number): string {
 }
 
 /** Sello del logro: un anillo que se va cerrando con el avance; al completarse, lacre o disco según el tema. */
-function Sello({ cumplidos, total }: { cumplidos: number; total: number }) {
+export function Sello({ cumplidos, total }: { cumplidos: number; total: number }) {
   const lacre = useTema().tema.rasgos.sello === 'lacre'
   const circunferencia = 2 * Math.PI * 13
   if (total > 0 && cumplidos === total && !lacre) {
