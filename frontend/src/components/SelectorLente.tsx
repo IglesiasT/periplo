@@ -1,4 +1,5 @@
 import { useEffect, useRef } from 'react'
+import { IconoCapas } from './Iconos'
 import type { Lente } from './mapa/Mapa'
 
 const LENTES: { lente: Lente; nombre: string; ayuda: string }[] = [
@@ -41,9 +42,8 @@ export default function SelectorLente({ lente, onCambiar }: Props) {
 
   return (
     <details className="lentes-chip" ref={desplegable}>
-      <summary className="chip" title={actual.ayuda}>
-        <span className="epoca-titulo">Vista</span>
-        <span className="chip-valor">{actual.nombre}</span>
+      <summary className="chip chip-icono" aria-label={`Vista: ${actual.nombre}`} title={`Vista: ${actual.nombre}. ${actual.ayuda}`}>
+        <IconoCapas />
       </summary>
       <fieldset className="lentes">
         <legend className="epoca-titulo">Vista del mapa</legend>

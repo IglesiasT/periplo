@@ -15,9 +15,9 @@ Registro personal que acompaña mis viajes y cruza tres intereses: los juegos de
 - **Backend:** Django + Django REST Framework + SQLite. SQLite alcanza para un uso personal local.
 - **Frontend:** React + TypeScript + Vite, con **MapLibre GL** para el mapa.
   - **Todo color y toda fuente salen del tema** (`frontend/src/tema/`). No escribir colores en el CSS ni en los componentes: el CSS usa las variables que escribe el tema (`var(--papel)`), y el estilo del mapa se arma con `crearEstilo(tema)`. Para sumar un tema: un archivo nuevo con un `Tema` completo y una línea en `TEMAS`. Los tests (`npm test`) fallan si aparece un color fuera del tema, y también si el texto no se lee sobre el papel o lo visitado no se separa de la tierra.
-  - Un tema también decide la forma (`forma`: radios, letra de las etiquetas, tamaño base), lo que cambia el layout o qué se dibuja (`rasgos`: panel fijo o flotante, pestañas, sello, rosa de los vientos) y sus textos (`voz`). Los ornamentos que son solo de un tema van al final de `index.css`, bajo `:root[data-tema='…']`.
+  - Un tema también decide la forma (`forma`: radios, letra de las etiquetas, tamaño base), lo que cambia el layout o qué se dibuja (`rasgos`: pestañas, sello, rosa de los vientos) y sus textos (`voz`). Los ornamentos que son solo de un tema van al final de `index.css`, bajo `:root[data-tema='…']`.
   - Las banderas traen sus propios colores: cada tema las filtra con `forma.filtroBandera` (sepia en Atlas, gris en Consola y Matriz).
-  - La vitrina de logros la pinta **Three.js** en un canvas, así que sus colores y letras salen de `tema.vitrina` (madera, latón, luces, materiales de los dioramas). Por ahora todos los temas usan la del Atlas (`gabinete`); cada tema puede tener la suya.
+  - La vitrina de logros la pinta **Three.js** en un canvas, así que sus colores y letras salen de `tema.vitrina`. Tiene dos estilos: `gabinete` (madera, latón y dioramas pintados; el Atlas, y por ahora Consola, Cristal y Matriz) y `holograma` (una sala de proyección; Órbita).
   - Temas: Atlas de gabinete (por defecto), Órbita, Consola, Cristal y Matriz. Se cambian a mano con los puntos al pie del panel; la elección se recuerda en el navegador. Cambiar de tema crea otro mapa en la misma posición.
 - **Procesamiento geográfico:** scripts Python con **geopandas / shapely**, ejecutados como *management commands* de Django. Precalculan una sola vez los datos pesados (áreas, intersecciones con fronteras históricas) y guardan el resultado en la base. **No usar PostGIS ni GeoDjango.**
 - **Notion:** la sincronización la hace el backend. La API de Notion no admite llamadas desde el navegador (CORS) y el token tiene que quedar del lado del servidor, en una variable de entorno.
@@ -124,7 +124,8 @@ Lo que se pinta sale de dos fuentes que pueden no coincidir: las **visitas** (de
 
 1. CRUD de viajes y visitas desde el frontend, idealmente haciendo click en el mapa para marcar regiones.
    - El panel tiene cuatro pestañas: Viajes, Logros, Fichas y Números.
-   - El panel se pliega a una franja angosta con el asa de su borde, y se recuerda en el navegador. Sobre el mapa, Época, Mi periplo y Vista son chips: el slider y la repetición bajan como tarjeta al abrirlos, y la leyenda es una tira chica.
+   - El mapa ocupa toda la ventana y el panel flota encima, en todos los temas. La app arranca con el panel plegado en una cartela ("Periplo · 4 países"); se abre con un click, si la URL trae algo elegido o al elegir una región en el mapa. No se recuerda entre visitas.
+   - Al pie del mapa va una barra de chips: Época (un reloj), Mi periplo, Vista (un ícono) y Exportar, con la leyenda al final, atenuada hasta pasarle el mouse. El slider y la repetición suben como tarjeta al abrirlos. Los íconos están en `components/Iconos.tsx`.
    - Viajes es una línea de tiempo por año, con los planes aparte como "Próximos"; Números pone los países en grande y el resto en frases.
    - Movimiento: lo que se pinta entra como tinta (`components/mapa/tinta.ts`), las cifras de países cuentan (`hooks/useContador.ts`) y lo que se abre entra con un fundido. Todo se apaga con `prefers-reduced-motion`.
    - Con un viaje abierto, "Marcar en el mapa" agrega regiones a ese viaje. Sin viaje, marca las regiones sueltas (visitada → hogar → deseo → sin marca); la ficha de cada región también tiene los botones Fui, Viví acá, Quiero ir y No fui.
@@ -155,10 +156,12 @@ Lo que se pinta sale de dos fuentes que pueden no coincidir: las **visitas** (de
 5. Rutas históricas y logros: se definen en código como conjuntos de regiones requeridas, y el progreso se calcula contra mis `Visita`.
    - Ejemplos de logros: "las 24 jurisdicciones argentinas", "todos los sucesores de la URSS", "las dos orillas del Bósforo".
    - Una ruta histórica es un logro con un objetivo por etapa: "La Campaña Libertadora" sigue a San Martín de Mendoza a Guayaquil.
-   - **La vitrina** (`frontend/src/vitrina/`, `components/Vitrina.tsx`): en la pestaña Logros, un gabinete en 3D ocupa el lugar del mapa, con un diorama por logro; "Ver en el mapa" vuelve al mapa con el logro resaltado. Three.js se baja recién al abrirla.
-     - Cada pieza de un diorama pertenece a un objetivo (`dioramas.ts`), reconocido por su región (`ARG`, `AR-A`): cumplido, se construye; si no, queda grabado en líneas. Un logro conseguido pasa su pedestal a latón y lleva lacre.
+   - **La vitrina** (`frontend/src/vitrina/`, `components/Vitrina.tsx`): en la pestaña Logros, una vitrina en 3D ocupa el lugar del mapa, con un diorama por logro. Arriba a la izquierda dice cuántos están completos; al elegir un logro, su ficha va a la derecha y "Ver en el mapa" vuelve al mapa con el logro resaltado. Three.js se baja recién al abrirla.
+     - Cada pieza de un diorama pertenece a un objetivo (`dioramas.ts`), reconocido por su región (`ARG`, `AR-A`). Los dioramas son los mismos en los dos estilos; cómo se ven lo decide `estilos/`, y lo común (estantes, cámara, clicks) está en `escena.ts`.
+     - En el gabinete, lo cumplido se construye y lo que falta queda grabado en líneas; un logro conseguido pasa su pedestal a latón y lleva lacre. La lámpara de cada nicho va pintada: más luces harían que los shaders tarden segundos en compilar. En los hologramas, lo cumplido se proyecta con el color de lo visitado y lo que falta es una señal punteada con el color del deseo; un logro completo lleva anillos y un escudo.
+     - Con el panel flotando encima (Órbita, Cristal), la vista se centra en lo que queda libre.
      - Lo cumplido desde la última visita se construye con una animación; lo visto se recuerda en el navegador (`vistos.ts`).
-     - Los logros sin diorama muestran el pedestal tapado con una funda. Se diseñan de a uno: un constructor nuevo en `DIORAMAS` y su lista de objetivos en `dioramas.test.ts`.
+     - Los logros sin diorama muestran el pedestal tapado con una funda (gabinete) o estática (hologramas). Se diseñan de a uno: un constructor nuevo en `DIORAMAS` y su lista de objetivos en `dioramas.test.ts`.
 
 6. Banderas históricas (`mapa/banderas_historicas.py`): mirando un año, el popup y la lista de entidades pisadas muestran la bandera que usaba cada entidad ese año, con el filtro del tema y el autor y la licencia al pasar el mouse. No van en la lámina ni como íconos en el mapa.
    - `vincular_wikidata` une cada entidad con su ítem de Wikidata en `backend/data/entidades_wikidata.json`, editable a mano: un ítem, `null`, o tramos `[{"qid", "desde", "hasta"}]` cuando la entidad cambió de estado (Baviera electorado → reino).

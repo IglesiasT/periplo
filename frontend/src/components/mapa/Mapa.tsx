@@ -9,11 +9,10 @@ import { aplicarCapas, aplicarEpoca, aplicarFeatureState } from './aplicar'
 import { crearEstilo, type Lente } from './estilo'
 import { fotosComoGeoJSON } from './fotos'
 import { conectarInteracciones, type EstadoInteracciones } from './interacciones'
-import Leyenda from './Leyenda'
 import { entintar, regionesNuevas, sinMovimiento } from './tinta'
 import RosaDeLosVientos from './RosaDeLosVientos'
 import {
-  type Encuadre, guardarVistaEnHash, MARGEN_PANEL_FLOTANTE, MARGEN_PANEL_PLEGADO, margenEncuadre, VISTA_INICIAL, vistaDesdeHash,
+  type Encuadre, guardarVistaEnHash, MARGEN_PANEL, margenEncuadre, VISTA_INICIAL, vistaDesdeHash,
   ZOOM_MAXIMO_ENCUADRE,
 } from './vista'
 
@@ -55,9 +54,9 @@ interface Props {
   fichas?: ReadonlySet<string>
   /** Si está, el mapa se pinta como era ese año: cada región con el color de su entidad. */
   epoca?: Epoca
-  /** Controles superpuestos al mapa (el selector de época y su panel). */
+  /** Lo que va encima del mapa: la barra del pie, el panel de la época, exportar. */
   children?: ReactNode
-  /** El panel plegado a una franja: si flota encima del mapa, tapa menos. */
+  /** El panel plegado a una cartela chica: no tapa el mapa. */
   panelPlegado?: boolean
   /** Avisa qué mapa está cargado (null mientras carga): el de exportar lee de ahí lo que se está viendo. */
   alCargar?: (map: maplibregl.Map | null) => void
@@ -125,10 +124,10 @@ export default function Mapa({
     // El estilo se arma con el tema: si cambia, se crea otro mapa.
   }, [tema])
 
-  // Lo que tapa el panel si flota encima: el centro y los encuadres quedan en la parte que se ve. Corre después de
+  // Lo que tapa el panel: el centro y los encuadres quedan en la parte que se ve. Corre después de
   // crear el mapa (también al cambiar de tema) y cada vez que el panel se pliega o se despliega.
   useEffect(() => {
-    const margen = tema.rasgos.panel !== 'flotante' ? 0 : panelPlegado ? MARGEN_PANEL_PLEGADO : MARGEN_PANEL_FLOTANTE
+    const margen = panelPlegado ? 0 : MARGEN_PANEL
     mapRef.current?.setPadding({ left: margen, top: 0, right: 0, bottom: 0 })
   }, [tema, panelPlegado])
 
@@ -210,8 +209,6 @@ export default function Mapa({
       <div ref={contenedor} style={{ width: '100%', height: '100%' }} />
       {/* Los GeoJSON pesan varios MB: mientras bajan, el mapa no queda vacío y mudo. */}
       {!listo && <div className="cargando">{tema.voz.cargando}</div>}
-      {/* En un año histórico, el panel de la época ocupa el lugar de la leyenda. */}
-      {!epoca && <Leyenda tema={tema} />}
       {tema.rasgos.rosa && <RosaDeLosVientos tema={tema} mapa={mapaCargado} />}
       {children}
     </div>

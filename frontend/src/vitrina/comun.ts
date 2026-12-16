@@ -1,0 +1,132 @@
+/* Lo que comparten los estilos de la vitrina: las medidas de los estantes, las curvas de las animaciones,
+   las banderas que flamean y lo que cada estilo le entrega a la escena. */
+import * as THREE from 'three'
+import type { Logro } from '../types'
+import type { Duenio } from './piezas'
+import type { Novedades } from './vistos'
+
+export const COLUMNAS = 3
+/** Lo que mide cada nicho: un estante tiene tres. */
+export const ANCHO = 2.45
+export const ALTO = 2.2
+export const ESCALA_DIORAMA = 1.3
+
+export const suavizar = (t: number) => 1 - (1 - Math.min(Math.max(t, 0), 1)) ** 3
+export const rebotar = (t: number) => {
+  const x = Math.min(Math.max(t, 0), 1), c = 1.7
+  return 1 + (c + 1) * (x - 1) ** 3 + c * (x - 1) ** 2
+}
+
+export interface Medidas {
+  /** Cuántos logros hay: uno por nicho. */
+  nichos: number
+  filas: number
+  anchoTotal: number
+  altoTotal: number
+}
+
+export const medidasDe = (logros: number): Medidas => {
+  const filas = Math.max(1, Math.ceil(logros / COLUMNAS))
+  return { nichos: logros, filas, anchoTotal: COLUMNAS * ANCHO + 0.3, altoTotal: filas * ALTO + 0.3 }
+}
+
+/** Dónde va el nicho de cada logro: de arriba a la izquierda hacia abajo a la derecha. */
+export function posicionDe(indice: number, { filas, anchoTotal }: Medidas): [number, number, number] {
+  const columna = indice % COLUMNAS, fila = filas - 1 - Math.floor(indice / COLUMNAS)
+  return [-anchoTotal / 2 + 0.15 + ANCHO / 2 + columna * ANCHO, fila * ALTO, 0.05]
+}
+
+/** Lo que la escena le da a cada estilo para armar lo suyo. */
+export interface Contexto {
+  renderer: THREE.WebGLRenderer
+  escena: THREE.Scene
+  medidas: Medidas
+  /** El `filter` del tema para las banderas: traen sus propios colores. */
+  filtroBandera: string
+  reducirMovimiento: boolean
+  /** Cuándo se armó la escena, en segundos de `performance.now()`: las animaciones de lo nuevo cuentan desde acá. */
+  inicio: number
+  /** Las texturas que se crean, para liberarlas al final. */
+  texturas: THREE.Texture[]
+}
+
+export interface EstadoNicho {
+  /** Con el mouse encima o enfocado. */
+  activo: boolean
+  enfocado: boolean
+  /** Hay otro enfocado: este se apaga un poco. */
+  otroEnfocado: boolean
+}
+
+/** Lo que un estilo arma en cada nicho. La escena lo sube y lo gira; el resto lo anima el estilo. */
+export interface NichoEstilo {
+  diorama: THREE.Group
+  /** Lo que gira solo, como el globo. */
+  globo: THREE.Group
+  /** A qué altura va el diorama en reposo. El estilo la puede cambiar: el pedestal de latón sube con el diorama. */
+  altura: number
+  /** Si hay algo nuevo que construir: la cámara arranca en su estante. */
+  novedad: boolean
+  actualizar: (t: number, estado: EstadoNicho) => void
+}
+
+export interface Estilo {
+  /** Si en reposo los dioramas van y vienen (vaivén) o giran despacio sin parar. */
+  giro: 'vaiven' | 'continuo'
+  nicho: (logro: Logro, grupo: THREE.Group, novedad: Novedades | undefined) => NichoEstilo
+  cuadro: (t: number) => void
+  destruir?: () => void
+}
+
+/** Cuándo se construye cada pieza nueva: un objetivo detrás del otro, y al final lo que pide el logro completo. */
+export function demoras(novedad: Novedades | undefined, inicio: number, primera = 0.9, entre = 0.45) {
+  const orden = [...(novedad?.objetivos ?? [])].sort((a, b) => a - b)
+  return {
+    de: (o: Duenio) => inicio + primera + (typeof o === 'number' ? orden.indexOf(o) : orden.length) * entre,
+    fin: inicio + primera + orden.length * entre,
+  }
+}
+
+export function esNueva(o: Duenio, novedad: Novedades | undefined) {
+  if (!novedad) return false
+  return typeof o === 'number' ? novedad.objetivos.has(o) : o === 'todos' && novedad.sellado
+}
+
+export function texturaBandera(url: string, { filtroBandera, texturas }: Contexto) {
+  const lienzo = document.createElement('canvas')
+  lienzo.width = 256
+  lienzo.height = 192
+  const textura = new THREE.CanvasTexture(lienzo)
+  textura.colorSpace = THREE.SRGBColorSpace
+  textura.anisotropy = 8
+  const imagen = new Image()
+  imagen.onload = () => {
+    const g = lienzo.getContext('2d')!
+    g.filter = filtroBandera
+    g.drawImage(imagen, 0, 0, 256, 192)
+    textura.needsUpdate = true
+  }
+  imagen.src = url
+  texturas.push(textura)
+  return textura
+}
+
+/** Una bandera que flamea: la tela se ondula más lejos del mástil. */
+export class Banderas {
+  private ondas: { malla: THREE.Mesh; x: Float32Array; fase: number }[] = []
+
+  sumar(malla: THREE.Mesh) {
+    const posiciones = malla.geometry.attributes.position
+    const x = new Float32Array(posiciones.count).map((_, k) => posiciones.getX(k))
+    this.ondas.push({ malla, x, fase: this.ondas.length * 1.3 })
+  }
+
+  mover(t: number) {
+    for (const { malla, x, fase } of this.ondas) {
+      const p = malla.geometry.attributes.position
+      for (let k = 0; k < p.count; k++) p.setZ(k, Math.sin(x[k] * 26 - t * 3.2 + fase) * 0.11 * x[k])
+      p.needsUpdate = true
+      malla.geometry.computeVertexNormals()
+    }
+  }
+}

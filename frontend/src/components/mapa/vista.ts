@@ -32,11 +32,9 @@ export interface Encuadre {
 // (un departamento chico no queda pegado a los bordes).
 export const ZOOM_MAXIMO_ENCUADRE = 8
 
-// Lo que tapa el panel cuando flota sobre el mapa (rasgos.panel): su ancho más su margen, los mismos de index.css.
-// Es el padding del mapa: el centro y los encuadres quedan en la parte que se ve.
-export const MARGEN_PANEL_FLOTANTE = 376
-// Lo mismo con el panel plegado a su franja angosta.
-export const MARGEN_PANEL_PLEGADO = 84
+// Lo que tapa el panel, que flota sobre el mapa: su ancho más su margen, los mismos de index.css. Es el padding del
+// mapa: el centro y los encuadres quedan en la parte que se ve. Plegado es una cartela chica arriba y no tapa nada.
+export const MARGEN_PANEL = 376
 
 // Margen alrededor de lo encuadrado: deja lugar al selector de época arriba y a los controles.
 // Acotado al tamaño del mapa, porque con un margen más grande que el lienzo MapLibre no se mueve.

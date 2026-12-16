@@ -10,6 +10,7 @@ import { layoutLamina } from '../lamina/layout'
 import type { Resaltadas } from '../resaltado'
 import type { Tema } from '../tema'
 import type { Epoca, EstadosRegiones, Foto, Viaje } from '../types'
+import { IconoBajar } from './Iconos'
 import type { Lente } from './mapa/Mapa'
 import { type Destino, rendirMapa } from './mapa/rendir'
 
@@ -164,13 +165,10 @@ export default function Exportar({ tema, lente, estados, resaltadas, epoca, foto
 
   return (
     <>
-      {/* Un botón más del grupo del zoom: un ícono, para que no compita con el mapa. */}
-      <button type="button" className="exportar-boton" onClick={abrir} disabled={!mapa}
+      {/* Un chip más de la barra del pie: solo el ícono, para que no compita con el mapa. */}
+      <button type="button" className="chip chip-icono exportar-boton" onClick={abrir} disabled={!mapa}
               aria-label="Exportar" title="Exportar: bajar el mapa como imagen, para compartirlo">
-        <svg viewBox="0 0 20 20" width="18" height="18" aria-hidden="true" fill="none" stroke="currentColor"
-             strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round">
-          <path d="M10 3v9M6.5 8.5 10 12l3.5-3.5M4 13.5V16h12v-2.5" />
-        </svg>
+        <IconoBajar />
       </button>
       <dialog ref={dialogo} className="confirmacion exportar" onClose={() => setAbierto(false)} aria-labelledby="exportar-titulo">
         <h2 id="exportar-titulo">Exportar el mapa</h2>

@@ -10,7 +10,7 @@ import '@fontsource/im-fell-english-sc/400.css'
 // Para el mapa, los archivos sueltos: con `?url` Vite los copia tal cual y da su URL.
 import fuenteVersalitas from '@fontsource/im-fell-english-sc/files/im-fell-english-sc-latin-400-normal.woff2?url'
 import fuenteCursiva from '@fontsource/im-fell-english/files/im-fell-english-latin-400-italic.woff2?url'
-import type { Tema, Vitrina } from './tipos'
+import type { Tema, VitrinaGabinete } from './tipos'
 
 const papel = '#f3ebda'
 const tinta = '#2b2117'
@@ -27,8 +27,11 @@ const velo = 'rgba(243, 235, 218, 0.85)'
  * para que los dioramas resalten. Lo que falta de cada diorama queda grabado en líneas, como una plancha sin
  * entintar. Los temas que todavía no tienen vitrina propia usan esta.
  */
-export const gabinete: Vitrina = {
+export const gabinete: VitrinaGabinete = {
+  estilo: 'gabinete',
   fondo: '#2a1e15',
+  texto: papel,
+  textoTenue: '#d9c7a5',
   fondoNicho: '#2f3a36',
   madera: '#5a3b26',
   maderaOscura: '#2e2017',
@@ -88,7 +91,7 @@ export const atlas: Tema = {
     ok: '#4f6b3a',
     campo: 'rgba(255, 255, 255, 0.35)',
     sombra: '3px 3px 0 rgba(43, 33, 23, 0.18)',
-    sombraTarjeta: 'none',
+    sombraTarjeta: '3px 3px 0 rgba(43, 33, 23, 0.18)',
     velo,
   },
   fuentes: {
@@ -118,7 +121,7 @@ export const atlas: Tema = {
     filtroIconos: 'none',
     filtroBandera: 'sepia(0.45) saturate(0.75) contrast(0.95)',
   },
-  rasgos: { panel: 'fijo', pestanias: 'filete', sello: 'lacre', rosa: true, lamina: 'cartela' },
+  rasgos: { pestanias: 'filete', sello: 'lacre', rosa: true, lamina: 'cartela' },
   voz: {
     lema: 'Atlas y diario de viajes',
     cargando: 'Grabando las planchas del mapa…',

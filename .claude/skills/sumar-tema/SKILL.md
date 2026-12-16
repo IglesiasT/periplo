@@ -15,13 +15,13 @@ Antes de escribir el archivo, mostrarle al usuario una propuesta corta y esperar
 - **Esquema**: `light` o `dark`.
 - **Paleta base**: papel, tinta, acento (lo visitado), deseo, hogar, tierra sin visitar, mar.
 - **Letra**: familias para texto, títulos, etiquetas y cifras, y cuáles hay que instalar.
-- **Forma y rasgos**: panel `fijo` o `flotante`, pestañas `filete` / `pastilla` / `caja`, sello `lacre` / `disco`, rosa sí o no, lámina `cartela` o `hud`.
+- **Forma y rasgos**: pestañas `filete` / `pastilla` / `caja`, sello `lacre` / `disco`, rosa sí o no, lámina `cartela` o `hud`.
 
 Un tema nuevo resuelve los mismos roles con su propio mundo: no copiar el Atlas cambiando colores, ni llevarlo hacia el papel o la serif.
 
 ## 2. El archivo del tema
 
-Crear `frontend/src/tema/<id>.ts` tomando como molde el tema existente más parecido (`matriz.ts` o `consola.ts` para uno claro u oscuro sobrio, `orbita.ts` o `cristal.ts` para panel flotante con desenfoque). Leerlo entero antes.
+Crear `frontend/src/tema/<id>.ts` tomando como molde el tema existente más parecido (`matriz.ts` o `consola.ts` para uno claro u oscuro sobrio, `orbita.ts` o `cristal.ts` para un panel con desenfoque). Leerlo entero antes.
 
 - Comentario de una línea arriba con el mundo del tema.
 - **Fuentes** con `@fontsource/<familia>`: `npm install` en `frontend/`, importar los pesos que se usan, y para `fuentes.mapa` importar los `.woff2` con `?url` (MapLibre los rasteriza, no hay servidor de glyphs).
@@ -65,7 +65,7 @@ Lo que es solo de este tema va **al final** de `frontend/src/index.css`, bajo `:
 ## 6. Verificar
 
 1. `npx vitest run src/tema` en `frontend/` mientras se ajustan los colores: los mensajes dicen qué par falla.
-2. Mirar el tema en la app (`preview_start` con la configuración de `.claude/launch.json`): elegirlo con los puntos del pie, recorrer Viajes, Logros, Fichas y Números, el slider en un año con épocas (1815), una ficha con bandera y la lámina de Exportar. Probar a ancho de teléfono si el panel es flotante.
+2. Mirar el tema en la app (`preview_start` con la configuración de `.claude/launch.json`): elegirlo con los puntos del pie, recorrer Viajes, Logros, Fichas y Números, el slider en un año con épocas (1815), una ficha con bandera y la lámina de Exportar. Probar a ancho de teléfono.
 3. `python verificar.py` tiene que pasar entero antes de darlo por terminado.
 
 Cerrar con un resumen y capturas, y esperar el OK del usuario. No commitear sin que lo pida.

@@ -112,6 +112,7 @@ try {
   await cdp('Runtime.enable')
 
   comprobar('el mapa carga', await abrir('/'))
+  comprobar('arranca con solo el mapa: el panel plegado en su cartela', await evaluar("Boolean(document.querySelector('.panel.plegado .desplegar-panel')) && !document.querySelector('.panel .pestanias')"), await evaluar("location.href + ' | ' + document.querySelector('.panel')?.className + ' | ' + document.querySelector('.panel h2')?.textContent"))
   // El perfil es nuevo, así que el tema es el de por defecto (Atlas), que tiene rosa de los vientos.
   comprobar('la rosa de los vientos gira con el mapa', await (async () => {
     await evaluar('window.__mapaPeriplo.setBearing(40)')
@@ -145,6 +146,9 @@ try {
   })()`))
   await evaluar("document.querySelector('dialog.exportar').close()")
 
+  await evaluar("document.querySelector('.desplegar-panel').click()")
+  comprobar('la cartela abre el panel', await hasta("Boolean(document.querySelector('.panel .pestanias'))", 2000))
+
   const viajes = await evaluar("fetch('/api/viajes/').then((r) => r.json())")
   const viaje = viajes?.find((v) => v.visitas.length > 0)
   if (!viaje) {
@@ -177,6 +181,14 @@ try {
   comprobar('en Logros aparece la vitrina', await hasta(
     "!!document.querySelector('.vitrina canvas')?.width || !!document.querySelector('.vitrina-aviso')", 15000,
   ))
+  // Órbita tiene otra vitrina, de hologramas: se arma igual. Después se vuelve al tema de siempre.
+  const ponerTema = (id) => evaluar(`document.querySelector('.selector-tema input[value="${id}"]').click()`)
+  await ponerTema('orbita')
+  comprobar('con Órbita la vitrina es de hologramas', await hasta(
+    "document.documentElement.dataset.tema === 'orbita' && (!!document.querySelector('.vitrina canvas')?.width || !!document.querySelector('.vitrina-aviso'))", 15000,
+  ))
+  await ponerTema('atlas')
+  await hasta("document.documentElement.dataset.tema === 'atlas' && !!document.querySelector('.vitrina canvas')", 15000)
   await evaluar("[...document.querySelectorAll('.vitrina button')].find((b) => b.textContent === 'Ver en el mapa').click()")
   comprobar('"Ver en el mapa" vuelve al mapa', await hasta("!document.querySelector('.vitrina')", 3000))
   await clickEnBoton('Viajes')
