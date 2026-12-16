@@ -172,6 +172,16 @@ try {
     comprobar(`en la pestaña ${pestania} el viaje sigue resaltado`, activa === pestania && await estaResaltado(), `activa: ${activa}`)
   }
 
+  // En Logros la vitrina ocupa el lugar del mapa. Sin WebGL (algunos Chrome sin ventana) avisa en vez de pintar.
+  await clickEnBoton('Logros')
+  comprobar('en Logros aparece la vitrina', await hasta(
+    "!!document.querySelector('.vitrina canvas')?.width || !!document.querySelector('.vitrina-aviso')", 15000,
+  ))
+  await evaluar("[...document.querySelectorAll('.vitrina button')].find((b) => b.textContent === 'Ver en el mapa').click()")
+  comprobar('"Ver en el mapa" vuelve al mapa', await hasta("!document.querySelector('.vitrina')", 3000))
+  await clickEnBoton('Viajes')
+  await espera(150)
+
   await evaluar("document.querySelector('.pestanias .activa').focus()")
   const tecla = async (key) => {
     await cdp('Input.dispatchKeyEvent', { type: 'keyDown', key, code: key })

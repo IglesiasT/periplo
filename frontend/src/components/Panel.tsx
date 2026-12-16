@@ -159,7 +159,7 @@ export default function Panel({
             <>
               <p className="cursiva">
                 {logros?.filter((l) => l.completo).length ?? 0} de {logros?.length ?? 0} {tema.voz.completos}.
-                {' '}Elegí uno para ver sus regiones en el mapa.
+                {' '}Elegí uno para verlo de cerca.
               </p>
               {logros ? (
                 <LogrosLista

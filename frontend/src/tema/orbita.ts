@@ -7,6 +7,7 @@ import '@fontsource/geist-mono/400.css'
 import '@fontsource/geist-mono/500.css'
 import fuenteRotulos from '@fontsource/geist-sans/files/geist-sans-latin-500-normal.woff2?url'
 import fuenteAgua from '@fontsource/geist-sans/files/geist-sans-latin-400-normal.woff2?url'
+import { gabinete } from './atlas'
 import type { Tema } from './tipos'
 
 const papel = '#0e1014'
@@ -119,4 +120,6 @@ export const orbita: Tema = {
     ['#af86c1', '#372c3c'], // lila
     ['#e8a0c8', '#44323b'], // rosa
   ],
+  // Todavía sin vitrina propia: la del Atlas.
+  vitrina: gabinete,
 }

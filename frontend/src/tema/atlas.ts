@@ -10,7 +10,7 @@ import '@fontsource/im-fell-english-sc/400.css'
 // Para el mapa, los archivos sueltos: con `?url` Vite los copia tal cual y da su URL.
 import fuenteVersalitas from '@fontsource/im-fell-english-sc/files/im-fell-english-sc-latin-400-normal.woff2?url'
 import fuenteCursiva from '@fontsource/im-fell-english/files/im-fell-english-latin-400-italic.woff2?url'
-import type { Tema } from './tipos'
+import type { Tema, Vitrina } from './tipos'
 
 const papel = '#f3ebda'
 const tinta = '#2b2117'
@@ -21,6 +21,47 @@ const aguada = '#c6d4cc'
 const tierra = '#eee4ce'
 // Papel al 85%: el contorno de los rótulos y el fondo de la escala y los créditos.
 const velo = 'rgba(243, 235, 218, 0.85)'
+
+/**
+ * La vitrina de logros como un gabinete de curiosidades: madera oscura, latón y un fondo de terciopelo verde,
+ * para que los dioramas resalten. Lo que falta de cada diorama queda grabado en líneas, como una plancha sin
+ * entintar. Los temas que todavía no tienen vitrina propia usan esta.
+ */
+export const gabinete: Vitrina = {
+  fondo: '#2a1e15',
+  fondoNicho: '#2f3a36',
+  madera: '#5a3b26',
+  maderaOscura: '#2e2017',
+  laton: '#b8924f',
+  vidrio: '#ffffff',
+  grabado: '#a3916f',
+  relleno: papel,
+  funda: '#6f5a45',
+  pedestal: tinta,
+  polvo: '#fff1d6',
+  luz: { clave: '#ffe9c9', cielo: '#fff3dc', foco: '#ffe2b8', brillo: '#ffd9a0', reflejo: '#fff4e0' },
+  placa: { metal: ['#d9b874', '#b8924f', '#8f6c35'], filete: '#5a4020', tinta: '#2a1a0a' },
+  diorama: {
+    tierra: '#bba47a',
+    arena: '#dcc48e',
+    roca: '#76675a',
+    nieve: '#fbf7ee',
+    hielo: '#d6e6ea',
+    agua: '#5d8a8a',
+    muro: '#fbf7ee',
+    muroSombra: '#e8dcc2',
+    techo: '#b87459',
+    acento: carmin,
+    vegetacion: '#4a6a2c',
+    cielo: '#7896b3',
+    ocre: '#ad8a3c',
+    salvia: '#8ea26f',
+    malva: '#af89aa',
+    blanco: '#ffffff',
+  },
+  fuentes: { placa: "'IM Fell English SC', 'EB Garamond', Georgia, serif", placaCursiva: "'IM Fell English', 'EB Garamond', Georgia, serif" },
+  voz: { sellado: 'Sellado' },
+}
 
 export const atlas: Tema = {
   id: 'atlas',
@@ -123,4 +164,5 @@ export const atlas: Tema = {
     ['#7d8651', '#c5cba8'], // oliva
     ['#9d720a', '#ddc08d'], // amarillo paja
   ],
+  vitrina: gabinete,
 }

@@ -135,6 +135,29 @@ it.each(Object.entries(lamina))('%s no define colores propios', (_, codigo) => {
   expect(codigo.match(COLOR_LITERAL)).toBeNull()
 })
 
+// La vitrina la pinta Three.js en un canvas: sus colores salen de `tema.vitrina`, como los de la lámina.
+const vitrina = import.meta.glob<string>(
+  ['../vitrina/*.ts', '!../vitrina/*.test.ts', '../components/Vitrina.tsx'], { query: '?raw', import: 'default', eager: true },
+)
+
+it('la vitrina existe para revisarla', () => {
+  expect(Object.keys(vitrina).length).toBeGreaterThan(3)
+})
+
+it.each(Object.entries(vitrina))('%s no define colores propios', (_, codigo) => {
+  expect(codigo.match(COLOR_LITERAL)).toBeNull()
+})
+
+describe.each(Object.values(TEMAS))('la vitrina de $nombre', (tema) => {
+  const { vitrina: v } = tema
+  it('lo que falta de un diorama se ve sobre el fondo del nicho', () => {
+    expect(distancia(v.grabado, v.fondoNicho)).toBeGreaterThanOrEqual(0.15)
+  })
+  it('la placa se lee sobre su metal', () => {
+    for (const metal of v.placa.metal) expect(contraste(v.placa.tinta, metal), metal).toBeGreaterThanOrEqual(3)
+  })
+})
+
 it('variablesCss pasa los nombres a guiones y suma las fuentes', () => {
   const variables = variablesCss(atlas)
   expect(variables['--papel-hondo']).toBe(atlas.ui.papelHondo)

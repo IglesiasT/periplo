@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react'
+import { lazy, Suspense, useMemo, useState } from 'react'
 import type * as maplibregl from 'maplibre-gl'
 import { EntidadesPisadas, SelectorEpoca } from './components/Epoca'
 import Exportar from './components/Exportar'
@@ -15,8 +15,11 @@ import { useEstadoUrl } from './hooks/useEstadoUrl'
 import { useMarcarRegion } from './hooks/useMarcarRegion'
 import { usePanelPlegado } from './hooks/usePanelPlegado'
 import { estadosHasta, nuevasEn, type ParadaRepeticion } from './repeticion'
-import { abrirFicha, regionesDe, resaltadasDe, type Seleccion, viajeElegido } from './seleccion'
+import { abrirFicha, elegirLogro, regionesDe, resaltadasDe, type Seleccion, viajeElegido } from './seleccion'
 import { useTema } from './tema/contexto'
+
+// La vitrina trae Three.js: se baja recién la primera vez que se abre la pestaña Logros.
+const Vitrina = lazy(() => import('./components/Vitrina'))
 
 export default function App() {
   const { tema } = useTema()
@@ -39,6 +42,8 @@ export default function App() {
   const [aviso, setAviso] = useState<string | null>(null)
   const [mapa, setMapa] = useState<maplibregl.Map | null>(null)
   const [panelPlegado, setPanelPlegado] = usePanelPlegado()
+  // En la pestaña Logros, la vitrina ocupa el lugar del mapa; "Ver en el mapa" lo vuelve a mostrar.
+  const [vistaLogros, setVistaLogros] = useState<'vitrina' | 'mapa'>('vitrina')
 
   const viaje = viajeElegido(seleccion, viajes.data)
   const alClickearRegion = useMarcarRegion(viaje, setAviso)
@@ -70,6 +75,8 @@ export default function App() {
   // Sin viaje elegido, el modo marca las regiones sueltas (ver useMarcarRegion).
   const [seleccionPrevia, setSeleccionPrevia] = useState(seleccion)
   if (seleccion !== seleccionPrevia) {
+    // Volver a la pestaña Logros desde otra abre la vitrina, aunque la última vez se haya ido al mapa.
+    if (seleccion.pestania === 'logros' && seleccionPrevia.pestania !== 'logros') setVistaLogros('vitrina')
     setSeleccionPrevia(seleccion)
     setMarcando(false)
     setAviso(null)
@@ -83,6 +90,8 @@ export default function App() {
   // Sin estos datos el mapa queda mudo, sin explicar por qué: se avisa encima de él.
   const consultaFallida = [estados, fotos, logros, anios, epocaConsulta, repeticion].find((consulta) => consulta.error)
   const reintentarFallidas = useReintentarFallidas()
+  const enLogros = seleccion.pestania === 'logros'
+  const conVitrina = enLogros && vistaLogros === 'vitrina' && logros.data !== undefined
 
   return (
     <div className={panelPlegado ? 'app panel-plegado' : 'app'}>
@@ -115,7 +124,23 @@ export default function App() {
         epoca={epoca}
         alCargar={setMapa}
       >
+        {conVitrina ? (
+          <Suspense fallback={<section className="vitrina" style={{ background: tema.vitrina.fondo }} aria-busy="true" />}>
+            <Vitrina
+              logros={logros.data!}
+              elegido={seleccion.logro}
+              onElegir={(id) => seleccionar(elegirLogro(seleccion, id), { acercar: false })}
+              onVerMapa={() => {
+                setVistaLogros('mapa')
+                irA(regionesDe(seleccion, viajes.data, logros.data))
+              }}
+            />
+          </Suspense>
+        ) : (<>
         <div className="controles-mapa">
+          {enLogros && (
+            <button type="button" className="chip" onClick={() => setVistaLogros('vitrina')}>Volver a la vitrina</button>
+          )}
           {consultaFallida?.error && (
             <div className="aviso-datos" role="alert">
               <span>No se pudieron cargar los datos del mapa: {consultaFallida.error.message}</span>
@@ -149,6 +174,7 @@ export default function App() {
           tema={tema} lente={lente} estados={estados.data} resaltadas={resaltadas} epoca={epoca} fotos={fotos.data}
           viaje={viaje} mapa={mapa}
         />
+        </>)}
       </Mapa>
     </div>
   )

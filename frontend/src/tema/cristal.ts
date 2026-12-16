@@ -6,6 +6,7 @@ import '@fontsource/figtree/600.css'
 import '@fontsource/figtree/700.css'
 import fuenteRotulos from '@fontsource/figtree/files/figtree-latin-600-normal.woff2?url'
 import fuenteAgua from '@fontsource/figtree/files/figtree-latin-400-italic.woff2?url'
+import { gabinete } from './atlas'
 import type { Tema } from './tipos'
 
 const papel = '#f6f7f9'
@@ -116,4 +117,6 @@ export const cristal: Tema = {
     ['#c19bd0', '#f5e4fc'], // lila
     ['#738195', '#dae1ec'], // pizarra
   ],
+  // Todavía sin vitrina propia: la del Atlas.
+  vitrina: gabinete,
 }
