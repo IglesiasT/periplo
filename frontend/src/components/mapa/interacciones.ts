@@ -14,8 +14,8 @@ export interface EstadoInteracciones {
   epoca?: Epoca
   /** Códigos de las regiones con ficha escrita. */
   fichas?: ReadonlySet<string>
-  /** Si está, el mapa está en modo de marcar: cada click en una región la manda acá. */
-  alClickearRegion?: (codigo: string) => void
+  /** Si está, el mapa está en modo de marcar: cada click en una región la manda acá, con el punto del click. */
+  alClickearRegion?: (codigo: string, donde: maplibregl.LngLat) => void
   /** Click en una región fuera del modo de marcar (y que no cae en una foto). */
   alElegirRegion?: (codigo: string) => void
 }
@@ -80,7 +80,7 @@ export function conectarInteracciones(map: maplibregl.Map, estado: () => EstadoI
     const { alClickearRegion, alElegirRegion } = estado()
     if (alClickearRegion) {
       const codigo = codigoEn(e.point)
-      if (codigo) alClickearRegion(codigo)
+      if (codigo) alClickearRegion(codigo, e.lngLat)
       return
     }
 

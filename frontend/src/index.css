@@ -1634,6 +1634,13 @@ textarea {
   font-size: 1.25rem;
 }
 
+/* El mapa ya está: la pantalla de carga se va (con movimiento, se desvanece; ver más abajo). */
+.cargando.listo {
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+}
+
 .maplibregl-popup-content {
   padding: 8px 12px;
   border: 1px solid var(--marco);
@@ -2215,6 +2222,104 @@ textarea {
   }
 }
 
+/* El cartel de un logro recién completado (CartelLogro.tsx): arriba al centro de lo que se ve del mapa, donde no hay
+   nada; abajo está la barra. Se va solo a los 5 segundos. Los 188px son la mitad de lo que tapa el panel abierto. */
+.cartel-logro {
+  position: absolute;
+  z-index: 3;
+  top: 16px;
+  left: calc(50% + 188px);
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  max-width: calc(100% - 516px);
+  padding: 8px 10px 8px 14px;
+  box-sizing: border-box;
+  /* translate y no transform: la animación de aparecer usa transform. */
+  translate: -50% 0;
+  border: 1px solid var(--marco);
+  border-radius: var(--radio);
+  background: var(--panel);
+  background-image: var(--textura-panel);
+  background-size: var(--textura-panel-tam);
+  box-shadow: var(--sombra);
+  backdrop-filter: var(--desenfoque);
+  color: var(--tinta);
+}
+
+.panel-plegado .cartel-logro {
+  left: 50%;
+  max-width: calc(100% - 140px);
+}
+
+.cartel-logro-texto {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.cartel-logro-titulo {
+  color: var(--tenue);
+  font-size: 0.8125rem;
+}
+
+.cartel-logro-texto strong {
+  overflow: hidden;
+  font-family: var(--titulo);
+  font-weight: var(--peso-titulo);
+  font-size: 1.125rem;
+  text-overflow: ellipsis;
+  text-transform: var(--caso-titulo);
+  white-space: nowrap;
+}
+
+.cartel-logro-cerrar {
+  width: 24px;
+  height: 24px;
+  padding: 0;
+  border: none;
+  background: none;
+  color: var(--tenue);
+  font-size: 1.125rem;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.cartel-logro-cerrar:hover {
+  color: var(--tinta);
+}
+
+.cartel-logro-cerrar:focus-visible {
+  outline: 2px solid var(--carmin);
+  outline-offset: 1px;
+}
+
+/* La onda que sale del click al pintar una región (Mapa.tsx): un anillo del color de lo vivido que se abre y se
+   apaga. Con prefers-reduced-motion no se crea, porque tampoco hay tinta. */
+.onda {
+  position: absolute;
+  z-index: 1;
+  width: 180px;
+  height: 180px;
+  margin: -90px 0 0 -90px;
+  border: 2px solid var(--carmin);
+  border-radius: 50%;
+  pointer-events: none;
+  animation: onda 0.8s cubic-bezier(0.2, 0.7, 0.3, 1) forwards;
+}
+
+@keyframes onda {
+  from {
+    transform: scale(0.05);
+    opacity: 0.9;
+  }
+
+  to {
+    transform: scale(1);
+    opacity: 0;
+  }
+}
+
 @keyframes fundir {
   from {
     opacity: 0;
@@ -2236,6 +2341,7 @@ textarea {
   }
 
   .tarjeta-control,
+  .cartel-logro,
   .lentes,
   .confirmacion[open],
   .epoca-panel {
@@ -2281,6 +2387,11 @@ textarea {
 
   .leyenda {
     transition: opacity 0.2s;
+  }
+
+  /* Al cambiar de tema, el mapa nuevo aparece fundiéndose. visibility espera al final del fundido. */
+  .cargando.listo {
+    transition: opacity 0.6s ease-out, visibility 0s 0.6s;
   }
 
   .panel .linea-viajes button:hover .marca {

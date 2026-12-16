@@ -12,3 +12,11 @@ export function ordenarVitrina(logros: Logro[]): Logro[] {
   const ordenados = ordenarLogros(logros)
   return [...ordenados.filter((l) => l.completo), ...ordenados.filter((l) => !l.completo)]
 }
+
+/** Los logros que se completaron entre una respuesta y la siguiente: los que el cartel celebra. Sin respuesta anterior
+ *  (la app recién abre) no hay nada que celebrar, aunque haya logros completos. */
+export function recienCompletos(antes: Logro[] | undefined, ahora: Logro[] | undefined): Logro[] {
+  if (!antes || !ahora) return []
+  const yaEstaban = new Set(antes.filter((l) => l.completo).map((l) => l.id))
+  return ahora.filter((l) => l.completo && !yaEstaban.has(l.id))
+}

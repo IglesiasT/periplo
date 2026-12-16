@@ -89,7 +89,7 @@ try {
   const abrir = async (ruta) => {
     await cdp('Page.navigate', { url: BASE + ruta })
     await espera(200)
-    return hasta("window.__mapaPeriplo && document.querySelector('.mapa') && !document.querySelector('.cargando')")
+    return hasta("window.__mapaPeriplo && document.querySelector('.mapa') && !document.querySelector('.cargando:not(.listo)')")
   }
   // Elegir algo pide su encuadre y recién entonces el mapa empieza a moverse: con el servidor recién prendido,
   // puede tardar. Clickear antes de que termine cae en cualquier lado (el mapa se mueve debajo del punto).

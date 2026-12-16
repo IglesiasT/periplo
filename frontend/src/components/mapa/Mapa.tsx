@@ -10,6 +10,7 @@ import { crearEstilo, type Lente } from './estilo'
 import { fotosComoGeoJSON } from './fotos'
 import { conectarInteracciones, type EstadoInteracciones } from './interacciones'
 import { entintar, regionesNuevas, sinMovimiento } from './tinta'
+import { respirar } from './respiracion'
 import RosaDeLosVientos from './RosaDeLosVientos'
 import {
   type Encuadre, guardarVistaEnHash, MARGEN_PANEL, margenEncuadre, VISTA_INICIAL, vistaDesdeHash,
@@ -28,6 +29,9 @@ declare global {
 // MapLibre procesa los datos en un Web Worker que carga desde un archivo aparte.
 // Con `?url` Vite copia ese archivo tal cual y nos da su URL.
 maplibregl.setWorkerUrl(workerUrl)
+
+// Cuánto puede tardar en volver lo guardado para que la onda siga saliendo del click (ms).
+const ESPERA_ONDA = 4000
 
 // El mapa sobre el que pueden trabajar los efectos: el actual, y solo después de que terminó de cargar.
 function mapaListo(listo: boolean, actual: maplibregl.Map | null, cargado: maplibregl.Map | null) {
@@ -58,20 +62,30 @@ interface Props {
   children?: ReactNode
   /** El panel plegado a una cartela chica: no tapa el mapa. */
   panelPlegado?: boolean
+  /** Con un viaje elegido, su resaltado respira (ver respiracion.ts). */
+  respira?: boolean
   /** Avisa qué mapa está cargado (null mientras carga): el de exportar lee de ahí lo que se está viendo. */
   alCargar?: (map: maplibregl.Map | null) => void
 }
 
 export default function Mapa({
-  tema, panelPlegado = false, lente, estados, resaltadas, encuadre, alClickearRegion, alElegirRegion, fichas, fotos, epoca, children, alCargar,
+  tema, panelPlegado = false, lente, estados, resaltadas, encuadre, alClickearRegion, alElegirRegion, fichas, fotos, epoca, children, alCargar, respira = false,
 }: Props) {
   const contenedor = useRef<HTMLDivElement>(null)
   const mapRef = useRef<maplibregl.Map | null>(null)
   // Lo último que llegó por props, para los handlers de MapLibre (ver interacciones.ts).
-  const interacciones = useRef<EstadoInteracciones>({ lente, epoca, fichas, alClickearRegion, alElegirRegion })
-  useEffect(() => {
-    interacciones.current = { lente, epoca, fichas, alClickearRegion, alElegirRegion }
+  // El último click en modo de marcar: si esa región se pinta enseguida, la tinta sale de ahí (ver la onda, abajo).
+  const ultimoClick = useRef<{ codigo: string; donde: maplibregl.LngLat; cuando: number } | null>(null)
+  const marcarDesde = alClickearRegion && ((codigo: string, donde: maplibregl.LngLat) => {
+    ultimoClick.current = { codigo, donde, cuando: performance.now() }
+    alClickearRegion(codigo)
   })
+  const interacciones = useRef<EstadoInteracciones>({ lente, epoca, fichas, alClickearRegion: marcarDesde, alElegirRegion })
+  useEffect(() => {
+    interacciones.current = { lente, epoca, fichas, alClickearRegion: marcarDesde, alElegirRegion }
+  })
+  // Las ondas que se están abriendo, en píxeles del mapa. Cada una se borra sola al terminar su animación.
+  const [ondas, setOndas] = useState<{ id: number; x: number; y: number }[]>([])
   const cerrarPopup = useRef<() => void>(null)
   // `listo` es estado (no ref) para que los efectos de abajo se vuelvan a correr cuando el mapa termina de cargar.
   const [listo, setListo] = useState(false)
@@ -146,6 +160,13 @@ export default function Mapa({
       if (antes[codigo] !== estado) aplicarFeatureState(map, codigo, { estado })
     }
     estadosAplicados.current = estados
+    // Si lo que se acaba de pintar es lo que se clickeó hace un momento, la tinta se esparce desde el click.
+    const click = ultimoClick.current
+    if (click && nuevas.includes(click.codigo) && performance.now() - click.cuando < ESPERA_ONDA) {
+      const { x, y } = map.project(click.donde)
+      setOndas((actuales) => [...actuales, { id: click.cuando, x, y }])
+      ultimoClick.current = null
+    }
     return entintar(map, nuevas)
   }, [estados, listo])
 
@@ -160,6 +181,12 @@ export default function Mapa({
     }
     resaltadasAplicadas.current = resaltadas
   }, [resaltadas, listo])
+
+  useEffect(() => {
+    const map = mapaListo(listo, mapRef.current, cargado.current)
+    if (!map || !respira) return
+    return respirar(map)
+  }, [respira, listo])
 
   useEffect(() => {
     const map = mapaListo(listo, mapRef.current, cargado.current)
@@ -207,8 +234,15 @@ export default function Mapa({
   return (
     <div className="mapa">
       <div ref={contenedor} style={{ width: '100%', height: '100%' }} />
-      {/* Los GeoJSON pesan varios MB: mientras bajan, el mapa no queda vacío y mudo. */}
-      {!listo && <div className="cargando">{tema.voz.cargando}</div>}
+      {/* Los GeoJSON pesan varios MB: mientras bajan, el mapa no queda vacío y mudo. Al cambiar de tema tapa el mapa
+          viejo de golpe y, cuando el nuevo está listo, se desvanece en lugar de cortarse. */}
+      <div className={listo ? 'cargando listo' : 'cargando'} aria-hidden={listo}>{tema.voz.cargando}</div>
+      {ondas.map(({ id, x, y }) => (
+        <span
+          key={id} className="onda" style={{ left: x, top: y }} aria-hidden="true"
+          onAnimationEnd={() => setOndas((actuales) => actuales.filter((onda) => onda.id !== id))}
+        />
+      ))}
       {tema.rasgos.rosa && <RosaDeLosVientos tema={tema} mapa={mapaCargado} />}
       {children}
     </div>
