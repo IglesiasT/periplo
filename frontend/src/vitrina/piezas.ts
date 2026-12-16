@@ -56,6 +56,14 @@ export function objetivoDe(logro: Logro, codigo: string): number {
   return logro.objetivos.findIndex((objetivo) => objetivo.regiones[0] === codigo)
 }
 
+/**
+ * El objetivo que corresponde a un país, aunque se cumpla con regiones suyas: el del país entero (`ARG`) o uno de
+ * provincias (`AR-A`). -1 si el logro no lo tiene.
+ */
+export function objetivoDelPais(logro: Logro, adm0: string, iso2: string): number {
+  return logro.objetivos.findIndex((objetivo) => objetivo.regiones.some((r) => r === adm0 || r.startsWith(`${iso2}-`)))
+}
+
 /** Si la pieza se ve construida: su objetivo está cumplido, o es escenografía. */
 export function construida(pieza: Pieza, logro: Logro): boolean {
   if (pieza.o === 'escena') return true

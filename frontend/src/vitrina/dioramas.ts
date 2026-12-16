@@ -5,8 +5,8 @@
  * Las medidas son de un diorama de radio ~0,75 parado en y = 0.
  */
 import * as THREE from 'three'
-import type { Constructor, Pieza } from './piezas'
-import { caja, cilindro, cono, esfera, objetivoDe, pieza, suelo } from './piezas'
+import type { Colores, Constructor, Pieza } from './piezas'
+import { caja, cilindro, cono, esfera, objetivoDe, objetivoDelPais, pieza, suelo } from './piezas'
 
 const PI = Math.PI
 
@@ -39,8 +39,60 @@ const SUDAMERICA: [number, number][] = [
   [-76, -14], [-81.3, -5], [-80.5, 0], [-77.5, 4],
 ]
 
-/** Dónde cae un lugar de Sudamérica en el diorama: el continente entra en un círculo de radio ~0,75, con el norte al fondo. */
-const enSudamerica = (lon: number, lat: number) => [(lon + 58) * 0.0215, -(lat + 21) * 0.0215] as const
+/** El Virreinato del Río de la Plata en 1776, simplificado: del Alto Perú a la Patagonia, con la Banda Oriental. */
+const VIRREINATO: [number, number][] = [
+  [-70, -14], [-64, -12.5], [-58, -16], [-57.5, -22], [-54, -25], [-53.5, -27.5], [-53.2, -33.5], [-57.5, -35],
+  [-58.5, -38.5], [-62.5, -39], [-65, -42], [-67.5, -46], [-69, -51], [-68.5, -53], [-71.5, -53.5], [-74, -50],
+  [-75.5, -46], [-73.5, -41], [-70.5, -33], [-70.3, -26], [-70.3, -18.5],
+]
+
+type Lugar = [number, number]
+/** Una pieza de un emblema, relativa a su lugar: geometría, color, posición y, si hace falta, giro y extras. */
+type Parte = [THREE.BufferGeometry, string, Pieza['p'], Pieza['r']?, Partial<Pieza>?]
+
+/**
+ * Un mapa en relieve sobre el agua: la tierra recortada con su contorno y, encima, montañas, ríos, caminos y un
+ * emblema por objetivo, todo ubicado por lon/lat. `centro` es lo que cae en el medio del diorama y `escala` cuánto
+ * mide un grado; el norte queda al fondo. Los emblemas van `tam` veces más grandes que el mapa: si no, en el nicho
+ * no se distinguen.
+ */
+function mapa(P: Pieza[], { diorama: D }: Colores, contorno: Lugar[], [lon0, lat0]: Lugar, escala: number, tam: number) {
+  const proyectar = ([lon, lat]: Lugar) => [(lon - lon0) * escala, -(lat - lat0) * escala] as const
+  P.push(pieza(cilindro(0.78, 0.8, 0.05, 32), D.agua, [0, 0.025, 0], 'escena'))
+  const forma = new THREE.Shape(contorno.map((lugar) => {
+    const [x, z] = proyectar(lugar)
+    return new THREE.Vector2(x, -z)
+  }))
+  const tierra = new THREE.ExtrudeGeometry(forma, { depth: 0.05, bevelEnabled: false })
+  tierra.rotateX(-PI / 2)
+  P.push(pieza(tierra, D.tierra, [0, 0.05, 0], 'escena'))
+  const y = 0.1
+  return {
+    /** Cerros nevados de escenografía, como la cordillera. */
+    montanias(lugares: Lugar[]) {
+      for (const lugar of lugares) {
+        const [x, z] = proyectar(lugar)
+        P.push(pieza(cono(0.035, 0.07, 5), D.roca, [x, y + 0.035, z], 'escena'))
+        P.push(pieza(cono(0.014, 0.025, 5), D.nieve, [x, y + 0.058, z], 'escena'))
+      }
+    },
+    /** Una línea apoyada sobre la tierra: un río, o un camino. */
+    linea(lugares: Lugar[], color: string, ancho = 0.012) {
+      const puntos = lugares.map(proyectar)
+      puntos.slice(1).forEach(([x, z], i) => {
+        const [px, pz] = puntos[i], dx = x - px, dz = z - pz
+        P.push(pieza(caja(ancho, 0.004, Math.hypot(dx, dz)), color, [(x + px) / 2, y + 0.002, (z + pz) / 2], 'escena', [0, Math.atan2(dx, dz), 0]))
+      })
+    },
+    emblema(o: number, lugar: Lugar, partes: Parte[]) {
+      const [x, z] = proyectar(lugar)
+      for (const [g, c, [dx, dy, dz], r, extra] of partes) {
+        g.scale(tam, tam, tam)
+        P.push(pieza(g, c, [x + dx * tam, y + dy * tam, z + dz * tam], o, r, extra))
+      }
+    },
+  }
+}
 
 export const DIORAMAS: Record<string, Constructor> = {
   /** El Cabildo y el Obelisco de un lado; el faro y la muralla de Colonia del otro; un barco cruzando. */
@@ -238,105 +290,141 @@ export const DIORAMAS: Record<string, Constructor> = {
   },
 
   /** El continente sobre el agua, con la cordillera y el Amazonas, y un emblema chico por país en su lugar. */
-  sudamerica(L, { diorama: D, madera }) {
-    const P: Pieza[] = [pieza(cilindro(0.78, 0.8, 0.05, 32), D.agua, [0, 0.025, 0], 'escena')]
-    const contorno = new THREE.Shape(SUDAMERICA.map(([lon, lat]) => {
-      const [x, z] = enSudamerica(lon, lat)
-      return new THREE.Vector2(x, -z)
-    }))
-    const continente = new THREE.ExtrudeGeometry(contorno, { depth: 0.05, bevelEnabled: false })
-    continente.rotateX(-PI / 2)
-    P.push(pieza(continente, D.tierra, [0, 0.05, 0], 'escena'))
-    const y = 0.1
-    // La cordillera de los Andes y el Amazonas: escenografía.
-    for (const [lon, lat] of [[-76.5, -7], [-72, 1.5], [-70, -37], [-71.5, -43], [-72.5, -48]]) {
-      const [x, z] = enSudamerica(lon, lat)
-      P.push(pieza(cono(0.035, 0.07, 5), D.roca, [x, y + 0.035, z], 'escena'))
-      P.push(pieza(cono(0.014, 0.025, 5), D.nieve, [x, y + 0.058, z], 'escena'))
-    }
-    const rio = [[-73.5, -4], [-67, -3.5], [-60, -3], [-54, -2], [-50, -0.5]].map(([lon, lat]) => enSudamerica(lon, lat))
-    rio.slice(1).forEach(([x, z], i) => {
-      const [px, pz] = rio[i], dx = x - px, dz = z - pz
-      P.push(pieza(caja(0.012, 0.004, Math.hypot(dx, dz)), D.agua, [(x + px) / 2, y + 0.002, (z + pz) / 2], 'escena', [0, Math.atan2(dx, dz), 0]))
-    })
-
-    /** Las piezas de un emblema, en coordenadas relativas a su lugar en el mapa. */
-    const emblema = (codigo: string, [lon, lat]: [number, number], partes: [THREE.BufferGeometry, string, Pieza['p'], Pieza['r']?, Partial<Pieza>?][]) => {
-      const o = objetivoDe(L, codigo)
-      const [x, z] = enSudamerica(lon, lat)
-      // Los emblemas van más grandes que el mapa: si no, en el nicho no se distinguen.
-      const tam = 1.4
-      for (const [g, c, [dx, dy, dz], r, extra] of partes) {
-        g.scale(tam, tam, tam)
-        P.push(pieza(g, c, [x + dx * tam, y + dy * tam, z + dz * tam], o, r, extra))
-      }
-    }
+  sudamerica(L, colores) {
+    const { diorama: D, madera } = colores
+    const P: Pieza[] = []
+    const m = mapa(P, colores, SUDAMERICA, [-58, -21], 0.0215, 1.4)
+    m.montanias([[-76.5, -7], [-72, 1.5], [-70, -37], [-71.5, -43], [-72.5, -48]])
+    m.linea([[-73.5, -4], [-67, -3.5], [-60, -3], [-54, -2], [-50, -0.5]], D.agua)
+    const pais = (adm0: string, iso: string) => objetivoDelPais(L, adm0, iso)
     // Brasil: el Cristo Redentor sobre el Corcovado.
-    emblema('BRA', [-43.2, -22.9], [
+    m.emblema(pais('BRA', 'BR'), [-43.2, -22.9], [
       [cono(0.06, 0.1, 6), D.roca, [0, 0.05, 0]],
       [cilindro(0.008, 0.014, 0.07, 6), D.muro, [0, 0.135, 0]],
       [caja(0.07, 0.01, 0.012), D.muro, [0, 0.155, 0]],
       [esfera(0.011, 8, 6), D.muro, [0, 0.18, 0]],
     ])
     // Argentina: el Obelisco.
-    emblema('ARG', [-60.5, -35], [
+    m.emblema(pais('ARG', 'AR'), [-60.5, -35], [
       [caja(0.05, 0.015, 0.05), D.muroSombra, [0, 0.0075, 0]],
       [cilindro(0.008, 0.016, 0.2, 4), D.muro, [0, 0.115, 0], [0, PI / 4, 0]],
       [cono(0.0115, 0.025, 4), D.muro, [0, 0.2275, 0], [0, PI / 4, 0]],
     ])
     // Uruguay: el faro de Colonia.
-    emblema('URY', [-55.2, -32.8], [
+    m.emblema(pais('URY', 'UY'), [-55.2, -32.8], [
       [cilindro(0.012, 0.016, 0.1, 10), D.muro, [0, 0.05, 0]],
       [cilindro(0.0165, 0.0165, 0.015, 10), D.acento, [0, 0.06, 0]],
       [cilindro(0.01, 0.01, 0.015, 10), D.blanco, [0, 0.1075, 0], undefined, { metal: true }],
     ])
     // Paraguay: las ruinas de una misión jesuítica.
-    emblema('PRY', [-56.5, -25.5], [
-      ...[-0.03, 0, 0.03].map((dx): [THREE.BufferGeometry, string, Pieza['p']] => [caja(0.012, 0.06, 0.012), D.arena, [dx, 0.03, 0]]),
+    m.emblema(pais('PRY', 'PY'), [-56.5, -25.5], [
+      ...[-0.03, 0, 0.03].map((dx): Parte => [caja(0.012, 0.06, 0.012), D.arena, [dx, 0.03, 0]]),
       [caja(0.08, 0.012, 0.016), D.techo, [0, 0.066, 0]],
     ])
     // Bolivia: el salar de Uyuni y un volcán.
-    emblema('BOL', [-67.5, -20], [
+    m.emblema(pais('BOL', 'BO'), [-67.5, -20], [
       [cilindro(0.07, 0.07, 0.006, 20), D.nieve, [0, 0.003, 0]],
       [cono(0.035, 0.06, 7), D.roca, [0.05, 0.03, -0.03]],
     ])
     // Perú: las terrazas de Machu Picchu y el Huayna Picchu detrás.
-    emblema('PER', [-73.5, -13], [
+    m.emblema(pais('PER', 'PE'), [-73.5, -13], [
       [caja(0.08, 0.015, 0.06), D.salvia, [0, 0.0075, 0]],
       [caja(0.065, 0.015, 0.045), D.salvia, [0, 0.0225, 0]],
       [caja(0.05, 0.015, 0.03), D.muroSombra, [0, 0.0375, 0]],
       [cono(0.03, 0.09, 5), D.vegetacion, [0.02, 0.045, -0.045]],
     ])
     // Chile: dos moáis.
-    emblema('CHL', [-71.6, -30.5], [-0.016, 0.016].flatMap((dz): [THREE.BufferGeometry, string, Pieza['p']][] => [
+    m.emblema(pais('CHL', 'CL'), [-71.6, -30.5], [-0.016, 0.016].flatMap((dz): Parte[] => [
       [caja(0.022, 0.06, 0.016), D.roca, [0, 0.03, dz]],
       [caja(0.026, 0.03, 0.022), D.roca, [0, 0.075, dz]],
     ]))
     // Ecuador: el monumento a la Mitad del Mundo.
-    emblema('ECU', [-78.5, -0.2], [
+    m.emblema(pais('ECU', 'EC'), [-78.5, -0.2], [
       [caja(0.035, 0.09, 0.035), D.muroSombra, [0, 0.045, 0]],
       [esfera(0.018, 10, 8), D.blanco, [0, 0.108, 0], undefined, { metal: true }],
     ])
     // Colombia: la muralla y la Torre del Reloj de Cartagena.
-    emblema('COL', [-74, 7], [
+    m.emblema(pais('COL', 'CO'), [-74, 7], [
       [caja(0.07, 0.025, 0.02), D.arena, [0, 0.0125, 0.02]],
       [caja(0.022, 0.06, 0.022), D.muro, [0, 0.03, 0]],
       [cono(0.02, 0.03, 4), D.techo, [0, 0.075, 0], [0, PI / 4, 0]],
     ])
     // Venezuela: un tepuy con el Salto Ángel.
-    emblema('VEN', [-63.5, 5.8], [
+    m.emblema(pais('VEN', 'VE'), [-63.5, 5.8], [
       [cilindro(0.04, 0.05, 0.09, 7), D.roca, [0, 0.045, 0]],
       [caja(0.008, 0.08, 0.006), D.agua, [0, 0.045, 0.047]],
     ])
     // Guyana: la catedral de madera de Georgetown.
-    emblema('GUY', [-59.5, 6], [
+    m.emblema(pais('GUY', 'GY'), [-59.5, 6], [
       [caja(0.03, 0.035, 0.045), madera, [0, 0.0175, 0]],
       [cono(0.012, 0.06, 4), madera, [0, 0.065, 0], [0, PI / 4, 0]],
     ])
     // Surinam: una casa colonial de Paramaribo.
-    emblema('SUR', [-55, 3.3], [
+    m.emblema(pais('SUR', 'SR'), [-55, 3.3], [
       [caja(0.04, 0.03, 0.03), D.muro, [0, 0.015, 0]],
       [cono(0.035, 0.025, 4), D.techo, [0, 0.0425, 0], [0, PI / 4, 0]],
+    ])
+    return { piezas: P }
+  },
+
+  /**
+   * El virreinato de 1776 sobre el mapa: el Camino Real que sube de Buenos Aires a Potosí y un edificio de la época
+   * por cada país de hoy que tiene tierra de entonces. Los objetivos se cumplen con regiones de cada país.
+   */
+  virreinato(L, colores) {
+    const { diorama: D, madera } = colores
+    const P: Pieza[] = []
+    const m = mapa(P, colores, VIRREINATO, [-62, -33], 0.031, 1.3)
+    m.montanias([[-69.5, -30], [-70.5, -36], [-71.5, -42], [-72.5, -47]])
+    // El Paraná y el Río de la Plata, y el Camino Real con sus postas: Córdoba, Tucumán, Salta.
+    m.linea([[-54.6, -25.6], [-58.8, -27.5], [-60.7, -32.9], [-58.5, -34.2]], D.agua, 0.014)
+    m.linea([[-58.4, -34.6], [-64.2, -31.4], [-65.2, -26.8], [-65.4, -24.8], [-65.75, -19.6]], D.muroSombra, 0.01)
+    const pais = (adm0: string, iso: string) => objetivoDelPais(L, adm0, iso)
+    // Argentina: el Cabildo de Buenos Aires, con su torre.
+    m.emblema(pais('ARG', 'AR'), [-58.6, -35.2], [
+      [caja(0.09, 0.035, 0.03), D.muro, [0, 0.0175, 0]],
+      [caja(0.09, 0.02, 0.028), D.muroSombra, [0, 0.045, 0]],
+      [caja(0.022, 0.05, 0.022), D.muro, [0, 0.08, 0]],
+      [cono(0.02, 0.03, 4), D.techo, [0, 0.12, 0], [0, PI / 4, 0]],
+    ])
+    // Uruguay, la Banda Oriental: el portón de la Ciudadela de Montevideo.
+    m.emblema(pais('URY', 'UY'), [-55.4, -33.6], [
+      [caja(0.018, 0.05, 0.02), D.arena, [-0.025, 0.025, 0]],
+      [caja(0.018, 0.05, 0.02), D.arena, [0.025, 0.025, 0]],
+      [caja(0.07, 0.015, 0.022), D.arena, [0, 0.0575, 0]],
+      // El frontón: un prisma de tres lados, con la punta para arriba.
+      [cilindro(0.028, 0.028, 0.02, 3), D.arena, [0, 0.074, 0], [-PI / 2, 0, 0]],
+    ])
+    // Paraguay: una casa colonial de Asunción, con su techo de tejas.
+    m.emblema(pais('PRY', 'PY'), [-57.6, -25.3], [
+      [caja(0.07, 0.03, 0.04), D.muro, [0, 0.015, 0]],
+      [cono(0.056, 0.03, 4), D.techo, [0, 0.045, 0], [0, PI / 4, 0]],
+    ])
+    // Bolivia, el Alto Perú: el Cerro Rico de Potosí y la boca de la mina.
+    m.emblema(pais('BOL', 'BO'), [-65.75, -19.6], [
+      [cono(0.07, 0.12, 7), D.techo, [0, 0.06, 0]],
+      [caja(0.016, 0.02, 0.01), D.roca, [0, 0.012, 0.05]],
+    ])
+    // Perú (Puno): una balsa de totora en el Titicaca.
+    m.emblema(pais('PER', 'PE'), [-69.5, -15.8], [
+      [cilindro(0.075, 0.075, 0.006, 20), D.agua, [0, 0.003, 0]],
+      [caja(0.05, 0.012, 0.016), D.arena, [0, 0.012, 0]],
+      [cono(0.009, 0.03, 5), D.arena, [0.03, 0.02, 0], [0, 0, -1.1]],
+      [cono(0.009, 0.03, 5), D.arena, [-0.03, 0.02, 0], [0, 0, 1.1]],
+      [cono(0.02, 0.045, 3), D.muro, [0, 0.04, 0]],
+    ])
+    // Chile (Atacama): la iglesia de adobe de San Pedro, entre dunas.
+    m.emblema(pais('CHL', 'CL'), [-68.4, -23.2], [
+      [esfera(0.04, 10, 6, 0, PI * 2, 0, PI / 2), D.arena, [-0.04, 0, 0.02]],
+      [caja(0.05, 0.03, 0.03), D.muro, [0.01, 0.015, 0]],
+      [caja(0.018, 0.05, 0.018), D.muro, [0.045, 0.025, 0]],
+      [cono(0.014, 0.025, 4), madera, [0.045, 0.0625, 0], [0, PI / 4, 0]],
+    ])
+    // Brasil (Rio Grande do Sul): la fachada en ruinas de la reducción de São Miguel.
+    m.emblema(pais('BRA', 'BR'), [-54.3, -28.6], [
+      [caja(0.07, 0.06, 0.012), D.arena, [0, 0.03, 0]],
+      [caja(0.022, 0.085, 0.022), D.arena, [0.045, 0.0425, 0]],
+      [cilindro(0.03, 0.03, 0.012, 3), D.arena, [-0.005, 0.07, 0], [-PI / 2, 0, 0]],
     ])
     return { piezas: P }
   },

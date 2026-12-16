@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest'
 import { gabinete } from '../tema/atlas'
 import type { Logro } from '../types'
 import { armarDiorama, DIORAMAS } from './dioramas'
-import { construida, objetivoDe } from './piezas'
+import { construida, objetivoDe, objetivoDelPais } from './piezas'
 
 // Los objetivos de cada logro con diorama, como los manda el backend (mapa/logros.py): la región que los cumple.
 const OBJETIVOS: Record<string, string[]> = {
@@ -15,6 +15,8 @@ const OBJETIVOS: Record<string, string[]> = {
   qhapaq_nan: ['COL', 'ECU', 'PER', 'BOL', 'CHL', 'ARG'],
   patagonia: ['AR-Q', 'AR-R', 'AR-U', 'AR-Z', 'AR-V'],
   bosforo: ['TR-34', 'TR-34'],
+  // Se cumplen con regiones de cada país, no con el país entero.
+  virreinato: ['AR-A', 'BO-B', 'BR-RS', 'CL-AN', 'PY-1', 'PE-PUN', 'UY-AR'],
   sudamerica: ['ARG', 'BOL', 'BRA', 'CHL', 'COL', 'ECU', 'GUY', 'PRY', 'PER', 'SUR', 'URY', 'VEN'],
   asiria: ['CY-01', 'EG-ALX', 'IQ-AN', 'IR-05', 'IL-D', 'JO-AJ', 'LB-AS', 'PS-GZZ', 'SY-DI', 'TR-01'],
 }
@@ -57,6 +59,12 @@ describe('los dioramas', () => {
     const banderas = armarDiorama(l, gabinete)!.piezas.filter((p) => p.bandera)
     expect(banderas.map((p) => p.bandera)).toEqual(['/banderas/ARG.svg', '/banderas/BRA.svg', '/banderas/PRY.svg', '/banderas/URY.svg'])
     expect(banderas.map((p) => construida(p, l))).toEqual([true, true, false, true])
+  })
+
+  it('objetivoDelPais reconoce el objetivo por el país entero o por una de sus regiones', () => {
+    expect(objetivoDelPais(logro('virreinato', () => false), 'BOL', 'BO')).toBe(1)
+    expect(objetivoDelPais(logro('sudamerica', () => false), 'BOL', 'BO')).toBe(1)
+    expect(objetivoDelPais(logro('mercosur', () => false), 'CHL', 'CL')).toBe(-1)
   })
 
   it('objetivoDe reconoce el objetivo por su región', () => {
