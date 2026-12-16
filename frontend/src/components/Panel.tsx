@@ -104,11 +104,10 @@ export default function Panel({
             <h1>Periplo</h1>
             <p className="lema">{tema.voz.lema}</p>
           </div>
-          {/* Los países son la cifra del proyecto: se ve siempre, el resto está en Números. */}
-          {estadisticas && (
+          {/* Los países, en una línea tranquila. En Números no va: ahí está la cifra grande, la única de la pantalla. */}
+          {estadisticas && pestania !== 'numeros' && (
             <p className="cifra-encabezado">
-              <span className="cifra-valor" aria-label={String(estadisticas.paises_visitados)}>{paises}</span>
-              <span className="cifra-etiqueta">de {estadisticas.paises_total} países</span>
+              <span className="cifra-encabezado-valor">{paises}</span> de {estadisticas.paises_total} países
             </p>
           )}
         </header>

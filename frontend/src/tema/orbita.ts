@@ -60,7 +60,6 @@ export const orbita: Tema = {
   forma: {
     tamBase: '14px',
     tamLogo: '22px',
-    tamCifra: '44px',
     pesoCifra: '300',
     radio: '14px',
     radioControl: '8px',

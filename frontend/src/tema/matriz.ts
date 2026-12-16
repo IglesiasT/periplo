@@ -58,7 +58,6 @@ export const matriz: Tema = {
   forma: {
     tamBase: '14px',
     tamLogo: '30px',
-    tamCifra: '56px',
     pesoCifra: '900',
     radio: '0',
     radioControl: '16px',

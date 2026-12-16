@@ -65,8 +65,7 @@ export interface Tema {
     tamBase: string
     /** "Periplo", arriba del panel. */
     tamLogo: string
-    /** La cifra de países, junto al título. */
-    tamCifra: string
+    /** El peso de las cifras: la grande de Números y la de la cartela. */
     pesoCifra: string
     radio: string
     radioControl: string

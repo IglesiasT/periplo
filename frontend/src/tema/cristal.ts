@@ -59,7 +59,6 @@ export const cristal: Tema = {
   forma: {
     tamBase: '14.5px',
     tamLogo: '24px',
-    tamCifra: '40px',
     pesoCifra: '700',
     radio: '20px',
     radioControl: '11px',

@@ -180,3 +180,15 @@ it('variablesCss pasa los nombres a guiones y suma las fuentes', () => {
   expect(variables['--titulo']).toBe(atlas.fuentes.titulo)
   expect(variables['--radio-control']).toBe(atlas.forma.radioControl)
 })
+
+// La jerarquía de letras: las versalitas (o mayúsculas, según el tema) de la letra de etiqueta van solo en las
+// pestañas y los títulos de sección. Si todo las lleva, compiten entre sí y nada se distingue (ver DESIGN.md).
+const CON_LETRA_DE_ETIQUETA = ['.panel h3', '.panel .pestanias button']
+
+it('la letra de etiqueta va solo en las pestañas y los títulos de sección', () => {
+  const sinComentarios = css.replace(/\/\*[\s\S]*?\*\//g, '')
+  const usan = [...sinComentarios.matchAll(/([^{}]+)\{([^{}]*)\}/g)]
+    .filter(([, , bloque]) => /var\(--(etiqueta|caso-etiqueta|escala-etiqueta|espaciado-etiqueta)\)/.test(bloque))
+    .map(([, selector]) => selector.trim().replace(/\s+/g, ' '))
+  expect(usan.sort()).toEqual([...CON_LETRA_DE_ETIQUETA].sort())
+})

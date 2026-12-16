@@ -176,10 +176,7 @@ textarea {
   float: left;
   padding: 0;
   color: var(--tenue);
-  font-family: var(--etiqueta);
-  font-size: calc(0.8125rem * var(--escala-etiqueta));
-  letter-spacing: calc(0.04em * var(--espaciado-etiqueta));
-  text-transform: var(--caso-etiqueta);
+  font-size: 0.8125rem;
 }
 
 .selector-tema {
@@ -250,7 +247,8 @@ textarea {
   color: var(--tenue);
 }
 
-/* Botones: un marco sobre el papel, con la letra de las etiquetas. Los activos se rellenan. */
+/* Botones: un marco sobre el papel, con la letra de leer. Las versalitas (o mayúsculas) quedan para las pestañas y
+   los títulos de sección: si todo las lleva, nada se distingue. Los activos se rellenan. */
 .panel button,
 .confirmacion button {
   cursor: pointer;
@@ -259,10 +257,9 @@ textarea {
   border: 1px solid var(--marco);
   border-radius: var(--radio-control);
   background: transparent;
-  font-family: var(--etiqueta);
-  font-size: calc(0.9375rem * var(--escala-etiqueta));
-  letter-spacing: calc(0.05em * var(--espaciado-etiqueta));
-  text-transform: var(--caso-etiqueta);
+  font-family: var(--texto);
+  font-weight: 500;
+  font-size: 0.9375rem;
 }
 
 .panel button:hover:not(:disabled),
@@ -293,8 +290,6 @@ textarea {
   font-family: var(--cursiva);
   font-style: var(--estilo-cursiva);
   font-size: 1rem;
-  letter-spacing: 0;
-  text-transform: none;
 }
 
 .panel .enlace {
@@ -420,11 +415,8 @@ textarea {
 }
 
 .cifra-etiqueta {
-  font-family: var(--etiqueta);
-  font-size: calc(0.8125rem * var(--escala-etiqueta));
-  letter-spacing: calc(0.04em * var(--espaciado-etiqueta));
   color: var(--tenue);
-  text-transform: var(--caso-etiqueta);
+  font-size: 0.8125rem;
 }
 
 .barras {
@@ -479,9 +471,7 @@ textarea {
   background: none;
   font-family: var(--texto);
   font-size: 1rem;
-  letter-spacing: 0;
   text-align: left;
-  text-transform: none;
 }
 
 .logro-texto {
@@ -602,7 +592,7 @@ textarea {
   border: none;
   background: none;
   color: var(--tenue);
-  font-size: calc(1rem * var(--escala-etiqueta));
+  font-size: 0.9375rem;
 }
 
 .panel .filtros button.activa {
@@ -662,9 +652,7 @@ textarea {
   background: none;
   font-family: var(--texto);
   font-size: 1rem;
-  letter-spacing: 0;
   text-align: left;
-  text-transform: none;
 }
 
 .viaje-texto {
@@ -707,20 +695,20 @@ textarea {
   margin: 0;
 }
 
-.anio-viajes h3 {
+/* El año es una cifra que ordena, no un título: no compite con los nombres de los viajes. */
+.anio-viajes .anio {
   margin: 22px 0 4px;
-  font-family: var(--titulo);
-  font-size: 1.5rem;
-  letter-spacing: 0.02em;
-  text-transform: var(--caso-titulo);
+  font-family: var(--fuente-cifra);
+  font-weight: var(--peso-cifra);
+  font-size: 1.25rem;
+  letter-spacing: 0;
+  text-transform: none;
 }
 
-.anio-viajes h3 .tenue {
+.anio-viajes .anio .tenue {
   font-family: var(--cursiva);
   font-style: var(--estilo-cursiva);
   font-size: 0.9375rem;
-  letter-spacing: 0;
-  text-transform: none;
 }
 
 .linea-viajes {
@@ -753,9 +741,7 @@ textarea {
   background: none;
   font-family: var(--texto);
   font-size: 1rem;
-  letter-spacing: 0;
   text-align: left;
-  text-transform: none;
 }
 
 .panel .linea-viajes button:hover {
@@ -773,11 +759,8 @@ textarea {
 
 .viaje-mes {
   color: var(--tenue);
-  font-family: var(--etiqueta);
-  font-size: calc(0.8125rem * var(--escala-etiqueta));
-  letter-spacing: calc(0.04em * var(--espaciado-etiqueta));
+  font-size: 0.8125rem;
   text-align: right;
-  text-transform: var(--caso-etiqueta);
 }
 
 .viaje-detalle {
@@ -831,10 +814,7 @@ textarea {
   flex-direction: column;
   gap: 2px;
   color: var(--tenue);
-  font-family: var(--etiqueta);
-  font-size: calc(0.875rem * var(--escala-etiqueta));
-  letter-spacing: calc(0.04em * var(--espaciado-etiqueta));
-  text-transform: var(--caso-etiqueta);
+  font-size: 0.875rem;
 }
 
 .formulario input,
@@ -1069,7 +1049,6 @@ textarea {
   font-family: var(--texto);
   font-size: 1.25rem;
   line-height: 1;
-  text-transform: none;
 }
 
 /* --- Fotos --- */
@@ -1104,7 +1083,7 @@ textarea {
   margin-top: 4px;
   min-height: 0;
   padding: 2px 6px;
-  font-size: calc(0.8125rem * var(--escala-etiqueta));
+  font-size: 0.8125rem;
 }
 
 .popup-foto img {
@@ -1159,10 +1138,7 @@ textarea {
 
 .leyenda-titulo {
   margin: 0 0 2px;
-  font-family: var(--etiqueta);
-  font-size: calc(1rem * var(--escala-etiqueta));
-  letter-spacing: calc(0.08em * var(--espaciado-etiqueta));
-  text-transform: var(--caso-etiqueta);
+  font-size: 0.9375rem;
 }
 
 .leyenda-color {
@@ -1274,14 +1250,13 @@ textarea {
 
 .chip .epoca-titulo {
   color: var(--tenue);
-  font-size: calc(0.75rem * var(--escala-etiqueta));
+  font-size: 0.8125rem;
 }
 
 .chip-valor {
   color: var(--carmin-oscuro);
-  font-family: var(--titulo);
-  font-size: 1rem;
-  text-transform: var(--caso-titulo);
+  font-weight: 500;
+  font-size: 0.9375rem;
 }
 
 /* Lo desplegado ocupa su propia fila, encima de los chips. */
@@ -1402,7 +1377,7 @@ textarea {
   margin: 0 0 4px;
   padding: 0 6px;
   color: var(--tenue);
-  font-size: calc(0.75rem * var(--escala-etiqueta));
+  font-size: 0.8125rem;
 }
 
 .lentes label {
@@ -1415,10 +1390,8 @@ textarea {
 }
 
 .lente-nombre {
-  font-family: var(--etiqueta);
-  font-size: calc(0.875rem * var(--escala-etiqueta));
-  letter-spacing: calc(0.04em * var(--espaciado-etiqueta));
-  text-transform: var(--caso-etiqueta);
+  font-weight: 500;
+  font-size: 0.9375rem;
 }
 
 .lente-ayuda {
@@ -1463,10 +1436,8 @@ textarea {
 }
 
 .epoca-titulo {
-  font-family: var(--etiqueta);
-  font-size: calc(1rem * var(--escala-etiqueta));
-  letter-spacing: calc(0.08em * var(--espaciado-etiqueta));
-  text-transform: var(--caso-etiqueta);
+  color: var(--tenue);
+  font-size: 0.875rem;
 }
 
 .epoca-anio {
@@ -1521,7 +1492,6 @@ textarea {
   text-decoration: underline;
   text-underline-offset: 2px;
   cursor: pointer;
-  text-transform: none;
 }
 
 .epoca-plegar:hover {
@@ -1807,10 +1777,7 @@ textarea {
 
 .exportar-opciones legend {
   margin-bottom: 6px;
-  font-family: var(--etiqueta);
-  font-size: calc(0.8125rem * var(--escala-etiqueta));
-  letter-spacing: calc(0.08em * var(--espaciado-etiqueta));
-  text-transform: var(--caso-etiqueta);
+  font-size: 0.8125rem;
   color: var(--tenue);
 }
 
@@ -1859,22 +1826,18 @@ textarea {
   padding: 0 16px;
 }
 
-/* La cifra de países, siempre a la vista junto al título. */
+/* Los países junto al título, en una línea tranquila: la cifra grande es la de Números, y es la única. */
 .cifra-encabezado {
-  display: flex;
-  flex-direction: column;
-  align-items: flex-end;
   flex-shrink: 0;
-  margin: 2px 0 0;
-  text-align: right;
+  margin: 6px 0 0;
+  color: var(--tenue);
+  font-size: 0.875rem;
+  white-space: nowrap;
 }
 
-.cifra-encabezado .cifra-valor {
-  color: var(--cifra);
-  font-family: var(--fuente-cifra);
-  font-size: var(--tam-cifra);
-  font-weight: var(--peso-cifra);
-  line-height: 1;
+.cifra-encabezado-valor {
+  color: var(--tinta);
+  font-weight: 600;
 }
 
 /* Las pestañas del panel. Cada tema elige su forma (rasgos.pestanias). */
@@ -1886,6 +1849,10 @@ textarea {
 
 .panel .pestanias button {
   flex: 1;
+  font-family: var(--etiqueta);
+  font-weight: 400;
+  letter-spacing: calc(0.05em * var(--espaciado-etiqueta));
+  text-transform: var(--caso-etiqueta);
   min-height: 34px;
   padding: 4px 0;
   border: 1px solid var(--borde);
@@ -2148,12 +2115,9 @@ textarea {
 
 :root[data-tema='atlas'] .cifra-grande,
 :root[data-tema='atlas'] .cifra-valor,
+:root[data-tema='atlas'] .anio-viajes .anio,
 :root[data-tema='atlas'] .tramo-anios {
   font-variant-numeric: oldstyle-nums;
-}
-
-:root[data-tema='atlas'] .cifra-encabezado .cifra-valor {
-  line-height: normal;
 }
 
 :root[data-tema='atlas'] .marca-hecho {

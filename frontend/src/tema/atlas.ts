@@ -106,7 +106,6 @@ export const atlas: Tema = {
   forma: {
     tamBase: '16px',
     tamLogo: '38px',
-    tamCifra: '19px',
     pesoCifra: '400',
     radio: '0',
     radioControl: '0',

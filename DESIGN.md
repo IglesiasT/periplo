@@ -224,19 +224,23 @@ Cada tema saca sus aguadas de su propio mundo, no de una rueda de colores común
 **Body Font:** EB Garamond (con Georgia)
 **Acotación:** IM Fell English en cursiva (con EB Garamond)
 
-**Character:** Versalitas de imprenta antigua para todo lo que se nombra o se toca, y una Garamond de libro para lo que se lee. La cursiva Fell hace de nota al margen: es la voz del cartógrafo. Las fuentes se sirven desde `node_modules` (@fontsource), sin pedirle nada a Google, y el mapa rasteriza sus propios archivos de versalitas y cursiva.
+**Character:** Versalitas de imprenta antigua para lo que abre una sección (pestañas y títulos de sección) y para los títulos de lo abierto, y una Garamond de libro para todo lo demás: lo que se lee, los botones y los rótulos. La cursiva Fell hace de nota al margen: es la voz del cartógrafo. Las fuentes se sirven desde `node_modules` (@fontsource), sin pedirle nada a Google, y el mapa rasteriza sus propios archivos de versalitas y cursiva.
 
 ### Hierarchy
 - **Display** (400, 38px, 1, 0.04em): el título "Periplo" en la cabecera del panel.
 - **Headline** (400, 28px, 1.1): el nombre de lo abierto, sea un viaje, una ficha o un logro.
-- **Title** (400, 18px, 0.06em): secciones dentro del panel; también los títulos dentro de una ficha (19px) y el nombre en un popup.
+- **Title** (400, 18px, 0.06em, versalitas): los títulos de sección dentro del panel; también los títulos dentro de una ficha (19px) y el nombre en un popup.
 - **Body** (400, 16px, 1.5 en fichas): texto corrido, filas de listas y campos. Los nombres en las listas van a 18px y peso 500.
-- **Label** (400, 13–15px, 0.04–0.08em, versalitas): botones (15px), pestañas (14px), rótulos de campo (14px), lentes y etiquetas de cifras (13px).
+- **Label** (400, 14px, 0.05em, versalitas): solo las pestañas. Junto con los títulos de sección son lo único en la letra de etiqueta; `tema.test.ts` falla si otra regla la usa.
+- **Botón** (Garamond 500, 15px, sin espaciado): todos los botones del panel y de los modales.
+- **Rótulo** (Garamond 400, 13–14px, en `tenue`, minúscula): rótulos de campo, el mes en la línea de viajes, las etiquetas de cifras, el pie del panel, los nombres de los chips y las opciones de Exportar. Acompaña a un dato sin pedir atención.
 - **Acotación** (cursiva, 13–16px): lemas, "← volver", enlaces, estados vacíos, el nombre de la época, la fuente de los datos.
-- **Cifra** (500, 54px, numerales de estilo antiguo): la cifra grande de países. Las cifras chicas van a 19px, y los años siempre con `oldstyle-nums`.
+- **Cifra** (500, 72px, numerales de estilo antiguo): la cifra de países en Números, **la única cifra grande de la pantalla**. En las otras pestañas la cabecera dice "4 de 256 países" en una línea de 14px, con la cifra en tinta y lo demás en `tenue`; en Números esa línea no va. Las cifras chicas van a 19px, los años de la línea de viajes a 20px en la letra de cifras, y todos con `oldstyle-nums`.
 
 ### Named Rules
-**The Versalitas Rule.** Lo que se nombra o se toca (títulos, botones, pestañas, rótulos) va en versalitas Fell con espaciado positivo. El texto corrido nunca va en versalitas.
+**The Versalitas Rule.** Las versalitas (en otros temas, las mayúsculas espaciadas de `casoEtiqueta`) van solo en las pestañas y los títulos de sección: si todo las lleva, compiten entre sí y nada se distingue. Botones, rótulos y texto corrido van en la letra de leer. *(Invariante entre temas, y los tests lo controlan.)*
+
+**The One Figure Rule.** Una sola cifra grande por pantalla: los países, en Números. Las demás cifras son chicas o van dentro de una frase.
 
 **The Old-Style Numerals Rule.** Las cifras y los años usan numerales de estilo antiguo, como en un libro impreso.
 
@@ -286,9 +290,9 @@ Las únicas formas curvas son los ornamentos de atlas: la rosa de los vientos, l
 ## Components
 
 ### Buttons
-Tinta sobre papel, en versalitas. Se leen como cajetines impresos.
+Tinta sobre papel, en la Garamond de leer. Se leen como cajetines impresos por el marco, no por la letra.
 - **Shape:** rectángulo de esquinas vivas (0px), borde de 1px en tinta, alto mínimo de 36px.
-- **Por defecto:** fondo transparente, versalitas a 15px con 0.05em de espaciado.
+- **Por defecto:** fondo transparente, Garamond 500 a 15px, sin espaciado.
 - **Hover:** fondo `papel-hondo`.
 - **Activo / submit:** se entinta (fondo `tinta`, texto `papel`).
 - **Peligro:** borde y texto en carmín, empujado al final de la fila de acciones.
@@ -327,7 +331,7 @@ Las filas de viajes, visitas, logros y entidades se separan con filetes de 1px e
 Son lacres SVG: un disco carmín con anillo y estrella de papel cuando el logro está cumplido, y un arco de avance carmín sobre una pista en `linea` mientras está en curso.
 
 ### Cifras
-La cifra de países va a 54px y peso 500, con numerales antiguos y una acotación en cursiva al lado. Debajo van tres cifras chicas en grilla y barras de 3px (pista en `linea`, avance en carmín).
+La cifra de países va a 72px y peso 500, con numerales antiguos y una acotación en cursiva al lado. Debajo van tres cifras chicas en grilla y barras de 3px (pista en `linea`, avance en carmín).
 
 
 ### Lámina exportada (signature)
