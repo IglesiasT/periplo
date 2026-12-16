@@ -413,7 +413,7 @@ textarea {
 .cifra-grande {
   color: var(--cifra);
   font-family: var(--fuente-cifra);
-  font-size: 3.375rem;
+  font-size: 4.5rem;
   font-weight: var(--peso-cifra);
   line-height: 1;
 }
@@ -423,16 +423,56 @@ textarea {
   line-height: 1.2;
 }
 
-.cifras {
-  display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  gap: 8px;
-  margin: 12px 0 8px;
+/* Las otras cifras, como frases: "7 de 24 provincias argentinas". */
+.frases-cifras {
+  margin: 14px 0 4px;
+  padding: 0;
+  list-style: none;
+  font-style: var(--estilo-cursiva);
+  line-height: 1.7;
 }
 
-.cifra {
+.frases-cifras .cifra-valor {
+  color: var(--cifra);
+  font-family: var(--fuente-cifra);
+  font-style: normal;
+  font-weight: var(--peso-cifra);
+}
+
+/* Los continentes, una ficha cada uno: con color los pisados. */
+.continentes {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(90px, 1fr));
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.continentes li {
   display: flex;
   flex-direction: column;
+  padding: 6px 8px;
+  border: 1px solid var(--linea);
+  border-radius: var(--radio-control);
+  color: var(--tenue);
+}
+
+.continentes li.pisado {
+  border-color: var(--carmin);
+  background: var(--papel-hondo);
+  color: var(--tinta);
+  box-shadow: inset 3px 0 0 var(--carmin);
+}
+
+.continente-nombre {
+  font-size: 0.9375rem;
+  line-height: 1.2;
+}
+
+.continentes .tenue {
+  font-size: 0.8125rem;
+  font-style: var(--estilo-cursiva);
 }
 
 .cifra-valor {
@@ -699,6 +739,126 @@ textarea {
 
 .viaje-texto .tenue {
   font-style: var(--estilo-cursiva);
+}
+
+/* --- Viajes como diario: un año por sección y, adentro, una línea de tiempo con el mes y un punto por viaje. --- */
+
+.acciones-lista {
+  display: flex;
+  flex-shrink: 0;
+  gap: 4px;
+  margin-left: auto;
+}
+
+.panel .acciones-lista button {
+  min-height: 32px;
+  padding: 4px 8px;
+  white-space: nowrap;
+}
+
+/* Los filtros comparten el renglón con Marcar y + Viaje: más juntos que en la ficha. */
+.encabezado-seccion:has(.acciones-lista) {
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.encabezado-seccion:has(.acciones-lista) .filtros {
+  gap: 10px;
+  margin: 0;
+}
+
+.anio-viajes h3 {
+  margin: 22px 0 4px;
+  font-family: var(--titulo);
+  font-size: 1.5rem;
+  letter-spacing: 0.02em;
+  text-transform: var(--caso-titulo);
+}
+
+.anio-viajes h3 .tenue {
+  font-family: var(--cursiva);
+  font-style: var(--estilo-cursiva);
+  font-size: 0.9375rem;
+  letter-spacing: 0;
+  text-transform: none;
+}
+
+.linea-viajes {
+  position: relative;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+/* La línea pasa por el centro de los puntos: 34px de mes, 10px de separación y medio punto. */
+.linea-viajes::before {
+  content: '';
+  position: absolute;
+  top: 14px;
+  bottom: 14px;
+  left: 50px;
+  border-left: 1px solid var(--linea);
+}
+
+.panel .linea-viajes button {
+  position: relative;
+  display: grid;
+  grid-template-columns: 34px 13px 1fr;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  padding: 8px 6px 8px 0;
+  border: none;
+  border-radius: var(--radio-control);
+  background: none;
+  font-family: var(--texto);
+  font-size: 1rem;
+  letter-spacing: 0;
+  text-align: left;
+  text-transform: none;
+}
+
+.panel .linea-viajes button:hover {
+  background: var(--papel-hondo);
+}
+
+.linea-viajes .marca {
+  position: relative;
+  background-color: var(--panel);
+}
+
+.linea-viajes .marca-hecho {
+  background: var(--carmin);
+}
+
+.viaje-mes {
+  color: var(--tenue);
+  font-family: var(--etiqueta);
+  font-size: calc(0.8125rem * var(--escala-etiqueta));
+  letter-spacing: calc(0.04em * var(--espaciado-etiqueta));
+  text-align: right;
+  text-transform: var(--caso-etiqueta);
+}
+
+.viaje-detalle {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px;
+  margin-top: 2px;
+}
+
+.viaje-detalle .bandera {
+  height: 12px;
+  margin: 0;
+}
+
+.viaje-detalle .tenue {
+  font-style: var(--estilo-cursiva);
+}
+
+.viaje-detalle .bandera + .tenue:not(:first-child) {
+  margin-left: 2px;
 }
 
 /* Marca del viaje en la lista: carmín si ya fui, contorno índigo si es un plan (igual que en el mapa). */
