@@ -180,6 +180,16 @@ Antes de dar algo por terminado, tiene que pasar entero.
 - Las ramas, también las de los worktrees, se llaman `<tipo>/<tema-corto>`: `feat/`, `fix/`, `docs/`, `test/`, `refactor/` o `chore/`. **Nunca `claude/`.**
 - La app crea las ramas de sesión con prefijo `claude/`: renombrarlas (`git branch -m <tipo>/<tema-corto>`) antes de commitear o pushear. Si ya están pusheadas o tienen PR, preguntar antes.
 
+## Worktrees y entornos
+
+Para que varias sesiones trabajen a la vez sin pisarse:
+
+- **Nunca usar el Python global de la computadora.** Todo corre con el de una `.venv` del proyecto (`backend/.venv/Scripts/python.exe`); nada de `python` o `pip install` a secas.
+- Un worktree que **no cambia dependencias** usa la `backend/.venv` y el `frontend/node_modules` de la carpeta principal, llamándolos por su ruta. Mejor sin junctions; si se crea una, la quita quien la creó antes de borrar el worktree (`git worktree remove --force` ya vació una vez la `.venv` principal).
+- Un worktree que **cambia dependencias** (un paquete de Python o de npm) arma su propio entorno: su `backend/.venv` desde `backend/requirements.lock.txt` y su `node_modules` con `npm ci`. Así el entorno principal no recibe nada que todavía no esté en main.
+- `backend/.env` y, si hace falta, `db.sqlite3` se copian al worktree, no se enlazan.
+- Al terminar, comprobar que la carpeta principal sigue teniendo `backend/.venv/Scripts/python.exe` y `frontend/node_modules/vite/package.json`.
+
 ## Fuentes de datos
 
 - **Natural Earth:** países y provincias. Dominio público.
