@@ -7,6 +7,7 @@ import '@fontsource/geist-mono/400.css'
 import '@fontsource/geist-mono/500.css'
 import fuenteRotulos from '@fontsource/geist-mono/files/geist-mono-latin-500-normal.woff2?url'
 import fuenteAgua from '@fontsource/geist-mono/files/geist-mono-latin-400-normal.woff2?url'
+import { gabinete } from './atlas'
 import type { Tema } from './tipos'
 
 const papel = '#f1f0ec'
@@ -115,4 +116,6 @@ export const matriz: Tema = {
     ['#557d79', '#bdccca'], // petróleo
     ['#5a5a5a', '#bfbfbf'], // gris neutro
   ],
+  // Todavía sin vitrina propia: la del Atlas.
+  vitrina: gabinete,
 }

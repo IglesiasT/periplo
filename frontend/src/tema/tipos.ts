@@ -143,4 +143,64 @@ export interface Tema {
   estados: Record<EstadoRegion, string>
   /** Paleta de las épocas: [entintada, diluida]. Cada entidad toma una según su nombre (ver historia.ts). */
   aguadas: [string, string][]
+  /** La vitrina de logros en 3D (`src/vitrina/`). Un tema sin vitrina propia usa la del Atlas. */
+  vitrina: Vitrina
+}
+
+/**
+ * Los colores y las letras de la vitrina de logros. Three.js pinta en un canvas, como MapLibre:
+ * no lee variables CSS, así que todo lo que dibuja sale de acá.
+ */
+export interface Vitrina {
+  /** Detrás del gabinete y la niebla del fondo. */
+  fondo: string
+  /** El fondo de cada nicho, detrás de los dioramas. */
+  fondoNicho: string
+  madera: string
+  maderaOscura: string
+  laton: string
+  vidrio: string
+  /** Lo que falta de un diorama: el contorno grabado de la pieza y su relleno, casi transparente. */
+  grabado: string
+  relleno: string
+  /** La funda de los pedestales de los logros que todavía no tienen diorama. */
+  funda: string
+  /** El pedestal de cada diorama. */
+  pedestal: string
+  polvo: string
+  luz: {
+    /** La luz principal, que hace las sombras. */
+    clave: string
+    cielo: string
+    /** La lámpara de cada nicho. */
+    foco: string
+    /** El brillo bajo la campana de un logro sellado. */
+    brillo: string
+    /** Lo que reflejan el latón y el vidrio. */
+    reflejo: string
+  }
+  /** La placa con el nombre: el degradé del metal (de arriba hacia abajo), su filete y la tinta grabada. */
+  placa: { metal: [string, string, string]; filete: string; tinta: string }
+  /** Los materiales de los dioramas. */
+  diorama: {
+    tierra: string
+    arena: string
+    roca: string
+    nieve: string
+    hielo: string
+    agua: string
+    muro: string
+    muroSombra: string
+    techo: string
+    acento: string
+    vegetacion: string
+    cielo: string
+    ocre: string
+    salvia: string
+    malva: string
+    /** El color neutro debajo de una textura (las banderas). */
+    blanco: string
+  }
+  fuentes: { placa: string; placaCursiva: string }
+  voz: { sellado: string }
 }

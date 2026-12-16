@@ -4,6 +4,7 @@ import '@fontsource/jetbrains-mono/500.css'
 import '@fontsource/jetbrains-mono/700.css'
 import fuenteRotulos from '@fontsource/jetbrains-mono/files/jetbrains-mono-latin-500-normal.woff2?url'
 import fuenteAgua from '@fontsource/jetbrains-mono/files/jetbrains-mono-latin-400-italic.woff2?url'
+import { gabinete } from './atlas'
 import type { Tema } from './tipos'
 
 const papel = '#111311'
@@ -114,4 +115,6 @@ export const consola: Tema = {
     ['#cd6ec5', '#422a40'], // magenta
     ['#afb0a5', '#2b2b27'], // fósforo blanco
   ],
+  // Todavía sin vitrina propia: la del Atlas.
+  vitrina: gabinete,
 }

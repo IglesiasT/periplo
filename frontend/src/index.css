@@ -1971,6 +1971,62 @@ textarea {
   outline-offset: -2px;
 }
 
+/* --- La vitrina de logros: ocupa el lugar del mapa mientras se mira la pestaña Logros. El gabinete lo pinta
+   Three.js con los colores de tema.vitrina; acá solo van los botones y la ayuda, encima del canvas. --- */
+
+.vitrina {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  overflow: hidden;
+}
+
+/* Los controles de MapLibre (zoom, créditos) quedan debajo de la vitrina, sin asomarse. */
+.mapa:has(.vitrina) .maplibregl-control-container {
+  display: none;
+}
+
+.vitrina canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+  touch-action: none;
+}
+
+.vitrina-acciones {
+  position: absolute;
+  top: 16px;
+  right: 16px;
+  display: flex;
+  gap: 8px;
+}
+
+.vitrina-ayuda,
+.vitrina-aviso {
+  position: absolute;
+  margin: 0;
+  font-family: var(--cursiva);
+  font-style: italic;
+  pointer-events: none;
+}
+
+.vitrina-ayuda {
+  left: 24px;
+  bottom: 18px;
+  right: 24px;
+  font-size: 0.95rem;
+  opacity: 0.8;
+}
+
+.vitrina-aviso {
+  top: 50%;
+  left: 50%;
+  max-width: 28em;
+  transform: translate(-50%, -50%);
+  text-align: center;
+  font-size: 1.1rem;
+}
+
 /* --- Lo que es solo del atlas: ornamentos de un libro impreso. Un tema nuevo no necesita nada de esto. --- */
 
 :root[data-tema='atlas'] .estadisticas {

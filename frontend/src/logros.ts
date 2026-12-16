@@ -6,3 +6,9 @@ export function ordenarLogros(logros: Logro[]): Logro[] {
   return [...logros].sort((a, b) => Number(a.completo) - Number(b.completo) || avance(b) - avance(a)
     || a.nombre.localeCompare(b.nombre, 'es'))
 }
+
+/** En la vitrina, los sellados van arriba, como trofeos; después, lo mismo que la lista. */
+export function ordenarVitrina(logros: Logro[]): Logro[] {
+  const ordenados = ordenarLogros(logros)
+  return [...ordenados.filter((l) => l.completo), ...ordenados.filter((l) => !l.completo)]
+}
