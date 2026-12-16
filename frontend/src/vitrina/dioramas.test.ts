@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { atlas } from '../tema/atlas'
+import { gabinete } from '../tema/atlas'
 import type { Logro } from '../types'
 import { armarDiorama, DIORAMAS } from './dioramas'
 import { construida, objetivoDe } from './piezas'
@@ -31,29 +31,29 @@ describe('los dioramas', () => {
   })
 
   it.each(Object.keys(OBJETIVOS))('%s tiene al menos una pieza por objetivo', (id) => {
-    const { piezas } = armarDiorama(logro(id, () => false), atlas.vitrina)!
+    const { piezas } = armarDiorama(logro(id, () => false), gabinete)!
     OBJETIVOS[id].forEach((_, i) => expect(piezas.some((p) => p.o === i), `objetivo ${i}`).toBe(true))
   })
 
   it.each(Object.keys(OBJETIVOS))('%s: sin nada cumplido solo se construye la escenografía', (id) => {
     const l = logro(id, () => false)
-    const { piezas } = armarDiorama(l, atlas.vitrina)!
+    const { piezas } = armarDiorama(l, gabinete)!
     expect(piezas.filter((p) => construida(p, l)).every((p) => p.o === 'escena')).toBe(true)
   })
 
   it.each(Object.keys(OBJETIVOS))('%s: completo, está todo construido', (id) => {
     const l = logro(id, () => true)
-    const { piezas } = armarDiorama(l, atlas.vitrina)!
+    const { piezas } = armarDiorama(l, gabinete)!
     expect(piezas.every((p) => construida(p, l))).toBe(true)
   })
 
   it('un logro sin diorama no se arma: va tapado', () => {
-    expect(armarDiorama({ ...logro('noa', () => false), id: 'roma' }, atlas.vitrina)).toBeNull()
+    expect(armarDiorama({ ...logro('noa', () => false), id: 'roma' }, gabinete)).toBeNull()
   })
 
   it('las banderas del Mercosur son las de cada país, y la que falta no se construye', () => {
     const l = logro('mercosur', (i) => i !== 2)
-    const banderas = armarDiorama(l, atlas.vitrina)!.piezas.filter((p) => p.bandera)
+    const banderas = armarDiorama(l, gabinete)!.piezas.filter((p) => p.bandera)
     expect(banderas.map((p) => p.bandera)).toEqual(['/banderas/ARG.svg', '/banderas/BRA.svg', '/banderas/PRY.svg', '/banderas/URY.svg'])
     expect(banderas.map((p) => construida(p, l))).toEqual([true, true, false, true])
   })

@@ -1,6 +1,6 @@
 /* Las piezas con que se arman los dioramas: geometrías chicas, de pocas caras, y a qué objetivo pertenecen. */
 import * as THREE from 'three'
-import type { Vitrina } from '../tema/tipos'
+import type { VitrinaGabinete } from '../tema/tipos'
 import type { Logro } from '../types'
 
 /**
@@ -33,7 +33,10 @@ export interface Diorama {
   inclinar?: number
 }
 
-export type Constructor = (logro: Logro, vitrina: Vitrina) => Diorama
+/** Los colores que pide un diorama. Los hologramas no los usan: pintan todo con un color según el objetivo. */
+export type Colores = Pick<VitrinaGabinete, 'diorama' | 'madera'>
+
+export type Constructor = (logro: Logro, colores: Colores) => Diorama
 
 export const pieza = (g: THREE.BufferGeometry, c: string, p: Pieza['p'], o: Duenio, r: Pieza['r'] = [0, 0, 0],
   extra: Partial<Pieza> = {}): Pieza => ({ g, c, p, r, o, ...extra })
