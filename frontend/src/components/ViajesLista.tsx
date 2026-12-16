@@ -69,7 +69,7 @@ export default function ViajesLista({
 
       {anios.map(({ anio, viajes: delAnio }) => (
         <section key={anio ?? 'sin-fecha'} className="anio-viajes">
-          <h3>
+          <h3 className="anio">
             {anio ?? 'Sin fecha'}
             <span className="tenue"> · {delAnio.length === 1 ? '1 viaje' : `${delAnio.length} viajes`}</span>
           </h3>

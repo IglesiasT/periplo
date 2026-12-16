@@ -55,7 +55,6 @@ export const consola: Tema = {
   forma: {
     tamBase: '13px',
     tamLogo: '20px',
-    tamCifra: '38px',
     pesoCifra: '700',
     radio: '2px',
     radioControl: '2px',
