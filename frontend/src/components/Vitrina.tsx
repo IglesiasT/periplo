@@ -21,11 +21,11 @@ function fuentesDe(vitrina: ColoresVitrina): string[] {
     : [`500 40px ${vitrina.fuentes.rotulo}`, `400 30px ${vitrina.fuentes.rotulo}`]
 }
 
-/** Lo que tapa el canvas: el panel, si flota encima (Órbita, Cristal), y el ancho de la ficha con su margen. */
+/** Lo que tapa el canvas: el panel, que flota encima, y el ancho de la ficha con su margen. */
 function margenesDe(canvas: HTMLCanvasElement) {
   const caja = canvas.getBoundingClientRect()
-  const panel = document.querySelector('.panel')?.getBoundingClientRect()
-  // Un panel fijo termina donde empieza el canvas y no tapa nada; uno flotante se mete encima.
+  const panel = document.querySelector('.panel:not(.plegado)')?.getBoundingClientRect()
+  // El panel flota encima del canvas: lo que tapa es hasta su borde derecho (plegado es una cartela y se ignora).
   const izquierda = panel && panel.left < caja.left + caja.width / 2 ? Math.max(0, panel.right - caja.left) : 0
   return { izquierda, ficha: caja.width > 900 ? 400 : 0 }
 }

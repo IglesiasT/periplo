@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import {
-  abrirFicha, cerrarFicha, elegirLogro, elegirViaje, irAPestania, pestaniaPorTecla, regionesDe, resaltadasDe, type Seleccion,
+  abrirFicha, cerrarFicha, elegirLogro, elegirViaje, hayAlgoElegido, irAPestania, pestaniaPorTecla, regionesDe, resaltadasDe, type Seleccion,
   SIN_SELECCION, viajeElegido,
 } from './seleccion'
 import type { Logro, Viaje, Visita } from './types'
@@ -129,5 +129,23 @@ describe('las transiciones', () => {
   it('elegir un viaje desde una ficha lleva a su pestaña', () => {
     const desdeFichas = abrirFicha(irAPestania(SIN_SELECCION, 'fichas'), 'BOL')
     expect(elegirViaje(desdeFichas, 2)).toEqual({ ...SIN_SELECCION, viaje: 2 })
+  })
+})
+
+describe('hayAlgoElegido', () => {
+  it('sin nada elegido, la app arranca con el panel plegado', () => {
+    expect(hayAlgoElegido(SIN_SELECCION)).toBe(false)
+  })
+
+  it('un viaje, un logro, una ficha u otra pestaña abren el panel', () => {
+    expect(hayAlgoElegido(elegirViaje(SIN_SELECCION, 1))).toBe(true)
+    expect(hayAlgoElegido(elegirViaje(SIN_SELECCION, 'nuevo'))).toBe(true)
+    expect(hayAlgoElegido(elegirLogro(SIN_SELECCION, 'campania_libertadora'))).toBe(true)
+    expect(hayAlgoElegido(abrirFicha(SIN_SELECCION, 'BOL'))).toBe(true)
+    expect(hayAlgoElegido(irAPestania(SIN_SELECCION, 'numeros'))).toBe(true)
+  })
+
+  it('cerrar la ficha sin nada debajo vuelve a no tener nada elegido', () => {
+    expect(hayAlgoElegido(cerrarFicha(abrirFicha(SIN_SELECCION, 'BOL')))).toBe(false)
   })
 })

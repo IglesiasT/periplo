@@ -2,6 +2,7 @@ import { lazy, Suspense, useMemo, useState } from 'react'
 import type * as maplibregl from 'maplibre-gl'
 import { EntidadesPisadas, SelectorEpoca } from './components/Epoca'
 import Exportar from './components/Exportar'
+import Leyenda from './components/mapa/Leyenda'
 import Mapa from './components/mapa/Mapa'
 import Panel from './components/Panel'
 import SelectorRepeticion from './components/Repeticion'
@@ -13,9 +14,8 @@ import {
 import { useAcercar } from './hooks/useAcercar'
 import { useEstadoUrl } from './hooks/useEstadoUrl'
 import { useMarcarRegion } from './hooks/useMarcarRegion'
-import { usePanelPlegado } from './hooks/usePanelPlegado'
 import { estadosHasta, nuevasEn, type ParadaRepeticion } from './repeticion'
-import { abrirFicha, elegirLogro, regionesDe, resaltadasDe, type Seleccion, viajeElegido } from './seleccion'
+import { abrirFicha, elegirLogro, hayAlgoElegido, regionesDe, resaltadasDe, type Seleccion, viajeElegido } from './seleccion'
 import { useTema } from './tema/contexto'
 
 // La vitrina trae Three.js: se baja recién la primera vez que se abre la pestaña Logros.
@@ -41,7 +41,8 @@ export default function App() {
   const enRepeticion = paradaRepeticion !== null && repeticion.data !== undefined
   const [aviso, setAviso] = useState<string | null>(null)
   const [mapa, setMapa] = useState<maplibregl.Map | null>(null)
-  const [panelPlegado, setPanelPlegado] = usePanelPlegado()
+  // Al abrir la app, solo el mapa: el panel arranca plegado salvo que la URL traiga algo para leer en él.
+  const [panelPlegado, setPanelPlegado] = useState(() => !hayAlgoElegido(seleccion))
   // En la pestaña Logros, la vitrina ocupa el lugar del mapa; "Ver en el mapa" lo vuelve a mostrar.
   const [vistaLogros, setVistaLogros] = useState<'vitrina' | 'mapa'>('vitrina')
 
@@ -77,6 +78,8 @@ export default function App() {
   if (seleccion !== seleccionPrevia) {
     // Volver a la pestaña Logros desde otra abre la vitrina, aunque la última vez se haya ido al mapa.
     if (seleccion.pestania === 'logros' && seleccionPrevia.pestania !== 'logros') setVistaLogros('vitrina')
+    // Lo elegido se lee en el panel (una región en el mapa abre su ficha): si estaba plegado, se abre.
+    if (hayAlgoElegido(seleccion)) setPanelPlegado(false)
     setSeleccionPrevia(seleccion)
     setMarcando(false)
     setAviso(null)
@@ -137,6 +140,7 @@ export default function App() {
             />
           </Suspense>
         ) : (<>
+        {/* La barra del pie: la leyenda y los mandos del mapa. Lo que se despliega sube desde ahí como tarjeta. */}
         <div className="controles-mapa">
           {enLogros && (
             <button type="button" className="chip" onClick={() => setVistaLogros('vitrina')}>Volver a la vitrina</button>
@@ -168,12 +172,14 @@ export default function App() {
             />
           )}
           <SelectorLente lente={lente} onCambiar={(nueva) => cambiar({ lente: nueva }, 'reemplazar')} />
+          <Exportar
+            tema={tema} lente={lente} estados={estados.data} resaltadas={resaltadas} epoca={epoca} fotos={fotos.data}
+            viaje={viaje} mapa={mapa}
+          />
+          {/* En un año histórico, el panel de la época ocupa el lugar de la leyenda. */}
+          {!epoca && <Leyenda tema={tema} />}
         </div>
         {epoca && <EntidadesPisadas epoca={epoca} />}
-        <Exportar
-          tema={tema} lente={lente} estados={estados.data} resaltadas={resaltadas} epoca={epoca} fotos={fotos.data}
-          viaje={viaje} mapa={mapa}
-        />
         </>)}
       </Mapa>
     </div>

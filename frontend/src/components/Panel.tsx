@@ -68,18 +68,23 @@ export default function Panel({
   // De vuelta a lo que había debajo de la ficha: el viaje elegido, si se la abrió desde ahí.
   const debajoDeLaFicha = pestania === 'viajes' && viaje ? viaje.nombre : NOMBRES[pestania]
 
-  // Plegado queda una franja con el nombre y la cifra de países: un click en cualquier lado lo vuelve a abrir.
+  // Plegado queda una cartela chica, "Periplo · 4 países": así arranca la app. Un click la vuelve a abrir.
   if (plegado) {
     return (
       <aside className="panel plegado">
         <button type="button" className="desplegar-panel" onClick={() => onPlegar(false)} title="Mostrar el panel">
-          <span className="desplegar-flecha" aria-hidden="true">›</span>
-          {estadisticas && (
-            <span className="cifra-valor" aria-label={`${estadisticas.paises_visitados} países`}>
-              {paises}
-            </span>
-          )}
           <span className="desplegar-nombre">Periplo</span>
+          {estadisticas && (
+            <>
+              <span className="desplegar-separador" aria-hidden="true">·</span>
+              <span className="cifra-valor" aria-hidden="true">{paises}</span>
+              <span className="desplegar-paises">
+                <span className="solo-lectores">{estadisticas.paises_visitados} </span>
+                {estadisticas.paises_visitados === 1 ? 'país' : 'países'}
+              </span>
+            </>
+          )}
+          <span className="desplegar-flecha" aria-hidden="true">›</span>
         </button>
       </aside>
     )

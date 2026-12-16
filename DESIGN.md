@@ -130,7 +130,7 @@ components:
     backgroundColor: "{colors.papel}"
     textColor: "{colors.tinta}"
     padding: "{spacing.panel}"
-    width: "360px"
+    width: "344px"
 ---
 
 # Design System: Periplo
@@ -139,7 +139,7 @@ components:
 
 **Creative North Star: "Atlas de gabinete"**
 
-Periplo se ve como un atlas del siglo XIX coloreado a mano: papel crudo, tinta de grabador y aguadas. El mapa es la lámina y el panel lateral es el texto que la acompaña. La referencia de juego (los modos de mapa de Victoria 3) entra por la mecánica, con lentes, niebla y territorio que se pinta, y no por la estética de videojuego. Todo lo que el usuario toca parece impreso: filetes, versalitas, acotaciones en cursiva al margen.
+Periplo se ve como un atlas del siglo XIX coloreado a mano: papel crudo, tinta de grabador y aguadas. El mapa es la lámina y el panel es el texto que la acompaña, apoyado encima como otra hoja cuando se lo pide. La referencia de juego (los modos de mapa de Victoria 3) entra por la mecánica, con lentes, niebla y territorio que se pinta, y no por la estética de videojuego. Todo lo que el usuario toca parece impreso: filetes, versalitas, acotaciones en cursiva al margen.
 
 La densidad es de libro, no de tablero. Hay pocos controles, separados por filetes finos y dobles en vez de cajas. El color está racionado: la tierra no visitada es papel, y el carmín se reserva para lo vivido. Así, abrir el mapa y verlo pintado es el momento que recompensa. Las épocas usan una paleta aparte, las diez aguadas, que nunca compite con el carmín de las visitas.
 
@@ -170,7 +170,7 @@ Roles que todo tema llena (el tipo `Tema` en `tipos.ts`):
 - `estados`: visitada y deseo.
 - **Al menos 10 aguadas** `[entintada, diluida]`.
 - `forma`: tamaño base, radios, peso y caso de títulos y etiquetas, estilo de las aclaraciones, desenfoque del panel. Son variables CSS, igual que `ui`.
-- `rasgos`: lo que cambia el layout o qué se dibuja: panel `fijo` o `flotante`, pestañas `filete`, `pastilla` o `caja`, sello `lacre` o `disco`, rosa de los vientos sí o no. También cómo se enmarca la imagen exportada: `lamina` `cartela` o `hud`.
+- `rasgos`: lo que cambia el layout o qué se dibuja: pestañas `filete`, `pastilla` o `caja`, sello `lacre` o `disco`, rosa de los vientos sí o no. También cómo se enmarca la imagen exportada: `lamina` `cartela` o `hud`.
 - `voz`: los textos que dependen de la personalidad del tema.
 
 Los ornamentos que son solo de un tema van al final de `index.css`, bajo `:root[data-tema='…']`. Los tests también fallan si el texto no se lee sobre el papel o si lo visitado no se separa de la tierra.
@@ -181,10 +181,10 @@ Cada uno resuelve los mismos roles con otro mundo. Al trabajar en uno de ellos, 
 
 | Tema | Mundo | Letra | Forma | Rasgos |
 |---|---|---|---|---|
-| **Órbita** | La Tierra de noche vista desde un satélite: lo visitado se enciende, lo demás queda a oscuras. | Geist Sans, etiquetas en mono | Radios de 14px, panel translúcido con desenfoque | Panel flotante, pestañas en pastilla, sello disco, sin rosa |
-| **Consola** | Una sala de control: grafito, una señal verde lima, retícula. | JetBrains Mono en todo | Radios de 2px, sin desenfoque | Panel fijo, pestañas en caja, sello disco, sin rosa |
-| **Cristal** | Un mapa claro de app actual, con el panel esmerilado flotando encima. | Figtree en todo | Radios de 20px, marcas redondas, desenfoque fuerte | Panel flotante, pestañas en pastilla, sello disco, sin rosa |
-| **Matriz** | Blanco, negro y un solo rojo, con títulos y cifras en matriz de puntos. | Doto para títulos y cifras, Geist Sans para leer, Geist Mono para etiquetas | Paneles rectos, controles en pastilla, marcas redondas | Panel fijo, pestañas en pastilla, sello disco, sin rosa |
+| **Órbita** | La Tierra de noche vista desde un satélite: lo visitado se enciende, lo demás queda a oscuras. | Geist Sans, etiquetas en mono | Radios de 14px, panel translúcido con desenfoque | Pestañas en pastilla, sello disco, sin rosa |
+| **Consola** | Una sala de control: grafito, una señal verde lima, retícula. | JetBrains Mono en todo | Radios de 2px, sin desenfoque | Pestañas en caja, sello disco, sin rosa |
+| **Cristal** | Un mapa claro de app actual, con el panel esmerilado flotando encima. | Figtree en todo | Radios de 20px, marcas redondas, desenfoque fuerte | Pestañas en pastilla, sello disco, sin rosa |
+| **Matriz** | Blanco, negro y un solo rojo, con títulos y cifras en matriz de puntos. | Doto para títulos y cifras, Geist Sans para leer, Geist Mono para etiquetas | Paneles rectos, controles en pastilla, marcas redondas | Pestañas en pastilla, sello disco, sin rosa |
 
 Los valores exactos de cada uno están en su archivo de `frontend/src/tema/`.
 
@@ -244,12 +244,18 @@ Cada tema saca sus aguadas de su propio mundo, no de una rueda de colores común
 
 ## Layout
 
-La pantalla es una lámina con su texto: un **panel fijo de 360px a la izquierda** (padding 28px × 24px, scroll propio, filete derecho en `borde`) y el **mapa ocupando el resto**. Sobre el mapa flotan pocas piezas, cada una en un lugar fijo:
+**El mapa ocupa toda la ventana**, en todos los temas, y todo lo demás flota encima, cada pieza en un lugar fijo:
 
-- **Controles de época y lentes:** una tarjeta centrada arriba, de `min(420px, 100% − 140px)` de ancho.
-- **Leyenda o panel de entidades de la época:** abajo a la izquierda, a 16px de los bordes. El panel de entidades mide hasta 320px de ancho, ocupa como máximo el 45% del alto y tiene scroll propio.
-- **Rosa de los vientos:** abajo a la derecha, decorativa, sin eventos.
-- **Controles de zoom de MapLibre:** recuadrados en tinta.
+- **Panel:** 344px de ancho, a 16px de los bordes arriba, abajo y a la izquierda (padding 22px × 20px, scroll propio). En el Atlas es una lámina apoyada: filete de tinta y sombra dura, sin desenfoque. Lo que tapa (376px) es el padding del mapa, así el centro y los encuadres caen en lo que se ve.
+- **Inicio vacío:** la app arranca con el panel plegado en una **cartela** arriba a la izquierda, "Periplo · 4 países". Se abre con un click, o solo si la URL trae algo elegido o se elige una región en el mapa. No se recuerda entre visitas.
+- **Barra del pie:** centrada en lo que se ve del mapa, una fila de chips: Época (reloj y año), Mi periplo, Vista (ícono de capas) y Exportar (ícono), y al final la leyenda. Lo que se despliega (el slider de años, la repetición) sube como tarjeta de `min(420px, …)`; el menú de lentes abre hacia arriba.
+- **Leyenda:** una tira chica al final de la barra, al 50% de opacidad hasta que se le pasa el mouse. Se va mientras hay una tarjeta abierta y mirando un año.
+- **Panel de entidades de la época:** abajo a la izquierda, al lado del panel. Mide hasta 320px de ancho, ocupa como máximo el 45% del alto y tiene scroll propio.
+- **Créditos y escala:** abajo a la derecha; los créditos en un renglón al ras del borde, debajo de la barra.
+- **Rosa de los vientos:** abajo a la derecha, decorativa.
+- **Controles de zoom de MapLibre:** arriba a la derecha, recuadrados en tinta.
+
+Los íconos de la barra (`components/Iconos.tsx`) son trazos de 1,6 en `currentColor`, en `tenue` y en tinta con hover; cada botón lleva su nombre en `aria-label` y `title`.
 
 El ritmo sale de una escala corta de 4px (4 · 8 · 12 · 16 · 24). Las secciones del panel se separan con 26px arriba y 8px abajo; las filas de lista, con filetes de 1px en `linea` y 8–10px de aire. Las pestañas (Viajes · Logros · Fichas · Números) ocupan todo el ancho, en partes iguales.
 
@@ -260,7 +266,7 @@ El ritmo sale de una escala corta de 4px (4 · 8 · 12 · 16 · 24). Las seccion
 Es un sistema plano, como el papel. No hay sombras difuminadas. La profundidad se marca de tres maneras: con bordes de 1px en tinta alrededor de lo que flota sobre el mapa, con el cambio de tono entre `papel` y `papel-hondo`, y con **sombras duras desplazadas** que imitan una lámina montada sobre otra.
 
 ### Shadow Vocabulary
-- **Lámina montada** (`box-shadow: 3px 3px 0 var(--sombra)`): popups del mapa.
+- **Lámina montada** (`box-shadow: 3px 3px 0 var(--sombra)`): popups del mapa, el panel, la cartela, los chips y las tarjetas de la barra (`sombraTarjeta`).
 - **Copia pegada** (`box-shadow: 2px 2px 0 var(--linea)`): las fotos, con paspartú de 4px en `papel-claro` y borde en `borde`.
 - **Halo de papel** (en el mapa, `line-width` 6, `blur` 1.5, `opacity` 0.85): pasa por debajo del trazo de 2px en tinta del resaltado, para que lo elegido se lea sobre cualquier relleno.
 
@@ -295,12 +301,12 @@ Tinta sobre papel, en versalitas. Se leen como cajetines impresos.
 - **Foco:** contorno de 2px en carmín, hacia adentro.
 
 ### Lentes (signature)
-Son radios de verdad: se recorren con las flechas y los lectores de pantalla los anuncian. Tienen aspecto de pequeños cajetines.
+Plegadas son un chip con el ícono de capas en la barra del pie; abren hacia arriba un menú con las cuatro, cada una con su explicación. Son radios de verdad: se recorren con las flechas y los lectores de pantalla los anuncian.
 - Versalitas de 13px, borde de 1px en `borde` y padding de 1px × 7px.
 - **Hover:** el borde pasa a tinta. **Activa:** se entinta. **Foco:** contorno de 2px en carmín.
 
 ### Selector de época (signature)
-Una tarjeta en tinta sobre papel, arriba y al centro del mapa:
+Plegado es un chip con un reloj y el año; abierto, una tarjeta en tinta sobre papel que sube desde la barra del pie:
 - **Cabecera:** el rótulo "Época" en versalitas y el año en versalitas de 22px y `carmin-oscuro`. El nombre del período va en cursiva, alineado a la derecha.
 - **Mandos:** botones cuadrados de 26px (reproducir, ‹, ›) y un slider con `accent-color` carmín.
 - **Plegado:** el "antes" se pliega con un enlace en cursiva subrayado.
@@ -347,4 +353,4 @@ Las reglas sobre el tema, los deseos y el mapa valen para todos los temas. Las d
 - **Don't** rellenar un deseo, ni rayarlo: es solo un contorno índigo.
 - **Don't** usar el carmín para algo que no sea lo vivido, el foco o un error.
 - **Don't** usar blanco puro ni negro puro; el papel y la tinta son siempre cálidos.
-- **Don't** tapar el mapa: el panel queda al costado y las tarjetas flotantes son chicas y van en las esquinas o arriba al centro.
+- **Don't** tapar el mapa: el panel arranca plegado y se abre cuando se lo pide; las tarjetas flotantes son chicas y van en las esquinas o en la barra del pie.

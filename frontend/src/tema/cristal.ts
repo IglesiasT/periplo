@@ -75,7 +75,7 @@ export const cristal: Tema = {
     filtroIconos: 'none',
     filtroBandera: 'none',
   },
-  rasgos: { panel: 'flotante', pestanias: 'pastilla', sello: 'disco', rosa: false, lamina: 'cartela' },
+  rasgos: { pestanias: 'pastilla', sello: 'disco', rosa: false, lamina: 'cartela' },
   voz: {
     lema: 'Tu mapa del mundo',
     cargando: 'Cargando el mapa…',
