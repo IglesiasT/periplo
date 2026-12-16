@@ -1,21 +1,38 @@
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import { ordenarVitrina } from '../logros'
 import { useTema } from '../tema/contexto'
+import type { Vitrina as ColoresVitrina } from '../tema/tipos'
 import type { Logro } from '../types'
 import { type Escena, montarVitrina } from '../vitrina/escena'
 import { guardarVistos, leerVistos, type Novedades, novedadesDe, vistosDe } from '../vitrina/vistos'
 
 interface Props {
   logros: Logro[]
-  /** El logro elegido: la cámara se acerca a su diorama. */
+  /** El logro elegido: la cámara se acerca a su diorama y a la derecha aparece su ficha. */
   elegido: string | null
   onElegir: (id: string | null) => void
   onVerMapa: () => void
 }
 
+/** Las letras que la escena pinta en canvas (placas, rótulos): hay que esperarlas, o saldrían en otra fuente. */
+function fuentesDe(vitrina: ColoresVitrina): string[] {
+  return vitrina.estilo === 'gabinete'
+    ? [`40px ${vitrina.fuentes.placa}`, `italic 30px ${vitrina.fuentes.placaCursiva}`]
+    : [`500 40px ${vitrina.fuentes.rotulo}`, `400 30px ${vitrina.fuentes.rotulo}`]
+}
+
+/** Lo que tapa el canvas: el panel, si flota encima (Órbita, Cristal), y el ancho de la ficha con su margen. */
+function margenesDe(canvas: HTMLCanvasElement) {
+  const caja = canvas.getBoundingClientRect()
+  const panel = document.querySelector('.panel')?.getBoundingClientRect()
+  // Un panel fijo termina donde empieza el canvas y no tapa nada; uno flotante se mete encima.
+  const izquierda = panel && panel.left < caja.left + caja.width / 2 ? Math.max(0, panel.right - caja.left) : 0
+  return { izquierda, ficha: caja.width > 900 ? 400 : 0 }
+}
+
 /**
  * La vitrina de logros, en el lugar del mapa mientras se mira la pestaña Logros. Se carga aparte (con Three.js)
- * solo al abrirla. El canvas es decoración: la lista del panel dice lo mismo y es la que se maneja con el teclado.
+ * solo al abrirla. El canvas es decoración: los textos de encima y la lista del panel dicen lo mismo.
  */
 export default function Vitrina({ logros, elegido, onElegir, onVerMapa }: Props) {
   const { tema } = useTema()
@@ -48,9 +65,7 @@ export default function Vitrina({ logros, elegido, onElegir, onVerMapa }: Props)
     const canvas = lienzo.current
     if (!canvas) return
     let cancelado = false
-    const { placa, placaCursiva } = tema.vitrina.fuentes
-    // Las placas se pintan en un canvas: sin esperar a las fuentes saldrían en Georgia.
-    Promise.all([document.fonts.load(`40px ${placa}`), document.fonts.load(`italic 30px ${placaCursiva}`)])
+    Promise.all(fuentesDe(tema.vitrina).map((fuente) => document.fonts.load(fuente)))
       .catch(() => undefined)
       .then(() => {
         if (cancelado) return
@@ -62,6 +77,7 @@ export default function Vitrina({ logros, elegido, onElegir, onVerMapa }: Props)
             novedades,
             reducirMovimiento: window.matchMedia('(prefers-reduced-motion: reduce)').matches,
             alElegir: (id) => onElegirActual.current(id),
+            margenes: () => margenesDe(canvas),
           })
           escena.current.enfocar(elegidoActual.current)
           guardarVistos(vistosDe(ordenados))
@@ -81,18 +97,46 @@ export default function Vitrina({ logros, elegido, onElegir, onVerMapa }: Props)
     escena.current?.enfocar(elegido)
   }, [elegido])
 
-  const { voz, luz } = tema.vitrina
+  const logro = logros.find((l) => l.id === elegido)
+  const completos = logros.filter((l) => l.completo).length
+  // Los cumplidos primero, como en la lista del panel.
+  const objetivos = logro ? [...logro.objetivos].sort((a, b) => Number(b.cumplido) - Number(a.cumplido)) : []
+  const { fondo, texto, textoTenue } = tema.vitrina
   return (
-    <section className="vitrina" aria-label="Vitrina de logros" style={{ background: tema.vitrina.fondo, color: luz.reflejo }}>
+    <section className="vitrina" aria-label="Vitrina de logros" style={{ background: fondo, color: texto }}>
       <canvas ref={lienzo} aria-hidden="true" />
+      <header className="vitrina-cabecera">
+        <h2>Vitrina</h2>
+        <p style={{ color: textoTenue }}>{completos} de {logros.length} {tema.voz.completos}</p>
+      </header>
       {sinWebgl && <p className="vitrina-aviso">Este navegador no puede armar la vitrina (le falta WebGL). La lista del panel tiene todo.</p>}
-      <div className="vitrina-acciones">
-        {elegido && <button type="button" className="chip" onClick={() => onElegir(null)}>← Toda la vitrina</button>}
-        <button type="button" className="chip" onClick={onVerMapa}>Ver en el mapa</button>
-      </div>
-      <p className="vitrina-ayuda">
-        {elegido ? 'Arrastrá para girar el diorama.' : 'Tocá un diorama para acercarte. Con la rueda, los otros estantes.'}
-        {' '}Lo que falta queda grabado; lo {voz.sellado.toLowerCase()}, bajo campana.
+      {!logro && (
+        <div className="vitrina-acciones">
+          <button type="button" className="chip" onClick={onVerMapa}>Ver en el mapa</button>
+        </div>
+      )}
+      {logro && (
+        <aside className="vitrina-ficha" aria-label={logro.nombre}>
+          <h3>{logro.nombre}</h3>
+          <p className="vitrina-ficha-avance">{logro.completo ? tema.voz.completo : `${logro.cumplidos} de ${logro.total}`}</p>
+          <p className="vitrina-ficha-descripcion">{logro.descripcion}</p>
+          <ul className="vitrina-objetivos">
+            {objetivos.map((objetivo) => (
+              <li key={`${objetivo.nombre}·${objetivo.regiones[0]}`} className={objetivo.cumplido ? 'cumplido' : ''}>
+                <span className="vitrina-rombo" aria-hidden="true" />
+                {objetivo.nombre}
+                {objetivo.cumplido && <span className="solo-lectores"> (cumplido)</span>}
+              </li>
+            ))}
+          </ul>
+          <div className="vitrina-ficha-acciones">
+            <button type="button" className="chip" onClick={() => onElegir(null)}>← Volver a la vitrina</button>
+            <button type="button" className="chip" onClick={onVerMapa}>Ver en el mapa</button>
+          </div>
+        </aside>
+      )}
+      <p className="vitrina-ayuda" style={{ color: textoTenue }}>
+        Tocá un diorama para acercarte · arrastrá para girarlo
       </p>
     </section>
   )

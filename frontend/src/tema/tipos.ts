@@ -149,11 +149,22 @@ export interface Tema {
 
 /**
  * Los colores y las letras de la vitrina de logros. Three.js pinta en un canvas, como MapLibre:
- * no lee variables CSS, así que todo lo que dibuja sale de acá.
+ * no lee variables CSS, así que todo lo que dibuja sale de acá. Hay dos estilos: el gabinete y los hologramas.
  */
-export interface Vitrina {
-  /** Detrás del gabinete y la niebla del fondo. */
+export type Vitrina = VitrinaGabinete | VitrinaHolograma
+
+interface VitrinaComun {
+  /** Detrás de todo y la niebla del fondo. */
   fondo: string
+  /** Los rótulos encima del canvas ("Vitrina", la ayuda): tienen que leerse sobre el fondo. */
+  texto: string
+  textoTenue: string
+  voz: { sellado: string }
+}
+
+/** El gabinete de curiosidades: madera, latón y dioramas pintados; lo que falta queda grabado en líneas. */
+export interface VitrinaGabinete extends VitrinaComun {
+  estilo: 'gabinete'
   /** El fondo de cada nicho, detrás de los dioramas. */
   fondoNicho: string
   madera: string
@@ -202,5 +213,31 @@ export interface Vitrina {
     blanco: string
   }
   fuentes: { placa: string; placaCursiva: string }
-  voz: { sellado: string }
+}
+
+/**
+ * Una sala de proyección: cada logro es un holograma sobre un emisor. Lo cumplido se proyecta entero y lo que
+ * falta es una señal débil, punteada. Los colores de un holograma se suman a lo que hay detrás (mezcla aditiva).
+ */
+export interface VitrinaHolograma extends VitrinaComun {
+  estilo: 'holograma'
+  /** Los estantes y los emisores, de metal oscuro. */
+  estante: string
+  /** La línea de luz en el canto de cada estante. */
+  filete: string
+  /** La retícula del fondo y del piso. */
+  reticula: string
+  /** Lo cumplido: el color de lo visitado. */
+  cumplido: string
+  /** Lo que falta: una señal débil con el color del deseo. */
+  senial: string
+  /** La escenografía (suelos, agua), tenue para que no se confunda con lo cumplido ni con lo que falta. */
+  escena: string
+  /** La estática de los logros que todavía no tienen diorama. */
+  ruido: string
+  /** El centro de los brillos (motas, filo de lo que se materializa). */
+  brillo: string
+  /** La letra del rótulo flotante y si va en mayúsculas. */
+  fuentes: { rotulo: string }
+  mayusculas: boolean
 }
