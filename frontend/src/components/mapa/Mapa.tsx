@@ -12,7 +12,7 @@ import { conectarInteracciones, type EstadoInteracciones } from './interacciones
 import Leyenda from './Leyenda'
 import RosaDeLosVientos from './RosaDeLosVientos'
 import {
-  type Encuadre, guardarVistaEnHash, MARGEN_PANEL_FLOTANTE, margenEncuadre, VISTA_INICIAL, vistaDesdeHash,
+  type Encuadre, guardarVistaEnHash, MARGEN_PANEL_FLOTANTE, MARGEN_PANEL_PLEGADO, margenEncuadre, VISTA_INICIAL, vistaDesdeHash,
   ZOOM_MAXIMO_ENCUADRE,
 } from './vista'
 
@@ -56,12 +56,14 @@ interface Props {
   epoca?: Epoca
   /** Controles superpuestos al mapa (el selector de época y su panel). */
   children?: ReactNode
+  /** El panel plegado a una franja: si flota encima del mapa, tapa menos. */
+  panelPlegado?: boolean
   /** Avisa qué mapa está cargado (null mientras carga): el de exportar lee de ahí lo que se está viendo. */
   alCargar?: (map: maplibregl.Map | null) => void
 }
 
 export default function Mapa({
-  tema, lente, estados, resaltadas, encuadre, alClickearRegion, alElegirRegion, fichas, fotos, epoca, children, alCargar,
+  tema, panelPlegado = false, lente, estados, resaltadas, encuadre, alClickearRegion, alElegirRegion, fichas, fotos, epoca, children, alCargar,
 }: Props) {
   const contenedor = useRef<HTMLDivElement>(null)
   const mapRef = useRef<maplibregl.Map | null>(null)
@@ -96,7 +98,6 @@ export default function Mapa({
       renderWorldCopies: false,
     })
     mapRef.current = map
-    if (tema.rasgos.panel === 'flotante') map.setPadding({ left: MARGEN_PANEL_FLOTANTE, top: 0, right: 0, bottom: 0 })
     map.addControl(new maplibregl.NavigationControl({ showCompass: false }))
     map.addControl(new maplibregl.ScaleControl({ maxWidth: 120 }), 'bottom-right')
     map.on('moveend', () => guardarVistaEnHash(map))
@@ -122,6 +123,13 @@ export default function Mapa({
     }
     // El estilo se arma con el tema: si cambia, se crea otro mapa.
   }, [tema])
+
+  // Lo que tapa el panel si flota encima: el centro y los encuadres quedan en la parte que se ve. Corre después de
+  // crear el mapa (también al cambiar de tema) y cada vez que el panel se pliega o se despliega.
+  useEffect(() => {
+    const margen = tema.rasgos.panel !== 'flotante' ? 0 : panelPlegado ? MARGEN_PANEL_PLEGADO : MARGEN_PANEL_FLOTANTE
+    mapRef.current?.setPadding({ left: margen, top: 0, right: 0, bottom: 0 })
+  }, [tema, panelPlegado])
 
   // React es declarativo ("el mapa tiene estos estados") y MapLibre imperativo ("pintá esta región"):
   // cada vez que cambian las props se aplica solo la diferencia con lo que ya está pintado.

@@ -32,10 +32,13 @@ interface Props {
   /** Resultado o error de la última acción sobre el mapa. */
   aviso: string | null
   onAviso: (aviso: string | null) => void
+  /** Plegado a una franja angosta, para que el mapa ocupe casi toda la pantalla. Se recuerda en el navegador. */
+  plegado: boolean
+  onPlegar: (plegado: boolean) => void
 }
 
 export default function Panel({
-  viajes, fotos, logros, cargando, error, seleccion, onSeleccionar, marcando, onCambiarMarcando, aviso, onAviso,
+  viajes, fotos, logros, cargando, error, seleccion, onSeleccionar, marcando, onCambiarMarcando, aviso, onAviso, plegado, onPlegar,
 }: Props) {
   const { tema } = useTema()
   const { pestania, viaje: idViaje, logro, region } = seleccion
@@ -62,8 +65,31 @@ export default function Panel({
   // De vuelta a lo que había debajo de la ficha: el viaje elegido, si se la abrió desde ahí.
   const debajoDeLaFicha = pestania === 'viajes' && viaje ? viaje.nombre : NOMBRES[pestania]
 
+  // Plegado queda una franja con el nombre y la cifra de países: un click en cualquier lado lo vuelve a abrir.
+  if (plegado) {
+    return (
+      <aside className="panel plegado">
+        <button type="button" className="desplegar-panel" onClick={() => onPlegar(false)} title="Mostrar el panel">
+          <span className="desplegar-flecha" aria-hidden="true">›</span>
+          {estadisticas && (
+            <span className="cifra-valor" aria-label={`${estadisticas.paises_visitados} países`}>
+              {estadisticas.paises_visitados}
+            </span>
+          )}
+          <span className="desplegar-nombre">Periplo</span>
+        </button>
+      </aside>
+    )
+  }
+
   return (
     <aside className="panel">
+      <button
+        type="button" className="plegar-panel" onClick={() => onPlegar(true)}
+        aria-label="Plegar el panel" title="Plegar el panel: más lugar para el mapa"
+      >
+        <span aria-hidden="true">‹</span>
+      </button>
       <div className="panel-contenido" ref={contenido}>
         <header className="encabezado">
           <div>

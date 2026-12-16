@@ -37,20 +37,18 @@ export default function SelectorRepeticion({ repeticion, parada, onCambiar }: Pr
 
   if (parada === null && !reproduciendo) {
     return (
-      <div className="repeticion repeticion-cerrada">
+      <div
+        className="chip repeticion repeticion-cerrada"
+        title={repeticion.pasos.length === 1 ? '1 viaje' : `${repeticion.pasos.length} viajes, en orden`}
+      >
         <span className="epoca-titulo">Mi periplo</span>
-        <span className="epoca-mandos">
-          <span className="tenue cursiva">
-            {repeticion.pasos.length === 1 ? '1 viaje' : `${repeticion.pasos.length} viajes`}
-          </span>
-          {boton}
-        </span>
+        {boton}
       </div>
     )
   }
 
   return (
-    <div className="repeticion">
+    <div className="repeticion tarjeta-control">
       <div className="epoca-cabecera">
         <span className="epoca-titulo">Mi periplo</span>
         <span className="epoca-anio">{fecha}</span>

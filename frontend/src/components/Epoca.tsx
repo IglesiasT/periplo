@@ -26,6 +26,14 @@ const PAUSAR = '\u275A\u275A'
  *  (ver periodos.ts). Los años más antiguos van plegados (ver paradas.ts). */
 export function SelectorEpoca({ anios, anio, cargando, onCambiar }: SelectorProps) {
   const [verAntiguos, setVerAntiguos] = useState(false)
+  // Plegado es un chip con el año: el mapa no carga con una tarjeta encima. Mirando un año arranca abierto,
+  // y llegar a otro año desde afuera (un enlace, Atrás) también lo abre.
+  const [abierto, setAbierto] = useState(anio !== null)
+  const [anioPrevio, setAnioPrevio] = useState(anio)
+  if (anio !== anioPrevio) {
+    setAnioPrevio(anio)
+    if (anio !== null) setAbierto(true)
+  }
   const conAntiguos = verAntiguos || esAntiguo(anio)
   const paradas = paradasDe(anios, conAntiguos)
   const pedirPorAdelantado = usePedirEpocaPorAdelantado()
@@ -48,11 +56,33 @@ export function SelectorEpoca({ anios, anio, cargando, onCambiar }: SelectorProp
     if (conAntiguos && esAntiguo(anio)) onCambiar(paradasDe(anios, false)[0])
   }
 
+  const rotulo = anio === null ? 'Hoy' : formatearAnio(anio)
+
+  if (!abierto) {
+    return (
+      <button
+        type="button" className="chip" aria-expanded={false} onClick={() => setAbierto(true)}
+        title={`${periodo}. Mirar el mapa en otro año`}
+      >
+        <span className="epoca-titulo">Época</span>
+        <span className="chip-valor">{rotulo}</span>
+      </button>
+    )
+  }
+
   return (
-    <div className="epoca-selector">
+    <div className="epoca-selector tarjeta-control">
       <div className="epoca-cabecera">
         <span className="epoca-titulo">Época</span>
-        <span className="epoca-anio">{anio === null ? 'Hoy' : formatearAnio(anio)}</span>
+        <span className="epoca-cabecera-fin">
+          <span className="epoca-anio">{rotulo}</span>
+          <button
+            type="button" className="plegar-control" aria-expanded aria-label="Plegar la época" title="Plegar"
+            onClick={() => setAbierto(false)}
+          >
+            ×
+          </button>
+        </span>
       </div>
       <p className="epoca-periodo">{periodo}</p>
       <div className="epoca-mandos">
