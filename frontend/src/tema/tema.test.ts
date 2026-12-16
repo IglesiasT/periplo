@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest'
 import css from '../index.css?raw'
 import { TEMA_POR_DEFECTO, TEMAS, variablesCss } from '.'
 import { atlas } from './atlas'
+import { conAlfa, variablesTextura } from './textura'
 
 const usadas = [...new Set([...css.matchAll(/var\((--[a-z-]+)\)/g)].map((m) => m[1]))]
 
@@ -12,6 +13,12 @@ function luminancia(hex: string): number {
     return canal <= 0.03928 ? canal / 12.92 : ((canal + 0.055) / 1.055) ** 2.4
   })
   return 0.2126 * r + 0.7152 * g + 0.0722 * b
+}
+
+/** `a` con `b` encima a `alfa` de opacidad, como `#rrggbb`. */
+function mezclar(a: string, b: string, alfa: number): string {
+  const canal = (hex: string, i: number) => parseInt(hex.slice(i, i + 2), 16)
+  return '#' + [1, 3, 5].map((i) => Math.round(canal(a, i) * (1 - alfa) + canal(b, i) * alfa).toString(16).padStart(2, '0')).join('')
 }
 
 function contraste(a: string, b: string): number {
@@ -58,6 +65,31 @@ describe.each(Object.values(TEMAS))('tema $id', (tema) => {
 
   it('tiene al menos las 10 aguadas que reparte el backend entre vecinas (historia.CANTIDAD_TONOS)', () => {
     expect(tema.aguadas.length).toBeGreaterThanOrEqual(10)
+  })
+
+  it('la textura sale de los colores del tema', () => {
+    const { color, filete } = tema.textura
+    const propios = Object.values(tema.ui)
+    expect(color).toMatch(/^#[0-9a-f]{6}$/i)
+    expect(propios).toContain(color)
+    if (filete) expect(propios).toContain(filete)
+    // Lo que escribe en las variables: el color de la textura, su versión con transparencia o el del filete.
+    const permitidos = [color, filete].filter(Boolean)
+    const sinAlfa = (rgba: string) => rgba.replace(/, [0-9.]+\)$/, '')
+    for (const valor of Object.values(variablesTextura(tema.textura))) {
+      for (const [hex] of valor.matchAll(/#[0-9a-f]{6}/gi)) expect(permitidos).toContain(hex)
+      for (const [rgba] of valor.matchAll(/rgba\([^)]*\)/g)) expect(sinAlfa(rgba)).toBe(sinAlfa(conAlfa(color, 1)))
+      for (const [codificado] of valor.matchAll(/%23[0-9a-f]{6}/gi)) expect(permitidos).toContain(decodeURIComponent(codificado))
+    }
+  })
+
+  it('con el grano encima, el texto se sigue leyendo sobre el panel', () => {
+    const { tipo, color, opacidadPanel } = tema.textura
+    if (opacidadPanel === 0 || tipo === 'ninguna') return
+    // El peor punto: donde el ruido es pleno (ver grano en textura.ts, que multiplica la opacidad por 1,6).
+    const peor = mezclar(tema.ui.papel, color, Math.min(1, opacidadPanel * 1.6))
+    expect(contraste(tema.ui.tinta, peor)).toBeGreaterThanOrEqual(4.5)
+    expect(contraste(tema.ui.tenue, peor)).toBeGreaterThanOrEqual(4.5)
   })
 
   it('el texto se lee sobre el papel', () => {

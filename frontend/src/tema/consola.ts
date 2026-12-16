@@ -42,6 +42,7 @@ export const consola: Tema = {
     campo: 'rgba(255, 255, 255, 0.04)',
     sombra: 'none',
     sombraTarjeta: 'none',
+    sombraPanel: 'none',
     velo: 'rgba(17, 19, 17, 0.8)',
   },
   fuentes: {
@@ -70,6 +71,7 @@ export const consola: Tema = {
     filtroIconos: 'invert(1)',
     filtroBandera: 'grayscale(1) contrast(1.1) brightness(0.85)',
   },
+  textura: { tipo: 'reticula', color: lima, opacidadMapa: 0.07, opacidadPanel: 0, mezcla: 'normal', filete: null },
   rasgos: { pestanias: 'caja', sello: 'disco', rosa: false, lamina: 'hud' },
   voz: {
     lema: 'Registro de campo',

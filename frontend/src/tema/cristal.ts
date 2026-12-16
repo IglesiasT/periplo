@@ -45,7 +45,9 @@ export const cristal: Tema = {
     ok: '#1f7a56',
     campo: 'rgba(255, 255, 255, 0.6)',
     sombra,
-    sombraTarjeta: sombra,
+    // Tres alturas: los chips apenas despegados, las tarjetas más, y el panel arriba de todo.
+    sombraTarjeta: '0 2px 8px rgba(30, 45, 80, 0.1)',
+    sombraPanel: '0 24px 64px rgba(30, 45, 80, 0.22), 0 2px 6px rgba(30, 45, 80, 0.08)',
     velo: 'rgba(250, 251, 253, 0.75)',
   },
   fuentes: {
@@ -74,6 +76,7 @@ export const cristal: Tema = {
     filtroIconos: 'none',
     filtroBandera: 'none',
   },
+  textura: { tipo: 'ninguna', color: tinta, opacidadMapa: 0, opacidadPanel: 0, mezcla: 'normal', filete: null },
   rasgos: { pestanias: 'pastilla', sello: 'disco', rosa: false, lamina: 'cartela' },
   voz: {
     lema: 'Tu mapa del mundo',

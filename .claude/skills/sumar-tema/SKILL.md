@@ -16,6 +16,7 @@ Antes de escribir el archivo, mostrarle al usuario una propuesta corta y esperar
 - **Paleta base**: papel, tinta, acento (lo visitado), deseo, hogar, tierra sin visitar, mar.
 - **Letra**: familias para texto, títulos, etiquetas y cifras, y cuáles hay que instalar.
 - **Forma y rasgos**: pestañas `filete` / `pastilla` / `caja`, sello `lacre` / `disco`, rosa sí o no, lámina `cartela` o `hud`.
+- **Textura**: `grano`, `vineta`, `reticula`, `trama` o `ninguna` sobre el mapa, con un color del propio tema (`#rrggbb`), su opacidad en el mapa y en el panel, su mezcla y un filete opcional. Los tests piden que el color sea del tema y que el texto se siga leyendo con el grano en el panel. Y las tres alturas de sombra: `sombraTarjeta`, `sombra` y `sombraPanel`.
 
 Un tema nuevo resuelve los mismos roles con su propio mundo: no copiar el Atlas cambiando colores, ni llevarlo hacia el papel o la serif.
 

@@ -3,6 +3,7 @@ import { consola } from './consola'
 import { cristal } from './cristal'
 import { matriz } from './matriz'
 import { orbita } from './orbita'
+import { variablesTextura } from './textura'
 import type { Tema } from './tipos'
 
 export type { Tema } from './tipos'
@@ -20,7 +21,8 @@ export const TEMA_POR_DEFECTO = atlas
 
 const enGuiones = (nombre: string) => nombre.replace(/[A-Z]/g, (letra) => `-${letra.toLowerCase()}`)
 
-/** Las variables CSS del tema: `ui.papelHondo` → `--papel-hondo`, `forma.radio` → `--radio`, `fuentes.titulo` → `--titulo`. */
+/** Las variables CSS del tema: `ui.papelHondo` → `--papel-hondo`, `forma.radio` → `--radio`, `fuentes.titulo` → `--titulo`.
+ *  La textura suma `--textura-mapa`, `--textura-panel` y el filete (ver textura.ts). */
 export function variablesCss(tema: Tema): Record<string, string> {
   const { texto, titulo, cursiva, etiqueta, cifra } = tema.fuentes
   return {
@@ -32,6 +34,7 @@ export function variablesCss(tema: Tema): Record<string, string> {
     '--cursiva': cursiva,
     '--etiqueta': etiqueta,
     '--fuente-cifra': cifra,
+    ...variablesTextura(tema.textura),
   }
 }
 
