@@ -121,6 +121,29 @@ export function rellenoHistorico(epoca: Epoca, tema: Tema): ExpressionSpecificat
 
 type Valor = number | ExpressionSpecification
 
+// Al pintarse, una región entra como tinta que se expande (ver tinta.ts): "aparicion" va de 0 a 1 en su relleno y
+// "pulso" de 1 a 0 en un contorno que se abre y se apaga. Sin esos estados, el mapa queda como siempre.
+const APARICION: ExpressionSpecification = ['coalesce', ['feature-state', 'aparicion'], 1]
+const PULSO: ExpressionSpecification = ['coalesce', ['feature-state', 'pulso'], 0]
+
+// Las mismas paradas de zoom, multiplicadas por un feature-state: el zoom tiene que quedar en el interpolate de afuera.
+function porFactor(paradas: [number, Valor][], factor: ExpressionSpecification): [number, Valor][] {
+  return paradas.map(([zoom, valor]) => [zoom, valor === 0 ? 0 : ['*', valor, factor] as ExpressionSpecification])
+}
+
+/** El contorno que late al pintarse una región: visible solo mientras corre "pulso" y en el zoom de su nivel. */
+function capaTinta(source: Source, paradas: [number, Valor][], tema: Tema, zooms: { minzoom?: number; maxzoom?: number }) {
+  return {
+    id: `${source}-tinta`, type: 'line', source, ...zooms, layout: { 'line-join': 'round' },
+    paint: {
+      'line-color': tema.mapa.resaltado,
+      'line-width': ['+', 1, ['*', 7, PULSO]],
+      'line-blur': ['*', 4, PULSO],
+      'line-opacity': opacidadPorZoom(...porFactor(paradas, PULSO)),
+    },
+  } as LayerSpecification
+}
+
 // Opacidad que interpola entre paradas [zoom, valor]: así se hace el fundido entre niveles.
 function opacidadPorZoom(...paradas: [number, Valor][]): ExpressionSpecification {
   return ['interpolate', ['linear'], ['zoom'], ...paradas.flat()] as unknown as ExpressionSpecification
@@ -352,14 +375,14 @@ export function crearEstilo(tema: Tema, base: string, lente: Lente = 'automatica
       {
         id: 'provincias-relleno', type: 'fill', source: 'provincias',
         minzoom: acotar(p - FUNDIDO),
-        paint: { 'fill-color': relleno, 'fill-opacity': opacidadPorZoom(...paradasProvincias) },
+        paint: { 'fill-color': relleno, 'fill-opacity': opacidadPorZoom(...porFactor(paradasProvincias, APARICION)) },
       },
 
       // Departamentos (solo Argentina): aparecen al acercarse más.
       {
         id: 'departamentos-relleno', type: 'fill', source: 'departamentos',
         minzoom: acotar(d - FUNDIDO),
-        paint: { 'fill-color': relleno, 'fill-opacity': opacidadPorZoom(...paradasDepartamentos) },
+        paint: { 'fill-color': relleno, 'fill-opacity': opacidadPorZoom(...porFactor(paradasDepartamentos, APARICION)) },
       },
       {
         id: 'departamentos-frontera', type: 'line', source: 'departamentos',
@@ -398,7 +421,7 @@ export function crearEstilo(tema: Tema, base: string, lente: Lente = 'automatica
       {
         id: 'paises-relleno', type: 'fill', source: 'paises',
         maxzoom: acotar(p + FUNDIDO),
-        paint: { 'fill-color': relleno, 'fill-opacity': opacidadPorZoom(...paradasPaises) },
+        paint: { 'fill-color': relleno, 'fill-opacity': opacidadPorZoom(...porFactor(paradasPaises, APARICION)) },
       },
       // Sin maxzoom: un país deseado entero (Japón) mantiene su contorno aunque se vean las provincias.
       { id: 'paises-deseo', type: 'line', source: 'paises', paint: contornoDeseo },
@@ -430,6 +453,11 @@ export function crearEstilo(tema: Tema, base: string, lente: Lente = 'automatica
           'circle-stroke-width': 1.5,
         },
       },
+
+      // Lo que se acaba de pintar late un momento, debajo del resaltado.
+      capaTinta('paises', paradasPaises, tema, { maxzoom: acotar(p + FUNDIDO) }),
+      capaTinta('provincias', paradasProvincias, tema, { minzoom: acotar(p - FUNDIDO) }),
+      capaTinta('departamentos', paradasDepartamentos, tema, { minzoom: acotar(d - FUNDIDO) }),
 
       // Contorno de lo elegido en el panel (feature-state "resaltada"): las directas en cualquier zoom,
       // las que contienen a una elegida solo mientras se ven a ese nivel, y las de un logro (`nivel`) desde que

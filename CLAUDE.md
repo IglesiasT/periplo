@@ -124,6 +124,8 @@ Lo que se pinta sale de dos fuentes que pueden no coincidir: las **visitas** (de
 1. CRUD de viajes y visitas desde el frontend, idealmente haciendo click en el mapa para marcar regiones.
    - El panel tiene cuatro pestañas: Viajes, Logros, Fichas y Números.
    - El panel se pliega a una franja angosta con el asa de su borde, y se recuerda en el navegador. Sobre el mapa, Época, Mi periplo y Vista son chips: el slider y la repetición bajan como tarjeta al abrirlos, y la leyenda es una tira chica.
+   - Viajes es una línea de tiempo por año, con los planes aparte como "Próximos"; Números pone los países en grande y el resto en frases.
+   - Movimiento: lo que se pinta entra como tinta (`components/mapa/tinta.ts`), las cifras de países cuentan (`hooks/useContador.ts`) y lo que se abre entra con un fundido. Todo se apaga con `prefers-reduced-motion`.
    - Con un viaje abierto, "Marcar en el mapa" agrega regiones a ese viaje. Sin viaje, marca las regiones sueltas (visitada → hogar → deseo → sin marca); la ficha de cada región también tiene los botones Fui, Viví acá, Quiero ir y No fui.
    - Un viaje elegido sigue resaltado mientras se mira otra pestaña o se lee una ficha: se deselecciona solo con "← Viajes". Una ficha se abre encima de lo que haya, con un enlace para volver.
 2. Fotos: subida local. Si tienen GPS en el EXIF, se ubican solas en el mapa.

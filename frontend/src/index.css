@@ -2002,3 +2002,92 @@ textarea {
   background: var(--papel-claro);
   box-shadow: 2px 2px 0 var(--linea);
 }
+
+/* --- Movimiento: lo que entra, entra; lo que cambia, cambia de a poco. Nada de esto corre si el sistema pide
+   menos movimiento (prefers-reduced-motion). La tinta del mapa y las cifras que cuentan están en tinta.ts y
+   useContador.ts, que miran lo mismo. --- */
+
+@keyframes aparecer {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+}
+
+@keyframes desplegar {
+  from {
+    opacity: 0;
+    transform: translateY(-4px);
+  }
+}
+
+@keyframes crecer {
+  from {
+    transform: scaleX(0);
+  }
+}
+
+@keyframes fundir {
+  from {
+    opacity: 0;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .aparecer {
+    animation: aparecer 0.24s ease-out;
+  }
+
+  .linea-viajes li {
+    animation: aparecer 0.3s ease-out backwards;
+    animation-delay: calc(var(--orden, 0) * 35ms);
+  }
+
+  .tarjeta-control,
+  .lentes,
+  .confirmacion[open],
+  .epoca-panel {
+    animation: desplegar 0.18s ease-out;
+  }
+
+  .barra div {
+    transform-origin: left;
+    animation: crecer 0.6s cubic-bezier(0.2, 0.7, 0.2, 1) backwards;
+    animation-delay: 0.1s;
+  }
+
+  .continentes li {
+    animation: fundir 0.4s ease-out backwards;
+  }
+
+  .continentes li:nth-child(2) { animation-delay: 30ms; }
+  .continentes li:nth-child(3) { animation-delay: 60ms; }
+  .continentes li:nth-child(4) { animation-delay: 90ms; }
+  .continentes li:nth-child(5) { animation-delay: 120ms; }
+  .continentes li:nth-child(6) { animation-delay: 150ms; }
+  .continentes li:nth-child(7) { animation-delay: 180ms; }
+  .continentes li:nth-child(8) { animation-delay: 210ms; }
+
+  .panel-contenido,
+  .desplegar-panel {
+    animation: fundir 0.25s ease-out;
+  }
+
+  .chip,
+  .panel button,
+  .lentes label,
+  .exportar-boton,
+  .plegar-panel,
+  .continentes li,
+  .marca {
+    transition: background-color 0.15s, border-color 0.15s, color 0.15s, box-shadow 0.15s;
+  }
+
+  .panel .linea-viajes button:hover .marca {
+    transform: scale(1.25);
+  }
+
+  .linea-viajes .marca {
+    transition: transform 0.15s ease-out, background-color 0.15s;
+  }
+}

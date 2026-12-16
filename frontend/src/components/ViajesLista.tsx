@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { type CSSProperties, useState } from 'react'
 import { ETIQUETAS_ESTADO_VIAJE, ETIQUETAS_MARCA, ETIQUETAS_NIVEL, etiquetaVisita } from '../etiquetas'
 import { urlBandera } from '../banderas'
 import { agruparViajes, paisesDeViaje } from '../diario'
@@ -93,13 +93,14 @@ export default function ViajesLista({
 function LineaDeViajes({ viajes, onElegir }: { viajes: Viaje[]; onElegir: (id: number) => void }) {
   return (
     <ul className="linea-viajes">
-      {viajes.map((v) => {
+      {viajes.map((v, i) => {
         const paises = paisesDeViaje(v)
         const resto = paises.length - BANDERAS_A_LA_VISTA
         const regiones = v.visitas.length
           ? `${v.visitas.length} ${v.visitas.length === 1 ? 'región' : 'regiones'}` : 'sin regiones aún'
         return (
-          <li key={v.id}>
+          // --orden escalona la entrada de cada viaje (ver .linea-viajes li en index.css).
+          <li key={v.id} style={{ '--orden': Math.min(i, 10) } as CSSProperties}>
             <button onClick={() => onElegir(v.id)}>
               <span className="viaje-mes">{mesCorto(v.fecha_inicio ?? v.fecha_fin)}</span>
               <span className={v.estado === 'hecho' ? 'marca marca-hecho' : 'marca marca-plan'} aria-hidden="true" />

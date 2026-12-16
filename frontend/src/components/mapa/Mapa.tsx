@@ -10,6 +10,7 @@ import { crearEstilo, type Lente } from './estilo'
 import { fotosComoGeoJSON } from './fotos'
 import { conectarInteracciones, type EstadoInteracciones } from './interacciones'
 import Leyenda from './Leyenda'
+import { entintar, regionesNuevas, sinMovimiento } from './tinta'
 import RosaDeLosVientos from './RosaDeLosVientos'
 import {
   type Encuadre, guardarVistaEnHash, MARGEN_PANEL_FLOTANTE, MARGEN_PANEL_PLEGADO, margenEncuadre, VISTA_INICIAL, vistaDesdeHash,
@@ -139,10 +140,14 @@ export default function Mapa({
     for (const codigo of Object.keys(estadosAplicados.current)) {
       if (!(codigo in estados)) aplicarFeatureState(map, codigo, { estado: null })
     }
+    // Lo que se pinta después de la primera carga (marcar, cerrar un viaje, la repetición) entra como tinta.
+    const antes = estadosAplicados.current
+    const nuevas = Object.keys(antes).length > 0 && !sinMovimiento() ? regionesNuevas(antes, estados) : []
     for (const [codigo, estado] of Object.entries(estados)) {
-      if (estadosAplicados.current[codigo] !== estado) aplicarFeatureState(map, codigo, { estado })
+      if (antes[codigo] !== estado) aplicarFeatureState(map, codigo, { estado })
     }
     estadosAplicados.current = estados
+    return entintar(map, nuevas)
   }, [estados, listo])
 
   useEffect(() => {

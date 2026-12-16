@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import { useEstadisticas } from '../hooks/consultas'
+import { useContador } from '../hooks/useContador'
 
 const proporcion = (visitados: number, total: number) => (total ? (100 * visitados) / total : 0)
 
@@ -20,7 +21,7 @@ export default function Estadisticas() {
     <section className="estadisticas">
       {/* Los países son la cifra del proyecto: va grande, el resto acompaña en frases. */}
       <div className="cifra-principal">
-        <span className="cifra-grande">{data.paises_visitados}</span>
+        <CifraGrande valor={data.paises_visitados} />
         <span className="cursiva">
           {data.paises_visitados === 1 ? 'país' : 'países'} de {data.paises_total},<br />
           en {data.continentes_visitados} de {data.continentes_total} continentes
@@ -66,6 +67,11 @@ export default function Estadisticas() {
       )}
     </section>
   )
+}
+
+// Al abrir Números, la cifra cuenta desde cero hasta los países visitados.
+function CifraGrande({ valor }: { valor: number }) {
+  return <span className="cifra-grande" aria-label={String(valor)}>{useContador(valor, { desdeCero: true })}</span>
 }
 
 function Barra({ porcentaje }: { porcentaje: number }) {
