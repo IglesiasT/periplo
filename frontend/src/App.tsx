@@ -13,6 +13,7 @@ import {
 import { useAcercar } from './hooks/useAcercar'
 import { useEstadoUrl } from './hooks/useEstadoUrl'
 import { useMarcarRegion } from './hooks/useMarcarRegion'
+import { usePanelPlegado } from './hooks/usePanelPlegado'
 import { estadosHasta, nuevasEn, type ParadaRepeticion } from './repeticion'
 import { abrirFicha, regionesDe, resaltadasDe, type Seleccion, viajeElegido } from './seleccion'
 import { useTema } from './tema/contexto'
@@ -37,6 +38,7 @@ export default function App() {
   const enRepeticion = paradaRepeticion !== null && repeticion.data !== undefined
   const [aviso, setAviso] = useState<string | null>(null)
   const [mapa, setMapa] = useState<maplibregl.Map | null>(null)
+  const [panelPlegado, setPanelPlegado] = usePanelPlegado()
 
   const viaje = viajeElegido(seleccion, viajes.data)
   const alClickearRegion = useMarcarRegion(viaje, setAviso)
@@ -83,7 +85,7 @@ export default function App() {
   const reintentarFallidas = useReintentarFallidas()
 
   return (
-    <div className="app">
+    <div className={panelPlegado ? 'app panel-plegado' : 'app'}>
       <Panel
         viajes={viajes.data}
         fotos={fotos.data}
@@ -96,9 +98,12 @@ export default function App() {
         onCambiarMarcando={cambiarMarcando}
         aviso={aviso}
         onAviso={setAviso}
+        plegado={panelPlegado}
+        onPlegar={setPanelPlegado}
       />
       <Mapa
         tema={tema}
+        panelPlegado={panelPlegado}
         lente={lente}
         estados={estadosRepeticion ?? estados.data}
         resaltadas={resaltadas}

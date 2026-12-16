@@ -69,3 +69,8 @@ export function enmascarar(texto: string): string {
   }
   return partes.filter(Boolean).join('/')
 }
+
+/** '2026-11-03' -> 'Nov', para la columna de meses de la línea de tiempo. */
+export function mesCorto(iso: string | null): string {
+  return iso ? MESES[Number(iso.split('-')[1]) - 1].slice(0, 3) : ''
+}

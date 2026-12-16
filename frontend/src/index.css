@@ -101,7 +101,119 @@ textarea {
 
 :root[data-panel='flotante'] .controles-mapa {
   left: calc(50% + 188px);
+  max-width: calc(100% - 516px);
+}
+
+:root[data-panel='flotante'] .controles-mapa:has(.tarjeta-control) {
   width: min(420px, calc(100% - 516px));
+}
+
+/* --- Panel plegado: una franja angosta con el nombre y la cifra de países. El asa en el borde lo pliega. --- */
+
+.panel {
+  position: relative;
+  /* Encima del mapa, para que el asa que asoma sobre el borde no quede tapada. */
+  z-index: 2;
+}
+
+.plegar-panel {
+  position: absolute;
+  z-index: 3;
+  top: 50%;
+  right: -13px;
+  width: 26px;
+  height: 48px;
+  padding: 0;
+  transform: translateY(-50%);
+  border: 1px solid var(--borde);
+  border-radius: var(--radio-control);
+  background: var(--panel);
+  color: var(--tenue);
+  font-size: 1.25rem;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.plegar-panel:hover {
+  border-color: var(--tinta);
+  color: var(--tinta);
+}
+
+.plegar-panel:focus-visible,
+.desplegar-panel:focus-visible {
+  outline: 2px solid var(--carmin);
+  outline-offset: 2px;
+}
+
+.panel.plegado {
+  width: 52px;
+}
+
+.desplegar-panel {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  align-items: center;
+  gap: 14px;
+  width: 100%;
+  padding: 18px 0;
+  border: none;
+  background: none;
+  color: var(--tinta);
+  cursor: pointer;
+}
+
+.desplegar-panel:hover {
+  background: var(--papel-hondo);
+}
+
+.desplegar-flecha {
+  color: var(--tenue);
+  font-size: 1.25rem;
+  line-height: 1;
+}
+
+.desplegar-panel .cifra-valor {
+  color: var(--cifra);
+  font-family: var(--fuente-cifra);
+  font-size: 1.5rem;
+  font-weight: var(--peso-cifra);
+  line-height: 1;
+}
+
+.desplegar-nombre {
+  writing-mode: vertical-rl;
+  transform: rotate(180deg);
+  font-family: var(--titulo);
+  font-size: 1.125rem;
+  letter-spacing: 0.08em;
+  text-transform: var(--caso-titulo);
+}
+
+/* Flotante, el asa no puede salir del recuadro (que recorta las esquinas redondeadas): va adentro, sobre el borde. */
+:root[data-panel='flotante'] .plegar-panel {
+  right: 0;
+  border-right: none;
+  border-radius: var(--radio-control) 0 0 var(--radio-control);
+}
+
+:root[data-panel='flotante'] .panel.plegado {
+  bottom: auto;
+  width: 52px;
+}
+
+:root[data-panel='flotante'] .panel-plegado .leyenda,
+:root[data-panel='flotante'] .panel-plegado .epoca-panel {
+  left: 84px;
+}
+
+:root[data-panel='flotante'] .panel-plegado .controles-mapa {
+  left: calc(50% + 42px);
+  max-width: calc(100% - 224px);
+}
+
+:root[data-panel='flotante'] .panel-plegado .controles-mapa:has(.tarjeta-control) {
+  width: min(420px, calc(100% - 224px));
 }
 
 /* El pie del panel: qué tema está puesto y los puntos para cambiarlo. */
@@ -301,7 +413,7 @@ textarea {
 .cifra-grande {
   color: var(--cifra);
   font-family: var(--fuente-cifra);
-  font-size: 3.375rem;
+  font-size: 4.5rem;
   font-weight: var(--peso-cifra);
   line-height: 1;
 }
@@ -311,16 +423,56 @@ textarea {
   line-height: 1.2;
 }
 
-.cifras {
-  display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  gap: 8px;
-  margin: 12px 0 8px;
+/* Las otras cifras, como frases: "7 de 24 provincias argentinas". */
+.frases-cifras {
+  margin: 14px 0 4px;
+  padding: 0;
+  list-style: none;
+  font-style: var(--estilo-cursiva);
+  line-height: 1.7;
 }
 
-.cifra {
+.frases-cifras .cifra-valor {
+  color: var(--cifra);
+  font-family: var(--fuente-cifra);
+  font-style: normal;
+  font-weight: var(--peso-cifra);
+}
+
+/* Los continentes, una ficha cada uno: con color los pisados. */
+.continentes {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(90px, 1fr));
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.continentes li {
   display: flex;
   flex-direction: column;
+  padding: 6px 8px;
+  border: 1px solid var(--linea);
+  border-radius: var(--radio-control);
+  color: var(--tenue);
+}
+
+.continentes li.pisado {
+  border-color: var(--carmin);
+  background: var(--papel-hondo);
+  color: var(--tinta);
+  box-shadow: inset 3px 0 0 var(--carmin);
+}
+
+.continente-nombre {
+  font-size: 0.9375rem;
+  line-height: 1.2;
+}
+
+.continentes .tenue {
+  font-size: 0.8125rem;
+  font-style: var(--estilo-cursiva);
 }
 
 .cifra-valor {
@@ -587,6 +739,126 @@ textarea {
 
 .viaje-texto .tenue {
   font-style: var(--estilo-cursiva);
+}
+
+/* --- Viajes como diario: un año por sección y, adentro, una línea de tiempo con el mes y un punto por viaje. --- */
+
+.acciones-lista {
+  display: flex;
+  flex-shrink: 0;
+  gap: 4px;
+  margin-left: auto;
+}
+
+.panel .acciones-lista button {
+  min-height: 32px;
+  padding: 4px 8px;
+  white-space: nowrap;
+}
+
+/* Los filtros comparten el renglón con Marcar y + Viaje: más juntos que en la ficha. */
+.encabezado-seccion:has(.acciones-lista) {
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.encabezado-seccion:has(.acciones-lista) .filtros {
+  gap: 10px;
+  margin: 0;
+}
+
+.anio-viajes h3 {
+  margin: 22px 0 4px;
+  font-family: var(--titulo);
+  font-size: 1.5rem;
+  letter-spacing: 0.02em;
+  text-transform: var(--caso-titulo);
+}
+
+.anio-viajes h3 .tenue {
+  font-family: var(--cursiva);
+  font-style: var(--estilo-cursiva);
+  font-size: 0.9375rem;
+  letter-spacing: 0;
+  text-transform: none;
+}
+
+.linea-viajes {
+  position: relative;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+/* La línea pasa por el centro de los puntos: 34px de mes, 10px de separación y medio punto. */
+.linea-viajes::before {
+  content: '';
+  position: absolute;
+  top: 14px;
+  bottom: 14px;
+  left: 50px;
+  border-left: 1px solid var(--linea);
+}
+
+.panel .linea-viajes button {
+  position: relative;
+  display: grid;
+  grid-template-columns: 34px 13px 1fr;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  padding: 8px 6px 8px 0;
+  border: none;
+  border-radius: var(--radio-control);
+  background: none;
+  font-family: var(--texto);
+  font-size: 1rem;
+  letter-spacing: 0;
+  text-align: left;
+  text-transform: none;
+}
+
+.panel .linea-viajes button:hover {
+  background: var(--papel-hondo);
+}
+
+.linea-viajes .marca {
+  position: relative;
+  background-color: var(--panel);
+}
+
+.linea-viajes .marca-hecho {
+  background: var(--carmin);
+}
+
+.viaje-mes {
+  color: var(--tenue);
+  font-family: var(--etiqueta);
+  font-size: calc(0.8125rem * var(--escala-etiqueta));
+  letter-spacing: calc(0.04em * var(--espaciado-etiqueta));
+  text-align: right;
+  text-transform: var(--caso-etiqueta);
+}
+
+.viaje-detalle {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px;
+  margin-top: 2px;
+}
+
+.viaje-detalle .bandera {
+  height: 12px;
+  margin: 0;
+}
+
+.viaje-detalle .tenue {
+  font-style: var(--estilo-cursiva);
+}
+
+.viaje-detalle .bandera + .tenue:not(:first-child) {
+  margin-left: 2px;
 }
 
 /* Marca del viaje en la lista: carmín si ya fui, contorno índigo si es un plan (igual que en el mapa). */
@@ -908,14 +1180,31 @@ textarea {
   position: absolute;
   left: 16px;
   bottom: 16px;
-  padding: 12px 16px;
-  border: 1px solid var(--marco);
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px 14px;
+  margin: 0;
+  padding: 5px 12px;
+  list-style: none;
+  border: 1px solid var(--linea);
   border-radius: var(--radio);
-  background: var(--panel);
-  box-shadow: var(--sombra-tarjeta);
+  background: var(--velo);
   backdrop-filter: var(--desenfoque);
-  font-size: 0.9375rem;
-  line-height: 1.65;
+  color: var(--tenue);
+  font-size: 0.8125rem;
+  line-height: 1.4;
+}
+
+.leyenda li {
+  display: flex;
+  align-items: center;
+  white-space: nowrap;
+}
+
+.leyenda .leyenda-color {
+  width: 11px;
+  height: 11px;
+  margin-right: 6px;
 }
 
 .leyenda-titulo {
@@ -942,15 +1231,76 @@ textarea {
   background: var(--tierra) !important;
 }
 
-/* --- Controles del mapa: la época (slider de años) y la vista (lentes), en una tarjeta arriba --- */
+/* --- Controles del mapa: la época, mi periplo y la vista. Plegados son una fila de chips arriba al centro;
+   lo que se despliega (el slider de años, la repetición) baja como tarjeta debajo de los chips. --- */
 
 .controles-mapa {
   position: absolute;
   top: 12px;
   left: 50%;
   transform: translateX(-50%);
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  align-items: flex-start;
+  gap: 6px;
+  width: max-content;
+  max-width: calc(100% - 140px);
+}
+
+.controles-mapa:has(.tarjeta-control) {
   width: min(420px, calc(100% - 140px));
-  padding: 8px 16px 8px;
+}
+
+.chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  box-sizing: border-box;
+  height: 32px;
+  margin: 0;
+  padding: 0 12px;
+  border: 1px solid var(--marco);
+  border-radius: var(--radio);
+  background: var(--panel);
+  box-shadow: var(--sombra-tarjeta);
+  backdrop-filter: var(--desenfoque);
+  color: var(--tinta);
+  cursor: pointer;
+  list-style: none;
+  white-space: nowrap;
+}
+
+.chip::-webkit-details-marker {
+  display: none;
+}
+
+.chip:hover {
+  border-color: var(--tinta);
+}
+
+.chip:focus-visible {
+  outline: 2px solid var(--carmin);
+  outline-offset: 2px;
+}
+
+.chip .epoca-titulo {
+  color: var(--tenue);
+  font-size: calc(0.75rem * var(--escala-etiqueta));
+}
+
+.chip-valor {
+  color: var(--carmin-oscuro);
+  font-family: var(--titulo);
+  font-size: 1rem;
+  text-transform: var(--caso-titulo);
+}
+
+/* Lo desplegado ocupa su propia fila, debajo de los chips. */
+.tarjeta-control {
+  order: 1;
+  flex-basis: 100%;
+  padding: 8px 16px;
   box-sizing: border-box;
   border: 1px solid var(--marco);
   border-radius: var(--radio);
@@ -959,28 +1309,57 @@ textarea {
   backdrop-filter: var(--desenfoque);
 }
 
-.epoca-selector {
-  padding-bottom: 6px;
-  margin-bottom: 6px;
-  border-bottom: 1px solid var(--linea);
+.controles-mapa .aviso-datos {
+  order: 2;
+  flex-basis: 100%;
 }
 
-/* La repetición de mi mapa: con el mismo aspecto que el selector de época, y un solo renglón mientras no corre. */
-.repeticion {
-  padding-bottom: 6px;
-  margin-bottom: 6px;
-  border-bottom: 1px solid var(--linea);
-}
-
-.repeticion-cerrada {
+.epoca-cabecera-fin {
   display: flex;
-  align-items: center;
-  justify-content: space-between;
+  align-items: baseline;
+  gap: 8px;
 }
 
-.repeticion-cerrada .epoca-mandos {
-  gap: 8px;
-  font-size: 0.875rem;
+.plegar-control {
+  align-self: center;
+  width: 22px;
+  height: 22px;
+  padding: 0;
+  border: 1px solid transparent;
+  border-radius: var(--radio-control);
+  background: none;
+  color: var(--tenue);
+  font-size: 1.125rem;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.plegar-control:hover {
+  border-color: var(--borde);
+  color: var(--tinta);
+}
+
+/* Mi periplo plegado: el nombre y el botón de reproducir, en el chip. */
+.repeticion-cerrada {
+  cursor: default;
+  padding-right: 4px;
+}
+
+.repeticion-cerrada button {
+  width: 24px;
+  height: 24px;
+  padding: 0;
+  border: 1px solid var(--borde);
+  border-radius: var(--radio-control);
+  background: transparent;
+  color: var(--tinta);
+  font-size: 0.8125rem;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.repeticion-cerrada button:hover {
+  border-color: var(--tinta);
 }
 
 .epoca-periodo {
@@ -998,47 +1377,78 @@ textarea {
   letter-spacing: 0;
 }
 
-/* Las lentes son radios de verdad (se recorren con las flechas) con aspecto de botones. */
+/* La vista: un chip que despliega las cuatro lentes, cada una con su explicación. Son radios de verdad
+   (se recorren con las flechas). */
+.lentes-chip {
+  position: relative;
+}
+
+.lentes-chip[open] > .chip {
+  border-color: var(--tinta);
+}
+
 .lentes {
+  position: absolute;
+  z-index: 3;
+  top: calc(100% + 6px);
+  right: 0;
   display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 4px 10px;
+  flex-direction: column;
+  gap: 2px;
+  width: 280px;
   margin: 0;
-  padding: 0;
-  border: none;
+  padding: 8px;
+  box-sizing: border-box;
+  border: 1px solid var(--marco);
+  border-radius: var(--radio);
+  background: var(--panel);
+  box-shadow: var(--sombra-tarjeta);
+  backdrop-filter: var(--desenfoque);
 }
 
 .lentes legend {
   float: left;
-  padding: 0;
-}
-
-.lentes-opciones {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 4px;
+  margin: 0 0 4px;
+  padding: 0 6px;
+  color: var(--tenue);
+  font-size: calc(0.75rem * var(--escala-etiqueta));
 }
 
 .lentes label {
-  padding: 1px 7px;
-  border: 1px solid var(--borde);
+  display: flex;
+  flex-direction: column;
+  padding: 5px 8px;
+  border: 1px solid transparent;
   border-radius: var(--radio-control);
-  font-family: var(--etiqueta);
-  font-size: calc(0.8125rem * var(--escala-etiqueta));
-  letter-spacing: calc(0.04em * var(--espaciado-etiqueta));
   cursor: pointer;
+}
+
+.lente-nombre {
+  font-family: var(--etiqueta);
+  font-size: calc(0.875rem * var(--escala-etiqueta));
+  letter-spacing: calc(0.04em * var(--espaciado-etiqueta));
   text-transform: var(--caso-etiqueta);
 }
 
+.lente-ayuda {
+  color: var(--tenue);
+  font-size: 0.8125rem;
+  line-height: 1.3;
+}
+
 .lentes label:hover {
-  border-color: var(--tinta);
+  background: var(--papel-hondo);
 }
 
 .lentes label.activa {
   border-color: var(--activo);
   background: var(--activo);
   color: var(--activo-texto);
+}
+
+.lentes label.activa .lente-ayuda {
+  color: inherit;
+  opacity: 0.8;
 }
 
 .lentes label:has(input:focus-visible) {
@@ -1283,6 +1693,20 @@ textarea {
   font-size: 0.75rem;
 }
 
+/* La atribución no se pisa con la leyenda, que está abajo a la izquierda: si no entra, se parte en dos renglones.
+   El porcentaje es del ancho del mapa; lo que se resta es lo que ocupa la leyenda (más el panel, si flota). */
+.maplibregl-ctrl-bottom-right {
+  max-width: calc(100% - 380px);
+}
+
+:root[data-panel='flotante'] .maplibregl-ctrl-bottom-right {
+  max-width: calc(100% - 740px);
+}
+
+:root[data-panel='flotante'] .panel-plegado .maplibregl-ctrl-bottom-right {
+  max-width: calc(100% - 450px);
+}
+
 .maplibregl-ctrl.maplibregl-ctrl-attrib {
   background: var(--velo);
   color: var(--tenue);
@@ -1339,20 +1763,19 @@ textarea {
 /* Exportar el mapa como imagen (Exportar.tsx): el botón va debajo del zoom; el diálogo es el modal de siempre, más ancho. */
 .exportar-boton {
   position: absolute;
-  top: 84px;
+  top: 94px;
   right: 10px;
-  padding: 5px 10px;
+  display: grid;
+  place-items: center;
+  width: 38px;
+  height: 38px;
+  padding: 0;
   border: 1px solid var(--marco);
   border-radius: var(--radio-control);
   background: var(--panel);
-  box-shadow: var(--sombra-tarjeta);
   backdrop-filter: var(--desenfoque);
   color: var(--tinta);
   cursor: pointer;
-  font-family: var(--etiqueta);
-  font-size: calc(0.875rem * var(--escala-etiqueta));
-  letter-spacing: calc(0.05em * var(--espaciado-etiqueta));
-  text-transform: var(--caso-etiqueta);
 }
 
 .exportar-boton:hover:not(:disabled) {
@@ -1578,4 +2001,93 @@ textarea {
   border: 1px solid var(--borde);
   background: var(--papel-claro);
   box-shadow: 2px 2px 0 var(--linea);
+}
+
+/* --- Movimiento: lo que entra, entra; lo que cambia, cambia de a poco. Nada de esto corre si el sistema pide
+   menos movimiento (prefers-reduced-motion). La tinta del mapa y las cifras que cuentan están en tinta.ts y
+   useContador.ts, que miran lo mismo. --- */
+
+@keyframes aparecer {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+}
+
+@keyframes desplegar {
+  from {
+    opacity: 0;
+    transform: translateY(-4px);
+  }
+}
+
+@keyframes crecer {
+  from {
+    transform: scaleX(0);
+  }
+}
+
+@keyframes fundir {
+  from {
+    opacity: 0;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .aparecer {
+    animation: aparecer 0.24s ease-out;
+  }
+
+  .linea-viajes li {
+    animation: aparecer 0.3s ease-out backwards;
+    animation-delay: calc(var(--orden, 0) * 35ms);
+  }
+
+  .tarjeta-control,
+  .lentes,
+  .confirmacion[open],
+  .epoca-panel {
+    animation: desplegar 0.18s ease-out;
+  }
+
+  .barra div {
+    transform-origin: left;
+    animation: crecer 0.6s cubic-bezier(0.2, 0.7, 0.2, 1) backwards;
+    animation-delay: 0.1s;
+  }
+
+  .continentes li {
+    animation: fundir 0.4s ease-out backwards;
+  }
+
+  .continentes li:nth-child(2) { animation-delay: 30ms; }
+  .continentes li:nth-child(3) { animation-delay: 60ms; }
+  .continentes li:nth-child(4) { animation-delay: 90ms; }
+  .continentes li:nth-child(5) { animation-delay: 120ms; }
+  .continentes li:nth-child(6) { animation-delay: 150ms; }
+  .continentes li:nth-child(7) { animation-delay: 180ms; }
+  .continentes li:nth-child(8) { animation-delay: 210ms; }
+
+  .panel-contenido,
+  .desplegar-panel {
+    animation: fundir 0.25s ease-out;
+  }
+
+  .chip,
+  .panel button,
+  .lentes label,
+  .exportar-boton,
+  .plegar-panel,
+  .continentes li,
+  .marca {
+    transition: background-color 0.15s, border-color 0.15s, color 0.15s, box-shadow 0.15s;
+  }
+
+  .panel .linea-viajes button:hover .marca {
+    transform: scale(1.25);
+  }
+
+  .linea-viajes .marca {
+    transition: transform 0.15s ease-out, background-color 0.15s;
+  }
 }

@@ -123,6 +123,9 @@ Lo que se pinta sale de dos fuentes que pueden no coincidir: las **visitas** (de
 
 1. CRUD de viajes y visitas desde el frontend, idealmente haciendo click en el mapa para marcar regiones.
    - El panel tiene cuatro pestañas: Viajes, Logros, Fichas y Números.
+   - El panel se pliega a una franja angosta con el asa de su borde, y se recuerda en el navegador. Sobre el mapa, Época, Mi periplo y Vista son chips: el slider y la repetición bajan como tarjeta al abrirlos, y la leyenda es una tira chica.
+   - Viajes es una línea de tiempo por año, con los planes aparte como "Próximos"; Números pone los países en grande y el resto en frases.
+   - Movimiento: lo que se pinta entra como tinta (`components/mapa/tinta.ts`), las cifras de países cuentan (`hooks/useContador.ts`) y lo que se abre entra con un fundido. Todo se apaga con `prefers-reduced-motion`.
    - Con un viaje abierto, "Marcar en el mapa" agrega regiones a ese viaje. Sin viaje, marca las regiones sueltas (visitada → hogar → deseo → sin marca); la ficha de cada región también tiene los botones Fui, Viví acá, Quiero ir y No fui.
    - Un viaje elegido sigue resaltado mientras se mira otra pestaña o se lee una ficha: se deselecciona solo con "← Viajes". Una ficha se abre encima de lo que haya, con un enlace para volver.
 2. Fotos: subida local. Si tienen GPS en el EXIF, se ubican solas en el mapa.
@@ -179,6 +182,16 @@ Antes de dar algo por terminado, tiene que pasar entero.
 
 - Las ramas, también las de los worktrees, se llaman `<tipo>/<tema-corto>`: `feat/`, `fix/`, `docs/`, `test/`, `refactor/` o `chore/`. **Nunca `claude/`.**
 - La app crea las ramas de sesión con prefijo `claude/`: renombrarlas (`git branch -m <tipo>/<tema-corto>`) antes de commitear o pushear. Si ya están pusheadas o tienen PR, preguntar antes.
+
+## Worktrees y entornos
+
+Para que varias sesiones trabajen a la vez sin pisarse:
+
+- **Nunca usar el Python global de la computadora.** Todo corre con el de una `.venv` del proyecto (`backend/.venv/Scripts/python.exe`); nada de `python` o `pip install` a secas.
+- Un worktree que **no cambia dependencias** usa la `backend/.venv` y el `frontend/node_modules` de la carpeta principal, llamándolos por su ruta. Mejor sin junctions; si se crea una, la quita quien la creó antes de borrar el worktree (`git worktree remove --force` ya vació una vez la `.venv` principal).
+- Un worktree que **cambia dependencias** (un paquete de Python o de npm) arma su propio entorno: su `backend/.venv` desde `backend/requirements.lock.txt` y su `node_modules` con `npm ci`. Así el entorno principal no recibe nada que todavía no esté en main.
+- `backend/.env` y, si hace falta, `db.sqlite3` se copian al worktree, no se enlazan.
+- Al terminar, comprobar que la carpeta principal sigue teniendo `backend/.venv/Scripts/python.exe` y `frontend/node_modules/vite/package.json`.
 
 ## Fuentes de datos
 

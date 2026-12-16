@@ -1,30 +1,56 @@
+import { useState } from 'react'
 import { useEstadisticas } from '../hooks/consultas'
+import { useContador } from '../hooks/useContador'
 
 const proporcion = (visitados: number, total: number) => (total ? (100 * visitados) / total : 0)
 
+// Los países con más recorrido; el resto se despliega a pedido, para que la pestaña no sea una planilla.
+const PAISES_A_LA_VISTA = 5
+
 export default function Estadisticas() {
   const { data, error } = useEstadisticas()
+  const [todosLosPaises, setTodosLosPaises] = useState(false)
 
   if (error) return <p className="error">No se pudieron cargar las estadísticas.</p>
   if (!data) return null
 
+  const paises = todosLosPaises ? data.paises : data.paises.slice(0, PAISES_A_LA_VISTA)
+  const ocultos = data.paises.length - PAISES_A_LA_VISTA
+
   return (
     <section className="estadisticas">
-      {/* Los países son la cifra del proyecto: va grande, el resto acompaña. */}
+      {/* Los países son la cifra del proyecto: va grande, el resto acompaña en frases. */}
       <div className="cifra-principal">
-        <span className="cifra-grande">{data.paises_visitados}</span>
-        <span className="cursiva">de {data.paises_total} países<br />visitados</span>
+        <CifraGrande valor={data.paises_visitados} />
+        <span className="cursiva">
+          {data.paises_visitados === 1 ? 'país' : 'países'} de {data.paises_total},<br />
+          en {data.continentes_visitados} de {data.continentes_total} continentes
+        </span>
       </div>
-      <div className="cifras">
-        <Cifra valor={`${data.provincias_argentinas_visitadas} de ${data.provincias_argentinas_total}`}
-               etiqueta="provincias argentinas" />
-        <Cifra valor={`${data.continentes_visitados} de ${data.continentes_total}`} etiqueta="continentes" />
-        <Cifra valor={String(data.entidades_historicas_pisadas)} etiqueta="entidades históricas" />
-      </div>
+      <ul className="frases-cifras">
+        <li>
+          <span className="cifra-valor">{data.provincias_argentinas_visitadas}</span>
+          {' '}de {data.provincias_argentinas_total} provincias argentinas
+        </li>
+        <li>
+          <span className="cifra-valor">{data.entidades_historicas_pisadas}</span>
+          {' '}{data.entidades_historicas_pisadas === 1 ? 'entidad histórica pisada' : 'entidades históricas pisadas'}
+        </li>
+      </ul>
+
+      <h3>Continentes</h3>
+      <ul className="continentes">
+        {data.continentes.map((c) => (
+          <li key={c.continente} className={c.visitados > 0 ? 'pisado' : ''}>
+            <span className="continente-nombre">{c.continente}</span>
+            <span className="tenue">{c.visitados} de {c.total}</span>
+          </li>
+        ))}
+      </ul>
 
       <h3>Países</h3>
       <ul className="barras">
-        {data.paises.map((p) => (
+        {paises.map((p) => (
           <li key={p.codigo}>
             <div className="barra-titulo">
               <span>{p.nombre}</span>
@@ -34,30 +60,18 @@ export default function Estadisticas() {
           </li>
         ))}
       </ul>
-
-      <h3>Continentes</h3>
-      <ul className="barras">
-        {data.continentes.map((c) => (
-          <li key={c.continente}>
-            <div className="barra-titulo">
-              <span>{c.continente}</span>
-              <span className="tenue">{c.visitados}/{c.total} países</span>
-            </div>
-            <Barra porcentaje={proporcion(c.visitados, c.total)} />
-          </li>
-        ))}
-      </ul>
+      {ocultos > 0 && (
+        <button className="enlace" onClick={() => setTodosLosPaises(!todosLosPaises)}>
+          {todosLosPaises ? 'Ver menos' : `Ver los otros ${ocultos}`}
+        </button>
+      )}
     </section>
   )
 }
 
-function Cifra({ valor, etiqueta }: { valor: string; etiqueta: string }) {
-  return (
-    <div className="cifra">
-      <span className="cifra-valor">{valor}</span>
-      <span className="cifra-etiqueta">{etiqueta}</span>
-    </div>
-  )
+// Al abrir Números, la cifra cuenta desde cero hasta los países visitados.
+function CifraGrande({ valor }: { valor: number }) {
+  return <span className="cifra-grande" aria-label={String(valor)}>{useContador(valor, { desdeCero: true })}</span>
 }
 
 function Barra({ porcentaje }: { porcentaje: number }) {

@@ -2,6 +2,7 @@ import { ETIQUETAS_ESTADO } from '../../etiquetas'
 import type { Tema } from '../../tema'
 import type { EstadoRegion } from '../../types'
 
+/** Una tira chica abajo a la izquierda: los cuatro colores y sus nombres, sin marco grande que compita con el mapa. */
 export default function Leyenda({ tema }: { tema: Tema }) {
   const items = [
     ...(Object.keys(tema.estados) as EstadoRegion[]).map((estado) => ({
@@ -10,14 +11,13 @@ export default function Leyenda({ tema }: { tema: Tema }) {
     { etiqueta: 'Sin visitar', color: tema.mapa.noVisitado, clase: '' },
   ]
   return (
-    <div className="leyenda">
-      <p className="leyenda-titulo">Leyenda</p>
+    <ul className="leyenda" aria-label="Leyenda">
       {items.map(({ etiqueta, color, clase }) => (
-        <div key={etiqueta}>
+        <li key={etiqueta}>
           <span className={`leyenda-color ${clase}`} style={{ background: color }} />
           {etiqueta}
-        </div>
+        </li>
       ))}
-    </div>
+    </ul>
   )
 }

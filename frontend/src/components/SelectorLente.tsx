@@ -1,3 +1,4 @@
+import { useEffect, useRef } from 'react'
 import type { Lente } from './mapa/Mapa'
 
 const LENTES: { lente: Lente; nombre: string; ayuda: string }[] = [
@@ -12,23 +13,51 @@ interface Props {
   onCambiar: (lente: Lente) => void
 }
 
-/** Qué nivel muestra el mapa, como los modos de mapa de Victoria 3. Son radios de verdad, con aspecto de
- *  botones: se recorren con las flechas del teclado como cualquier grupo de opciones. */
+/** Qué nivel muestra el mapa, como los modos de mapa de Victoria 3. Es un chip con la lente puesta que despliega
+ *  las cuatro. Son radios de verdad: se recorren con las flechas del teclado como cualquier grupo de opciones. */
 export default function SelectorLente({ lente, onCambiar }: Props) {
+  const desplegable = useRef<HTMLDetailsElement>(null)
+  const actual = LENTES.find((opcion) => opcion.lente === lente) ?? LENTES[0]
+
+  // Se cierra con un click afuera o con Escape, como cualquier menú.
+  useEffect(() => {
+    const cerrarSiAfuera = (evento: PointerEvent) => {
+      const elemento = desplegable.current
+      if (elemento?.open && !elemento.contains(evento.target as Node)) elemento.open = false
+    }
+    const cerrarConEscape = (evento: KeyboardEvent) => {
+      const elemento = desplegable.current
+      if (evento.key !== 'Escape' || !elemento?.open) return
+      elemento.open = false
+      elemento.querySelector('summary')?.focus()
+    }
+    document.addEventListener('pointerdown', cerrarSiAfuera)
+    document.addEventListener('keydown', cerrarConEscape)
+    return () => {
+      document.removeEventListener('pointerdown', cerrarSiAfuera)
+      document.removeEventListener('keydown', cerrarConEscape)
+    }
+  }, [])
+
   return (
-    <fieldset className="lentes">
-      <legend className="epoca-titulo">Vista</legend>
-      <div className="lentes-opciones">
+    <details className="lentes-chip" ref={desplegable}>
+      <summary className="chip" title={actual.ayuda}>
+        <span className="epoca-titulo">Vista</span>
+        <span className="chip-valor">{actual.nombre}</span>
+      </summary>
+      <fieldset className="lentes">
+        <legend className="epoca-titulo">Vista del mapa</legend>
         {LENTES.map((opcion) => (
-          <label key={opcion.lente} className={opcion.lente === lente ? 'activa' : ''} title={opcion.ayuda}>
+          <label key={opcion.lente} className={opcion.lente === lente ? 'activa' : ''}>
             <input
               type="radio" name="lente" value={opcion.lente} checked={opcion.lente === lente}
               onChange={() => onCambiar(opcion.lente)}
             />
-            {opcion.nombre}
+            <span className="lente-nombre">{opcion.nombre}</span>
+            <span className="lente-ayuda">{opcion.ayuda}</span>
           </label>
         ))}
-      </div>
-    </fieldset>
+      </fieldset>
+    </details>
   )
 }

@@ -1,5 +1,6 @@
 import { type KeyboardEvent, useEffect, useRef } from 'react'
 import { useEstadisticas } from '../hooks/consultas'
+import { useContador } from '../hooks/useContador'
 import {
   abrirFicha, cerrarFicha, elegirLogro, elegirViaje, irAPestania, type Pestania, pestaniaPorTecla, PESTANIAS, type Seleccion,
   viajeElegido,
@@ -32,15 +33,20 @@ interface Props {
   /** Resultado o error de la última acción sobre el mapa. */
   aviso: string | null
   onAviso: (aviso: string | null) => void
+  /** Plegado a una franja angosta, para que el mapa ocupe casi toda la pantalla. Se recuerda en el navegador. */
+  plegado: boolean
+  onPlegar: (plegado: boolean) => void
 }
 
 export default function Panel({
-  viajes, fotos, logros, cargando, error, seleccion, onSeleccionar, marcando, onCambiarMarcando, aviso, onAviso,
+  viajes, fotos, logros, cargando, error, seleccion, onSeleccionar, marcando, onCambiarMarcando, aviso, onAviso, plegado, onPlegar,
 }: Props) {
   const { tema } = useTema()
   const { pestania, viaje: idViaje, logro, region } = seleccion
   const viaje = viajeElegido(seleccion, viajes)
   const estadisticas = useEstadisticas().data
+  // Al marcar un país nuevo, la cifra del encabezado sube contando.
+  const paises = useContador(estadisticas?.paises_visitados ?? 0)
 
   // Otra pestaña, otro viaje u otra ficha arrancan de arriba. Desplegar un logro no: se lo está mirando.
   const contenido = useRef<HTMLDivElement>(null)
@@ -62,8 +68,31 @@ export default function Panel({
   // De vuelta a lo que había debajo de la ficha: el viaje elegido, si se la abrió desde ahí.
   const debajoDeLaFicha = pestania === 'viajes' && viaje ? viaje.nombre : NOMBRES[pestania]
 
+  // Plegado queda una franja con el nombre y la cifra de países: un click en cualquier lado lo vuelve a abrir.
+  if (plegado) {
+    return (
+      <aside className="panel plegado">
+        <button type="button" className="desplegar-panel" onClick={() => onPlegar(false)} title="Mostrar el panel">
+          <span className="desplegar-flecha" aria-hidden="true">›</span>
+          {estadisticas && (
+            <span className="cifra-valor" aria-label={`${estadisticas.paises_visitados} países`}>
+              {paises}
+            </span>
+          )}
+          <span className="desplegar-nombre">Periplo</span>
+        </button>
+      </aside>
+    )
+  }
+
   return (
     <aside className="panel">
+      <button
+        type="button" className="plegar-panel" onClick={() => onPlegar(true)}
+        aria-label="Plegar el panel" title="Plegar el panel: más lugar para el mapa"
+      >
+        <span aria-hidden="true">‹</span>
+      </button>
       <div className="panel-contenido" ref={contenido}>
         <header className="encabezado">
           <div>
@@ -73,7 +102,7 @@ export default function Panel({
           {/* Los países son la cifra del proyecto: se ve siempre, el resto está en Números. */}
           {estadisticas && (
             <p className="cifra-encabezado">
-              <span className="cifra-valor">{estadisticas.paises_visitados}</span>
+              <span className="cifra-valor" aria-label={String(estadisticas.paises_visitados)}>{paises}</span>
               <span className="cifra-etiqueta">de {estadisticas.paises_total} países</span>
             </p>
           )}
@@ -92,7 +121,12 @@ export default function Panel({
           ))}
         </nav>
 
-        <div id="pestania-contenido" role="tabpanel" aria-labelledby={`pestania-${pestania}`}>
+        {/* La key hace que otra pestaña, otro viaje u otra ficha entren con un fundido (ver .aparecer). Desplegar un
+            logro no: se lo está mirando. */}
+        <div
+          key={`${pestania}|${idViaje ?? ''}|${region ?? ''}`} className="aparecer"
+          id="pestania-contenido" role="tabpanel" aria-labelledby={`pestania-${pestania}`}
+        >
           {region ? (
             <>
               <button className="volver" onClick={() => onSeleccionar(cerrarFicha(seleccion), { acercar: false })}>

@@ -1,8 +1,13 @@
-import { useState } from 'react'
+import { type CSSProperties, useState } from 'react'
 import { ETIQUETAS_ESTADO_VIAJE, ETIQUETAS_MARCA, ETIQUETAS_NIVEL, etiquetaVisita } from '../etiquetas'
-import { rangoMeses } from '../fechas'
+import { urlBandera } from '../banderas'
+import { agruparViajes, paisesDeViaje } from '../diario'
+import { mesCorto } from '../fechas'
 import { useMarcas, useVisitasSueltas } from '../hooks/consultas'
 import type { Viaje } from '../types'
+
+// Más banderas que estas no entran en el renglón: el resto se cuenta.
+const BANDERAS_A_LA_VISTA = 4
 
 type Filtro = 'todos' | 'hechos' | 'planes'
 
@@ -30,7 +35,7 @@ export default function ViajesLista({
   viajes, cargando, error, onElegir, onNuevo, onElegirRegion, marcando, onCambiarMarcando, aviso,
 }: Props) {
   const [filtro, setFiltro] = useState<Filtro>('todos')
-  const visibles = viajes?.filter(FILTROS[filtro].incluye) ?? []
+  const { anios, proximos } = agruparViajes(viajes?.filter(FILTROS[filtro].incluye) ?? [])
   return (
     <>
       <div className="encabezado-seccion">
@@ -41,13 +46,15 @@ export default function ViajesLista({
             </button>
           ))}
         </div>
-        <button onClick={onNuevo}>+ Viaje</button>
-      </div>
-      <div className="encabezado-seccion">
-        <span className="tenue cursiva">Sin viaje: corregir o marcar donde viviste.</span>
-        <button className={marcando ? 'activa' : ''} onClick={() => onCambiarMarcando(!marcando)}>
-          {marcando ? 'Listo' : 'Marcar en el mapa'}
-        </button>
+        <span className="acciones-lista">
+          <button
+            className={marcando ? 'activa' : ''} onClick={() => onCambiarMarcando(!marcando)}
+            title="Sin viaje: corregir lo que dice el mapa o marcar donde viviste"
+          >
+            {marcando ? 'Listo' : 'Marcar'}
+          </button>
+          <button onClick={onNuevo}>+ Viaje</button>
+        </span>
       </div>
       {marcando && (
         <p className="aviso">
@@ -60,28 +67,61 @@ export default function ViajesLista({
       {cargando && <p className="vacio">Cargando…</p>}
       {error && <p className="error">No se pudieron cargar los viajes: {error.message}</p>}
 
-      <ul className="viajes">
-        {visibles.map((v) => (
-          <li key={v.id}>
-            <button onClick={() => onElegir(v.id)}>
-              <span className={v.estado === 'hecho' ? 'marca marca-hecho' : 'marca marca-plan'} aria-hidden="true" />
-              <span className="viaje-texto">
-                <strong>{v.nombre}</strong>
-                <span className="tenue">
-                  {[ETIQUETAS_ESTADO_VIAJE[v.estado], rangoMeses(v.fecha_inicio, v.fecha_fin),
-                    v.visitas.length ? `${v.visitas.length} ${v.visitas.length === 1 ? 'región' : 'regiones'}`
-                      : 'sin regiones aún']
-                    .filter(Boolean).join(' · ')}
-                </span>
-              </span>
-            </button>
-          </li>
-        ))}
-      </ul>
+      {anios.map(({ anio, viajes: delAnio }) => (
+        <section key={anio ?? 'sin-fecha'} className="anio-viajes">
+          <h3>
+            {anio ?? 'Sin fecha'}
+            <span className="tenue"> · {delAnio.length === 1 ? '1 viaje' : `${delAnio.length} viajes`}</span>
+          </h3>
+          <LineaDeViajes viajes={delAnio} onElegir={onElegir} />
+        </section>
+      ))}
+      {proximos.length > 0 && (
+        <section className="anio-viajes">
+          <h3>Próximos</h3>
+          <LineaDeViajes viajes={proximos} onElegir={onElegir} />
+        </section>
+      )}
 
       <MarcadoAMano onElegir={onElegirRegion} />
       <LugaresSueltos onElegir={onElegirRegion} />
     </>
+  )
+}
+
+/** Los viajes como una línea de tiempo: el mes, un punto sobre la línea y el viaje con las banderas de sus países. */
+function LineaDeViajes({ viajes, onElegir }: { viajes: Viaje[]; onElegir: (id: number) => void }) {
+  return (
+    <ul className="linea-viajes">
+      {viajes.map((v, i) => {
+        const paises = paisesDeViaje(v)
+        const resto = paises.length - BANDERAS_A_LA_VISTA
+        const regiones = v.visitas.length
+          ? `${v.visitas.length} ${v.visitas.length === 1 ? 'región' : 'regiones'}` : 'sin regiones aún'
+        return (
+          // --orden escalona la entrada de cada viaje (ver .linea-viajes li en index.css).
+          <li key={v.id} style={{ '--orden': Math.min(i, 10) } as CSSProperties}>
+            <button onClick={() => onElegir(v.id)}>
+              <span className="viaje-mes">{mesCorto(v.fecha_inicio ?? v.fecha_fin)}</span>
+              <span className={v.estado === 'hecho' ? 'marca marca-hecho' : 'marca marca-plan'} aria-hidden="true" />
+              <span className="viaje-texto">
+                <strong>{v.nombre}</strong>
+                <span className="viaje-detalle">
+                  {/* De adorno: los países ya están en el nombre del viaje y en su detalle. */}
+                  {paises.slice(0, BANDERAS_A_LA_VISTA).map((codigo) => (
+                    <img key={codigo} className="bandera" src={urlBandera(codigo)!} alt="" />
+                  ))}
+                  {resto > 0 && <span className="tenue">+{resto}</span>}
+                  <span className="tenue">
+                    {v.estado === 'hecho' ? regiones : `${ETIQUETAS_ESTADO_VIAJE[v.estado]} · ${regiones}`}
+                  </span>
+                </span>
+              </span>
+            </button>
+          </li>
+        )
+      })}
+    </ul>
   )
 }
 
