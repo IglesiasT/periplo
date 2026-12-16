@@ -1957,6 +1957,16 @@ textarea {
   width: 100%;
   height: 100%;
   touch-action: none;
+  opacity: 0;
+}
+
+/* Aparece cuando terminó de compilar; antes queda el aviso "Armando la vitrina…". */
+.vitrina canvas[data-listo] {
+  opacity: 1;
+}
+
+.vitrina-armando {
+  opacity: 0.7;
 }
 
 .vitrina-acciones {
@@ -2240,6 +2250,10 @@ textarea {
   .panel-contenido,
   .desplegar-panel {
     animation: fundir 0.25s ease-out;
+  }
+
+  .vitrina canvas[data-listo] {
+    animation: fundir 0.4s ease-out;
   }
 
   .chip,

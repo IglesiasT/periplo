@@ -21,6 +21,8 @@ export interface OpcionesVitrina {
   novedades: Map<string, Novedades>
   reducirMovimiento: boolean
   alElegir: (id: string | null) => void
+  /** Cuando terminó de compilar y pintó el primer cuadro. */
+  alListo?: () => void
   /** Cuánto tapan lo que va encima del canvas, en píxeles: un panel flotante a la izquierda y, con un logro
    *  elegido, su ficha a la derecha. La vista se centra en lo que queda libre. */
   margenes: () => { izquierda: number; ficha: number }
@@ -69,7 +71,8 @@ export function montarVitrina(canvas: HTMLCanvasElement, opciones: OpcionesVitri
     objetivo.position.y = ALTO / 2
     objetivo.userData.indice = i
     grupo.add(objetivo)
-    return { ...nicho, logro, grupo, objetivo, alza: 0, giro: 0, arrastre: 0 }
+    // Sobre el mismo objeto del estilo, que puede cambiar su altura (el pedestal de latón sube con el diorama).
+    return Object.assign(nicho, { logro, grupo, objetivo, alza: 0, giro: 0, arrastre: 0 })
   })
 
   // ---------- cámara ----------
@@ -183,6 +186,8 @@ export function montarVitrina(canvas: HTMLCanvasElement, opciones: OpcionesVitri
 
   // ---------- cada cuadro ----------
   let vivo = true
+  // Lo que tardó en compilar: las animaciones de lo nuevo cuentan desde que se ve la vitrina, no desde que se armó.
+  let retraso = 0
   let anterior = performance.now() / 1000
   let cuadros = 0
   function cuadro() {
@@ -197,7 +202,7 @@ export function montarVitrina(canvas: HTMLCanvasElement, opciones: OpcionesVitri
         encuadrar()
       }
     }
-    const t = performance.now() / 1000
+    const t = performance.now() / 1000 - retraso
     // Lo que sigue a la cámara avanza según el tiempo y no según los cuadros: llega igual con pocos cuadros por segundo.
     const paso = 1 - 0.94 ** (Math.min(t - anterior, 0.5) * 60)
     anterior = t
@@ -227,7 +232,15 @@ export function montarVitrina(canvas: HTMLCanvasElement, opciones: OpcionesVitri
     camara.lookAt(mira)
     renderer.render(escena, camara)
   }
-  cuadro()
+  // Los shaders se compilan antes del primer cuadro y, si el navegador puede (KHR_parallel_shader_compile), fuera
+  // del hilo de la página: la pestaña no se congela mientras tanto.
+  renderer.compileAsync(escena, camara).catch(() => undefined).then(() => {
+    if (!vivo) return
+    retraso = performance.now() / 1000 - contexto.inicio
+    anterior = contexto.inicio
+    cuadro()
+    opciones.alListo?.()
+  })
 
   return {
     enfocar,

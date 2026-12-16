@@ -1,16 +1,38 @@
 /*
  * El gabinete de curiosidades (el Atlas): estantes de madera, un pedestal con placa de latón en cada nicho y
  * dioramas pintados. Lo que falta queda grabado en líneas; lo nuevo crece desde el suelo y, si completó el logro,
- * baja la campana de vidrio y se estampa el lacre.
+ * su pedestal pasa a latón y se estampa el lacre.
+ *
+ * Hay dos luces y nada más: cada luz de más entra en el shader de todos los materiales, y con una lámpara por nicho
+ * la vitrina tardaba segundos en compilarlos. La lámpara de cada nicho va pintada (ver `focoPintado`).
  */
 import * as THREE from 'three'
 import type { VitrinaGabinete } from '../../tema/tipos'
 import type { Logro } from '../../types'
 import {
-  ALTO, Banderas, type Contexto, demoras, ESCALA_DIORAMA, type Estilo, esNueva, rebotar, suavizar, texturaBandera,
+  ALTO, ANCHO, Banderas, type Contexto, demoras, ESCALA_DIORAMA, type Estilo, esNueva, type NichoEstilo, rebotar, suavizar,
+  texturaBandera,
 } from '../comun'
 import { armarDiorama } from '../dioramas'
 import { cilindro, construida, esfera, type Pieza } from '../piezas'
+
+/** El pedestal de latón de un logro conseguido: más alto que el de madera (0.2), y el diorama sube con él. */
+const ALTO_DORADO = 0.38
+
+/**
+ * Un degradé blanco cuya opacidad la da `alfa(u, v)`, con `u` y `v` de 0 a 1. Pinta la luz de cada nicho: el color
+ * lo pone el material, que lo suma a lo que hay detrás.
+ */
+function degrade(alfa: (u: number, v: number) => number, lado = 128) {
+  const datos = new Uint8Array(lado * lado * 4).fill(255)
+  for (let y = 0; y < lado; y++) {
+    for (let x = 0; x < lado; x++) datos[(y * lado + x) * 4 + 3] = Math.round(255 * Math.min(Math.max(alfa(x / (lado - 1), y / (lado - 1)), 0), 1))
+  }
+  const textura = new THREE.DataTexture(datos, lado, lado)
+  textura.magFilter = textura.minFilter = THREE.LinearFilter
+  textura.needsUpdate = true
+  return textura
+}
 
 /** Lo que se anima en una pieza nueva: la pieza construida crece desde el suelo y el grabado se apaga. */
 interface Construccion {
@@ -30,7 +52,7 @@ export function gabinete(V: VitrinaGabinete, contexto: Contexto): Estilo {
   renderer.shadowMap.type = THREE.PCFSoftShadowMap
   escena.fog = new THREE.Fog(V.fondo, 16, 34)
 
-  // Un cuarto chico con tres ventanas, para que el latón y el vidrio tengan qué reflejar.
+  // Un cuarto chico con tres ventanas, para que el latón tenga qué reflejar.
   const pmrem = new THREE.PMREMGenerator(renderer)
   const cuarto = new THREE.Scene()
   cuarto.add(new THREE.Mesh(new THREE.BoxGeometry(20, 20, 20), new THREE.MeshBasicMaterial({ color: V.maderaOscura, side: THREE.BackSide })))
@@ -53,6 +75,7 @@ export function gabinete(V: VitrinaGabinete, contexto: Contexto): Estilo {
     return materiales.get(clave)!
   }
   const laton = new THREE.MeshStandardMaterial({ color: V.laton, metalness: 0.85, roughness: 0.32, envMapIntensity: 0.8 })
+  const latonPulido = new THREE.MeshStandardMaterial({ color: V.laton, metalness: 0.8, roughness: 0.22, envMapIntensity: 1.6 })
   const relleno = new THREE.MeshBasicMaterial({ color: V.relleno, transparent: true, opacity: 0.05, depthWrite: false })
 
   // ---------- el gabinete ----------
@@ -88,7 +111,7 @@ export function gabinete(V: VitrinaGabinete, contexto: Contexto): Estilo {
 
   // ---------- la luz ----------
   // Three.js mide la luz en unidades físicas: las intensidades van multiplicadas por π.
-  escena.add(new THREE.HemisphereLight(V.luz.cielo, V.maderaOscura, 0.18 * Math.PI))
+  escena.add(new THREE.HemisphereLight(V.luz.cielo, V.maderaOscura, 0.4 * Math.PI))
   const clave = new THREE.DirectionalLight(V.luz.clave, 0.75 * Math.PI)
   clave.castShadow = true
   clave.shadow.bias = -0.0006
@@ -100,6 +123,39 @@ export function gabinete(V: VitrinaGabinete, contexto: Contexto): Estilo {
   Object.assign(clave.shadow.camera, { left: -6, right: 6, top: mitad + 4, bottom: -mitad - 4, near: 1, far: 40 })
   clave.shadow.mapSize.setScalar(mitad > 4 ? 4096 : 2048)
   escena.add(clave, clave.target)
+
+  // ---------- la lámpara de cada nicho, pintada ----------
+  // El charco de luz sobre el estante, más fuerte al pie del pedestal.
+  const texturaCharco = degrade((u, v) => (1 - Math.min(1, Math.hypot(u * 2 - 1, v * 2 - 1))) ** 1.6)
+  // El lavado de la pared: un cono que se abre desde la lámpara, arriba, y se apaga hacia el estante.
+  const texturaPared = degrade((u, v) => {
+    const ancho = 0.18 + 0.8 * v
+    const lado = Math.max(0, 1 - Math.abs(u * 2 - 1) / ancho)
+    return lado ** 1.5 * (1 - v) ** 0.8 * Math.min(1, v * 6)
+  })
+  // El halo detrás del diorama de un logro conseguido.
+  const texturaHalo = degrade((u, v) => (1 - Math.min(1, Math.hypot(u * 2 - 1, v * 2 - 1))) ** 2.2, 64)
+  contexto.texturas.push(texturaCharco, texturaPared, texturaHalo)
+  const luzPintada = (textura: THREE.Texture, color: string) =>
+    new THREE.MeshBasicMaterial({
+      map: textura, color, transparent: true, blending: THREE.AdditiveBlending, depthWrite: false, toneMapped: false, fog: false,
+    })
+
+  /** El charco y el lavado de un nicho: su opacidad hace de intensidad de la lámpara. */
+  function focoPintado(grupo: THREE.Group) {
+    const charco = new THREE.Mesh(new THREE.PlaneGeometry(ANCHO - 0.15, 2), luzPintada(texturaCharco, V.luz.foco))
+    charco.rotation.x = -Math.PI / 2
+    charco.position.set(0, 0.004, 0.05)
+    charco.renderOrder = 1
+    const pared = new THREE.Mesh(new THREE.PlaneGeometry(ANCHO - 0.12, ALTO - 0.15), luzPintada(texturaPared, V.luz.foco))
+    pared.position.set(0, (ALTO - 0.15) / 2, -1.03)
+    pared.renderOrder = 1
+    grupo.add(charco, pared)
+    return [
+      { material: charco.material, opacidad: 0.55 },
+      { material: pared.material, opacidad: 0.4 },
+    ]
+  }
 
   // ---------- la placa con el nombre ----------
   function placa(logro: Logro) {
@@ -248,56 +304,59 @@ export function gabinete(V: VitrinaGabinete, contexto: Contexto): Estilo {
         diorama.add(funda())
       }
 
-      let campana: { grupo: THREE.Group; inicio: number } | null = null
+      let dorado: { grupo: THREE.Group; inicio: number } | null = null
       let lacre: { malla: THREE.Mesh; inicio: number } | null = null
       if (logro.completo) {
-        const grupoCampana = new THREE.Group()
-        const vidrio = new THREE.MeshPhysicalMaterial({
-          color: V.vidrio, metalness: 0, roughness: 0.04, transparent: true, opacity: 0.16, clearcoat: 1, envMapIntensity: 2.2,
-          side: THREE.DoubleSide, depthWrite: false,
-        })
-        const cuerpo = new THREE.Mesh(new THREE.CylinderGeometry(0.78, 0.78, 0.85, 48, 1, true), vidrio)
-        cuerpo.position.y = 0.425
-        const cupula = new THREE.Mesh(esfera(0.78, 48, 16, 0, Math.PI * 2, 0, Math.PI / 2), vidrio)
-        cupula.position.y = 0.85
-        const pomo = new THREE.Mesh(esfera(0.06, 16, 10), laton)
-        pomo.position.y = 1.67
-        const borde = new THREE.Mesh(new THREE.TorusGeometry(0.79, 0.025, 8, 64), laton)
-        borde.rotation.x = Math.PI / 2
-        grupoCampana.add(cuerpo, cupula, pomo, borde)
-        grupoCampana.position.y = 0.2
-        grupo.add(grupoCampana)
+        // Conseguido: el pedestal pasa a latón pulido, con un aro grabado a media altura. Va por encima del de
+        // madera, apenas más ancho, y crece desde el estante: así se ve el brillo subir.
+        const grupoDorado = new THREE.Group()
+        const cuerpo = cilindro(0.875, 0.915, ALTO_DORADO, 48)
+        cuerpo.translate(0, ALTO_DORADO / 2, 0)
+        const capa = new THREE.Mesh(cuerpo, latonPulido)
+        capa.castShadow = capa.receiveShadow = true
+        const grabado = new THREE.Mesh(new THREE.TorusGeometry(0.897, 0.007, 6, 96), material(V.maderaOscura, { flatShading: false }))
+        grabado.rotation.x = Math.PI / 2
+        grabado.position.y = 0.13
+        const filo = new THREE.Mesh(new THREE.TorusGeometry(0.877, 0.02, 8, 96), latonPulido)
+        filo.rotation.x = Math.PI / 2
+        filo.position.y = ALTO_DORADO
+        grupoDorado.add(capa, grabado, filo)
+        grupo.add(grupoDorado)
         const sello = new THREE.Mesh(cilindro(0.09, 0.095, 0.03, 20), material(D.acento, { roughness: 0.35, flatShading: false }))
         sello.rotation.x = Math.PI / 2 - 0.12
         sello.position.set(0.8, 0.1, 0.97)
         grupo.add(sello)
-        const brillo = new THREE.PointLight(V.luz.brillo, 0.6 * Math.PI, 2.2)
-        brillo.position.set(0, 1.2, 0.3)
-        grupo.add(brillo)
+        // Un halo detrás del diorama, como si el latón devolviera la luz.
+        const halo = new THREE.Sprite(new THREE.SpriteMaterial({
+          map: texturaHalo, color: V.luz.brillo, opacity: 0.35, blending: THREE.AdditiveBlending, depthWrite: false, toneMapped: false, fog: false,
+        }))
+        halo.scale.set(1.9, 1.9, 1)
+        halo.position.set(0, 1.05, -0.1)
+        halo.renderOrder = 1
+        grupo.add(halo)
         if (novedad?.sellado) {
           const ultima = Math.max(inicio + 0.9, ...construcciones.map((c) => c.inicio))
-          campana = { grupo: grupoCampana, inicio: ultima + 0.8 }
+          dorado = { grupo: grupoDorado, inicio: ultima + 0.8 }
           lacre = { malla: sello, inicio: ultima + 1.9 }
-          grupoCampana.position.y = 2.2
+          grupoDorado.scale.y = 0.001
           sello.scale.setScalar(0.001)
         }
       }
 
-      const intensidad = (logro.completo ? 1.7 : 0.85) * Math.PI
-      const foco = new THREE.SpotLight(V.luz.foco, intensidad, 4.5, 0.62, 0.7, 1.4)
-      foco.position.set(0, ALTO - 0.25, 0.7)
-      foco.target.position.set(0, 0.2, 0)
-      grupo.add(foco, foco.target)
+      const intensidad = logro.completo ? 1 : 0.55
+      const foco = focoPintado(grupo)
+      let encendido = reducirMovimiento ? 1 : 0
 
-      return {
+      const nicho: NichoEstilo = {
         diorama,
         globo,
-        altura: 0.2,
-        novedad: construcciones.length > 0 || campana !== null,
+        altura: logro.completo && !dorado ? ALTO_DORADO : 0.2,
+        novedad: construcciones.length > 0 || dorado !== null,
         actualizar(t, { activo, enfocado, otroEnfocado }) {
-          const construyendo = construcciones.some((c) => t < c.inicio + 1) || (campana !== null && t < campana.inicio + 1.4)
-          const destinoLuz = activo || construyendo ? intensidad * 1.25 : otroEnfocado ? intensidad * 0.45 : intensidad
-          foco.intensity += (destinoLuz - foco.intensity) * 0.08
+          const construyendo = construcciones.some((c) => t < c.inicio + 1) || (dorado !== null && t < dorado.inicio + 1.4)
+          const destinoLuz = activo || construyendo ? 1.5 : otroEnfocado ? 0.45 : 1
+          encendido += (destinoLuz - encendido) * 0.08
+          for (const { material: m, opacidad } of foco) m.opacity = opacidad * intensidad * encendido
           const opacidad = enfocado && !reducirMovimiento ? 0.65 + Math.sin(t * 2.4) * 0.3 : 0.75
           for (const linea of grabados) linea.opacity = opacidad
           for (const c of construcciones) {
@@ -306,10 +365,15 @@ export function gabinete(V: VitrinaGabinete, contexto: Contexto): Estilo {
             c.linea.opacity = 0.8 * (1 - suavizar(avance))
             c.grabado.visible = avance < 1
           }
-          if (campana) campana.grupo.position.y = 0.2 + 2 * (1 - suavizar((t - campana.inicio) / 1.4))
+          if (dorado) {
+            const avance = reducirMovimiento ? (t >= dorado.inicio ? 1 : 0) : suavizar((t - dorado.inicio) / 1.2)
+            dorado.grupo.scale.y = Math.max(0.001, avance)
+            nicho.altura = 0.2 + (ALTO_DORADO - 0.2) * avance
+          }
           if (lacre) lacre.malla.scale.setScalar(Math.max(0.001, rebotar((t - lacre.inicio) / 0.5)))
         },
       }
+      return nicho
     },
 
     cuadro(t) {
@@ -324,6 +388,7 @@ export function gabinete(V: VitrinaGabinete, contexto: Contexto): Estilo {
     },
 
     destruir() {
+      latonPulido.dispose()
       entorno.dispose()
       pmrem.dispose()
     },

@@ -102,7 +102,7 @@ export interface Tema {
   voz: {
     lema: string
     cargando: string
-    /** "1 de 13 sellados". */
+    /** "1 de 13 conseguidos". */
     completos: string
     /** Un logro completo. */
     completo: string
@@ -168,7 +168,6 @@ export interface VitrinaGabinete extends VitrinaComun {
   madera: string
   maderaOscura: string
   laton: string
-  vidrio: string
   /** Lo que falta de un diorama: el contorno grabado de la pieza y su relleno, casi transparente. */
   grabado: string
   relleno: string
@@ -183,9 +182,9 @@ export interface VitrinaGabinete extends VitrinaComun {
     cielo: string
     /** La lámpara de cada nicho. */
     foco: string
-    /** El brillo bajo la campana de un logro sellado. */
+    /** El halo detrás del diorama de un logro conseguido. */
     brillo: string
-    /** Lo que reflejan el latón y el vidrio. */
+    /** Lo que refleja el latón. */
     reflejo: string
   }
   /** La placa con el nombre: el degradé del metal (de arriba hacia abajo), su filete y la tinta grabada. */
