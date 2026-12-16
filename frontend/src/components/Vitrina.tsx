@@ -39,6 +39,8 @@ export default function Vitrina({ logros, elegido, onElegir, onVerMapa }: Props)
   const lienzo = useRef<HTMLCanvasElement>(null)
   const escena = useRef<Escena | null>(null)
   const [sinWebgl, setSinWebgl] = useState(false)
+  // Hasta que compila los shaders y pinta el primer cuadro, el canvas no se ve y queda el aviso.
+  const [listo, setListo] = useState(false)
   const ordenados = useMemo(() => ordenarVitrina(logros), [logros])
   // Lo cumplido de cada logro: si cambia (un viaje nuevo), se vuelve a armar la escena.
   const clave = useMemo(
@@ -65,6 +67,7 @@ export default function Vitrina({ logros, elegido, onElegir, onVerMapa }: Props)
     const canvas = lienzo.current
     if (!canvas) return
     let cancelado = false
+    setListo(false)
     Promise.all(fuentesDe(tema.vitrina).map((fuente) => document.fonts.load(fuente)))
       .catch(() => undefined)
       .then(() => {
@@ -77,6 +80,9 @@ export default function Vitrina({ logros, elegido, onElegir, onVerMapa }: Props)
             novedades,
             reducirMovimiento: window.matchMedia('(prefers-reduced-motion: reduce)').matches,
             alElegir: (id) => onElegirActual.current(id),
+            alListo: () => {
+              if (!cancelado) setListo(true)
+            },
             margenes: () => margenesDe(canvas),
           })
           escena.current.enfocar(elegidoActual.current)
@@ -104,7 +110,8 @@ export default function Vitrina({ logros, elegido, onElegir, onVerMapa }: Props)
   const { fondo, texto, textoTenue } = tema.vitrina
   return (
     <section className="vitrina" aria-label="Vitrina de logros" style={{ background: fondo, color: texto }}>
-      <canvas ref={lienzo} aria-hidden="true" />
+      <canvas ref={lienzo} aria-hidden="true" data-listo={listo || undefined} />
+      {!listo && !sinWebgl && <p className="vitrina-aviso vitrina-armando">Armando la vitrina…</p>}
       <header className="vitrina-cabecera">
         <h2>Vitrina</h2>
         <p style={{ color: textoTenue }}>{completos} de {logros.length} {tema.voz.completos}</p>

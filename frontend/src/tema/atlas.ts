@@ -36,7 +36,6 @@ export const gabinete: VitrinaGabinete = {
   madera: '#5a3b26',
   maderaOscura: '#2e2017',
   laton: '#b8924f',
-  vidrio: '#ffffff',
   grabado: '#a3916f',
   relleno: papel,
   funda: '#6f5a45',
@@ -63,7 +62,7 @@ export const gabinete: VitrinaGabinete = {
     blanco: '#ffffff',
   },
   fuentes: { placa: "'IM Fell English SC', 'EB Garamond', Georgia, serif", placaCursiva: "'IM Fell English', 'EB Garamond', Georgia, serif" },
-  voz: { sellado: 'Sellado' },
+  voz: { sellado: 'Conseguido' },
 }
 
 export const atlas: Tema = {
@@ -125,8 +124,8 @@ export const atlas: Tema = {
   voz: {
     lema: 'Atlas y diario de viajes',
     cargando: 'Grabando las planchas del mapa…',
-    completos: 'sellados',
-    completo: 'Sellado',
+    completos: 'conseguidos',
+    completo: 'Conseguido',
     tituloLamina: 'Mi periplo',
   },
   mapa: {

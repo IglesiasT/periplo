@@ -63,7 +63,7 @@ export interface NichoEstilo {
   diorama: THREE.Group
   /** Lo que gira solo, como el globo. */
   globo: THREE.Group
-  /** A qué altura va el diorama en reposo. */
+  /** A qué altura va el diorama en reposo. El estilo la puede cambiar: el pedestal de latón sube con el diorama. */
   altura: number
   /** Si hay algo nuevo que construir: la cámara arranca en su estante. */
   novedad: boolean
