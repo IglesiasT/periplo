@@ -33,8 +33,8 @@ export interface Escena {
   destruir: () => void
 }
 
-/** Cuántos estantes entran de una vez en la vista general; el resto se ve con la rueda. */
-const FILAS_A_LA_VISTA = 3
+/** Cuántas columnas entran de una vez en la vista general; el resto se ve con la rueda, hacia los costados. */
+const COLUMNAS_A_LA_VISTA = 4
 const DISTANCIA = 14.5
 
 interface Nicho extends NichoEstilo {
@@ -76,12 +76,14 @@ export function montarVitrina(canvas: HTMLCanvasElement, opciones: OpcionesVitri
   })
 
   // ---------- cámara ----------
-  const { filas, anchoTotal, altoTotal } = medidas
-  const altoVisible = Math.min(filas, FILAS_A_LA_VISTA) * ALTO
-  const yMin = altoVisible / 2 - 0.2, yMax = Math.max(yMin, altoTotal - altoVisible / 2 - 0.2)
-  // Arranca arriba, en los completos; si hay algo nuevo, en el estante donde está.
+  const { columnas, anchoTotal, altoTotal } = medidas
+  const anchoVisible = Math.min(columnas, COLUMNAS_A_LA_VISTA) * ANCHO
+  const xMin = -anchoTotal / 2 + 0.15 + anchoVisible / 2, xMax = Math.max(xMin, anchoTotal / 2 - 0.15 - anchoVisible / 2)
+  // La altura no cambia: los tres estantes entran siempre.
+  const yCentro = altoTotal / 2 - 0.35
+  // Arranca a la izquierda, en los completos; si hay algo nuevo, en la columna donde está.
   const primeraNovedad = nichos.find((n) => n.novedad)
-  let yGeneral = primeraNovedad ? primeraNovedad.grupo.position.y + ALTO / 2 : yMax
+  let xGeneral = primeraNovedad ? primeraNovedad.grupo.position.x : xMin
   const posicion = new THREE.Vector3(), mira = new THREE.Vector3()
   const destinoPosicion = new THREE.Vector3(), destinoMira = new THREE.Vector3()
   let enfocado: Nicho | null = null, sobre: Nicho | null = null
@@ -105,19 +107,19 @@ export function montarVitrina(canvas: HTMLCanvasElement, opciones: OpcionesVitri
       destinoMira.set(donde.x, donde.y + 0.8, donde.z)
       return
     }
-    yGeneral = Math.min(Math.max(yGeneral, yMin), yMax)
-    // Que entren las tres columnas a lo ancho y los estantes a la vista a lo alto.
+    xGeneral = Math.min(Math.max(xGeneral, xMin), xMax)
+    // Que entren las columnas a la vista a lo ancho y los tres estantes a lo alto.
     const tangente = Math.tan((camara.fov * Math.PI) / 360)
     // Lo que tapa el panel flotante no cuenta: los estantes tienen que entrar en lo que queda libre.
     const libre = camara.aspect * Math.max(0.3, 1 - tapado.izquierda / Math.max(1, canvas.clientWidth))
-    const distancia = Math.max(DISTANCIA, (anchoTotal + 1.6) / (2 * tangente * libre), (altoVisible + 0.9) / (2 * tangente))
-    destinoPosicion.set(0, yGeneral + 0.4, distancia)
-    destinoMira.set(0, yGeneral, 0)
+    const distancia = Math.max(DISTANCIA, (anchoVisible + 1.6) / (2 * tangente * libre), (altoTotal + 0.6) / (2 * tangente))
+    destinoPosicion.set(xGeneral, yCentro + 0.4, distancia)
+    destinoMira.set(xGeneral, yCentro, 0)
   }
 
   function enfocar(id: string | null) {
     enfocado = nichos.find((n) => n.logro.id === id) ?? null
-    if (enfocado) yGeneral = enfocado.grupo.position.y + ALTO / 2
+    if (enfocado) xGeneral = enfocado.grupo.position.x
     encuadrar()
   }
 
@@ -157,10 +159,11 @@ export function montarVitrina(canvas: HTMLCanvasElement, opciones: OpcionesVitri
     sobre = null
     raton.x = raton.y = 0
   }
+  // La rueda (o el desplazamiento a los costados de un touchpad) recorre la pared de estantes.
   const alRodar = (evento: WheelEvent) => {
-    if (enfocado || yMin === yMax) return
+    if (enfocado || xMin === xMax) return
     evento.preventDefault()
-    yGeneral -= evento.deltaY * 0.004
+    xGeneral += (evento.deltaY + evento.deltaX) * 0.006
     encuadrar()
   }
   canvas.addEventListener('pointermove', alMover)

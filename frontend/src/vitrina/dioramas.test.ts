@@ -15,6 +15,7 @@ const OBJETIVOS: Record<string, string[]> = {
   qhapaq_nan: ['COL', 'ECU', 'PER', 'BOL', 'CHL', 'ARG'],
   patagonia: ['AR-Q', 'AR-R', 'AR-U', 'AR-Z', 'AR-V'],
   bosforo: ['TR-34', 'TR-34'],
+  sudamerica: ['ARG', 'BOL', 'BRA', 'CHL', 'COL', 'ECU', 'GUY', 'PRY', 'PER', 'SUR', 'URY', 'VEN'],
   asiria: ['CY-01', 'EG-ALX', 'IQ-AN', 'IR-05', 'IL-D', 'JO-AJ', 'LB-AS', 'PS-GZZ', 'SY-DI', 'TR-01'],
 }
 

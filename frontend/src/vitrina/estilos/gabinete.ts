@@ -44,13 +44,13 @@ interface Construccion {
 
 export function gabinete(V: VitrinaGabinete, contexto: Contexto): Estilo {
   const { renderer, escena, medidas, reducirMovimiento, inicio } = contexto
-  const { anchoTotal, altoTotal, filas } = medidas
+  const { anchoTotal, altoTotal, filas, columnas } = medidas
   const D = V.diorama
   renderer.toneMapping = THREE.ACESFilmicToneMapping
   renderer.toneMappingExposure = 0.9
   renderer.shadowMap.enabled = true
   renderer.shadowMap.type = THREE.PCFSoftShadowMap
-  escena.fog = new THREE.Fog(V.fondo, 16, 34)
+  escena.fog = new THREE.Fog(V.fondo, 22, 46)
 
   // Un cuarto chico con tres ventanas, para que el latón tenga qué reflejar.
   const pmrem = new THREE.PMREMGenerator(renderer)
@@ -96,9 +96,9 @@ export function gabinete(V: VitrinaGabinete, contexto: Contexto): Estilo {
     filete.position.set(0, f * ALTO - 0.02, 1.11)
     mueble.add(filete)
   }
-  for (let c = 0; c <= 3; c++) {
-    const borde = c === 0 || c === 3
-    const x = -anchoTotal / 2 + 0.15 + c * 2.45 + (c === 0 ? -0.07 : c === 3 ? 0.07 : 0)
+  for (let c = 0; c <= columnas; c++) {
+    const borde = c === 0 || c === columnas
+    const x = -anchoTotal / 2 + 0.15 + c * ANCHO + (c === 0 ? -0.07 : c === columnas ? 0.07 : 0)
     tabla(borde ? 0.22 : 0.08, altoTotal, 2.2, borde ? madera : maderaOscura, x, altoTotal / 2 - 0.15, 0)
   }
   tabla(anchoTotal + 0.5, 0.3, 2.5, madera, 0, altoTotal - 0.05, 0.05)
@@ -116,12 +116,12 @@ export function gabinete(V: VitrinaGabinete, contexto: Contexto): Estilo {
   clave.castShadow = true
   clave.shadow.bias = -0.0006
   clave.shadow.normalBias = 0.02
-  // Apunta al centro del gabinete y su sombra lo cubre entero, aunque tenga muchos estantes.
+  // Apunta al centro del gabinete y su sombra lo cubre entero, aunque sea largo.
   const mitad = (filas * ALTO) / 2
   clave.position.set(-5, mitad + 8, 9)
   clave.target.position.set(0, mitad - 2, 0)
-  Object.assign(clave.shadow.camera, { left: -6, right: 6, top: mitad + 4, bottom: -mitad - 4, near: 1, far: 40 })
-  clave.shadow.mapSize.setScalar(mitad > 4 ? 4096 : 2048)
+  Object.assign(clave.shadow.camera, { left: -anchoTotal / 2 - 1, right: anchoTotal / 2 + 1, top: mitad + 4, bottom: -mitad - 4, near: 1, far: 40 })
+  clave.shadow.mapSize.setScalar(anchoTotal > 12 ? 4096 : 2048)
   escena.add(clave, clave.target)
 
   // ---------- la lámpara de cada nicho, pintada ----------
@@ -230,7 +230,7 @@ export function gabinete(V: VitrinaGabinete, contexto: Contexto): Estilo {
   }
 
   // ---------- polvo en la luz ----------
-  const motas = 420
+  const motas = Math.round(60 * anchoTotal)
   const posicionesPolvo = new Float32Array(motas * 3)
   for (let i = 0; i < motas; i++) {
     posicionesPolvo.set([(Math.random() - 0.5) * anchoTotal, Math.random() * altoTotal, Math.random() * 2 - 0.6], i * 3)
