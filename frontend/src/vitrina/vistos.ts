@@ -13,7 +13,7 @@ export const SELLADO = '★'
 export interface Novedades {
   /** Índices de los objetivos que se cumplieron desde la última visita. */
   objetivos: Set<number>
-  /** El logro se completó desde la última visita: baja la campana. */
+  /** El logro se completó desde la última visita: el pedestal pasa a latón. */
   sellado: boolean
 }
 

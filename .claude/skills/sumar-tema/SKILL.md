@@ -29,7 +29,7 @@ Crear `frontend/src/tema/<id>.ts` tomando como molde el tema existente más pare
 - Completar **todas** las claves de `ui`, `fuentes`, `forma`, `rasgos`, `voz`, `mapa`, `estados` y `aguadas`. TypeScript avisa si falta alguna.
 - `forma.filtroIconos`: `invert(1)` si el tema es oscuro.
 - `forma.filtroBandera`: el filtro que envejece o apaga las banderas según el mundo (sepia en Atlas, gris en Consola y Matriz).
-- `voz`: `lema`, `cargando`, `completos` ("1 de 13 sellados"), `completo` y `tituloLamina`, en la voz del tema.
+- `voz`: `lema`, `cargando`, `completos` ("1 de 13 conseguidos"), `completo` y `tituloLamina`, en la voz del tema.
 
 ### Las aguadas
 

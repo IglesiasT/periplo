@@ -156,7 +156,7 @@ Lo que se pinta sale de dos fuentes que pueden no coincidir: las **visitas** (de
    - Ejemplos de logros: "las 24 jurisdicciones argentinas", "todos los sucesores de la URSS", "las dos orillas del Bósforo".
    - Una ruta histórica es un logro con un objetivo por etapa: "La Campaña Libertadora" sigue a San Martín de Mendoza a Guayaquil.
    - **La vitrina** (`frontend/src/vitrina/`, `components/Vitrina.tsx`): en la pestaña Logros, un gabinete en 3D ocupa el lugar del mapa, con un diorama por logro; "Ver en el mapa" vuelve al mapa con el logro resaltado. Three.js se baja recién al abrirla.
-     - Cada pieza de un diorama pertenece a un objetivo (`dioramas.ts`), reconocido por su región (`ARG`, `AR-A`): cumplido, se construye; si no, queda grabado en líneas. Un logro completo lleva campana de vidrio y lacre.
+     - Cada pieza de un diorama pertenece a un objetivo (`dioramas.ts`), reconocido por su región (`ARG`, `AR-A`): cumplido, se construye; si no, queda grabado en líneas. Un logro conseguido pasa su pedestal a latón y lleva lacre.
      - Lo cumplido desde la última visita se construye con una animación; lo visto se recuerda en el navegador (`vistos.ts`).
      - Los logros sin diorama muestran el pedestal tapado con una funda. Se diseñan de a uno: un constructor nuevo en `DIORAMAS` y su lista de objetivos en `dioramas.test.ts`.
 

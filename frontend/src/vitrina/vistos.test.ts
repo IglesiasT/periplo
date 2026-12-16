@@ -15,7 +15,7 @@ describe('novedadesDe', () => {
     expect(novedades.sellado).toBe(false)
   })
 
-  it('un logro completo que no se vio completo baja la campana', () => {
+  it('un logro completo que no se vio completo pasa a latón', () => {
     expect(novedadesDe(logro('plata', [true, true]), { plata: ['O0', 'O1'] }).sellado).toBe(true)
     expect(novedadesDe(logro('plata', [true, true]), { plata: ['O0', 'O1', SELLADO] }).sellado).toBe(false)
   })

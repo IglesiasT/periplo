@@ -22,6 +22,8 @@ export default function Vitrina({ logros, elegido, onElegir, onVerMapa }: Props)
   const lienzo = useRef<HTMLCanvasElement>(null)
   const escena = useRef<Escena | null>(null)
   const [sinWebgl, setSinWebgl] = useState(false)
+  // Hasta que compila los shaders y pinta el primer cuadro, el canvas no se ve y queda el aviso.
+  const [listo, setListo] = useState(false)
   const ordenados = useMemo(() => ordenarVitrina(logros), [logros])
   // Lo cumplido de cada logro: si cambia (un viaje nuevo), se vuelve a armar la escena.
   const clave = useMemo(
@@ -48,6 +50,7 @@ export default function Vitrina({ logros, elegido, onElegir, onVerMapa }: Props)
     const canvas = lienzo.current
     if (!canvas) return
     let cancelado = false
+    setListo(false)
     const { placa, placaCursiva } = tema.vitrina.fuentes
     // Las placas se pintan en un canvas: sin esperar a las fuentes saldrían en Georgia.
     Promise.all([document.fonts.load(`40px ${placa}`), document.fonts.load(`italic 30px ${placaCursiva}`)])
@@ -62,6 +65,9 @@ export default function Vitrina({ logros, elegido, onElegir, onVerMapa }: Props)
             novedades,
             reducirMovimiento: window.matchMedia('(prefers-reduced-motion: reduce)').matches,
             alElegir: (id) => onElegirActual.current(id),
+            alListo: () => {
+              if (!cancelado) setListo(true)
+            },
           })
           escena.current.enfocar(elegidoActual.current)
           guardarVistos(vistosDe(ordenados))
@@ -84,7 +90,8 @@ export default function Vitrina({ logros, elegido, onElegir, onVerMapa }: Props)
   const { voz, luz } = tema.vitrina
   return (
     <section className="vitrina" aria-label="Vitrina de logros" style={{ background: tema.vitrina.fondo, color: luz.reflejo }}>
-      <canvas ref={lienzo} aria-hidden="true" />
+      <canvas ref={lienzo} aria-hidden="true" data-listo={listo || undefined} />
+      {!listo && !sinWebgl && <p className="vitrina-aviso vitrina-armando">Armando la vitrina…</p>}
       {sinWebgl && <p className="vitrina-aviso">Este navegador no puede armar la vitrina (le falta WebGL). La lista del panel tiene todo.</p>}
       <div className="vitrina-acciones">
         {elegido && <button type="button" className="chip" onClick={() => onElegir(null)}>← Toda la vitrina</button>}
@@ -92,7 +99,7 @@ export default function Vitrina({ logros, elegido, onElegir, onVerMapa }: Props)
       </div>
       <p className="vitrina-ayuda">
         {elegido ? 'Arrastrá para girar el diorama.' : 'Tocá un diorama para acercarte. Con la rueda, los otros estantes.'}
-        {' '}Lo que falta queda grabado; lo {voz.sellado.toLowerCase()}, bajo campana.
+        {' '}Lo que falta queda grabado; lo {voz.sellado.toLowerCase()}, sobre latón.
       </p>
     </section>
   )
