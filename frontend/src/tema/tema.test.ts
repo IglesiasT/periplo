@@ -137,7 +137,7 @@ it.each(Object.entries(lamina))('%s no define colores propios', (_, codigo) => {
 
 // La vitrina la pinta Three.js en un canvas: sus colores salen de `tema.vitrina`, como los de la lámina.
 const vitrina = import.meta.glob<string>(
-  ['../vitrina/*.ts', '!../vitrina/*.test.ts', '../components/Vitrina.tsx'], { query: '?raw', import: 'default', eager: true },
+  ['../vitrina/*.ts', '../vitrina/estilos/*.ts', '!../vitrina/*.test.ts', '../components/Vitrina.tsx'], { query: '?raw', import: 'default', eager: true },
 )
 
 it('la vitrina existe para revisarla', () => {
@@ -150,12 +150,27 @@ it.each(Object.entries(vitrina))('%s no define colores propios', (_, codigo) => 
 
 describe.each(Object.values(TEMAS))('la vitrina de $nombre', (tema) => {
   const { vitrina: v } = tema
-  it('lo que falta de un diorama se ve sobre el fondo del nicho', () => {
-    expect(distancia(v.grabado, v.fondoNicho)).toBeGreaterThanOrEqual(0.15)
+  it('el título y la ayuda se leen sobre el fondo', () => {
+    expect(contraste(v.texto, v.fondo)).toBeGreaterThanOrEqual(4.5)
+    expect(contraste(v.textoTenue, v.fondo)).toBeGreaterThanOrEqual(4.5)
   })
-  it('la placa se lee sobre su metal', () => {
-    for (const metal of v.placa.metal) expect(contraste(v.placa.tinta, metal), metal).toBeGreaterThanOrEqual(3)
-  })
+  if (v.estilo === 'gabinete') {
+    it('lo que falta de un diorama se ve sobre el fondo del nicho', () => {
+      expect(distancia(v.grabado, v.fondoNicho)).toBeGreaterThanOrEqual(0.15)
+    })
+    it('la placa se lee sobre su metal', () => {
+      for (const metal of v.placa.metal) expect(contraste(v.placa.tinta, metal), metal).toBeGreaterThanOrEqual(3)
+    })
+  } else {
+    it('lo cumplido, lo que falta y la escenografía no se confunden', () => {
+      expect(distancia(v.cumplido, v.senial)).toBeGreaterThanOrEqual(0.15)
+      expect(distancia(v.cumplido, v.escena)).toBeGreaterThanOrEqual(0.15)
+      expect(distancia(v.senial, v.escena)).toBeGreaterThanOrEqual(0.08)
+    })
+    it('los hologramas y el rótulo se ven sobre el fondo', () => {
+      for (const color of [v.cumplido, v.senial, v.texto]) expect(contraste(color, v.fondo), color).toBeGreaterThanOrEqual(4.5)
+    })
+  }
 })
 
 it('variablesCss pasa los nombres a guiones y suma las fuentes', () => {

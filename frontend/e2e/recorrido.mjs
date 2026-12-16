@@ -181,6 +181,14 @@ try {
   comprobar('en Logros aparece la vitrina', await hasta(
     "!!document.querySelector('.vitrina canvas')?.width || !!document.querySelector('.vitrina-aviso')", 15000,
   ))
+  // Órbita tiene otra vitrina, de hologramas: se arma igual. Después se vuelve al tema de siempre.
+  const ponerTema = (id) => evaluar(`document.querySelector('.selector-tema input[value="${id}"]').click()`)
+  await ponerTema('orbita')
+  comprobar('con Órbita la vitrina es de hologramas', await hasta(
+    "document.documentElement.dataset.tema === 'orbita' && (!!document.querySelector('.vitrina canvas')?.width || !!document.querySelector('.vitrina-aviso'))", 15000,
+  ))
+  await ponerTema('atlas')
+  await hasta("document.documentElement.dataset.tema === 'atlas' && !!document.querySelector('.vitrina canvas')", 15000)
   await evaluar("[...document.querySelectorAll('.vitrina button')].find((b) => b.textContent === 'Ver en el mapa').click()")
   comprobar('"Ver en el mapa" vuelve al mapa', await hasta("!document.querySelector('.vitrina')", 3000))
   await clickEnBoton('Viajes')

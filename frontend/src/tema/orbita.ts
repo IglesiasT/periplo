@@ -7,7 +7,6 @@ import '@fontsource/geist-mono/400.css'
 import '@fontsource/geist-mono/500.css'
 import fuenteRotulos from '@fontsource/geist-sans/files/geist-sans-latin-500-normal.woff2?url'
 import fuenteAgua from '@fontsource/geist-sans/files/geist-sans-latin-400-normal.woff2?url'
-import { gabinete } from './atlas'
 import type { Tema } from './tipos'
 
 const papel = '#0e1014'
@@ -120,6 +119,22 @@ export const orbita: Tema = {
     ['#af86c1', '#372c3c'], // lila
     ['#e8a0c8', '#44323b'], // rosa
   ],
-  // Todavía sin vitrina propia: la del Atlas.
-  vitrina: gabinete,
+  // Una sala de proyección: lo cumplido se enciende en ámbar, como lo visitado; lo que falta es una señal azul.
+  vitrina: {
+    estilo: 'holograma',
+    fondo: '#05070a',
+    texto: tinta,
+    textoTenue: '#9aa3b0',
+    estante: papel,
+    filete: azul,
+    reticula: '#1a2230',
+    cumplido: ambar,
+    senial: azul,
+    escena: '#8a93a3',
+    ruido: '#454d59',
+    brillo: '#ffffff',
+    fuentes: { rotulo: mono },
+    mayusculas: true,
+    voz: { sellado: 'Completado' },
+  },
 }

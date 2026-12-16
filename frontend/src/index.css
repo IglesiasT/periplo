@@ -1852,16 +1852,6 @@ textarea {
   }
 }
 
-/* Fuera de la vista, pero lo leen los lectores de pantalla. */
-.solo-lectores {
-  position: absolute;
-  width: 1px;
-  height: 1px;
-  overflow: hidden;
-  clip-path: inset(50%);
-  white-space: nowrap;
-}
-
 /* La barrera de errores: reemplaza a toda la app. */
 .fallo {
   max-width: 520px;
@@ -1977,21 +1967,42 @@ textarea {
   gap: 8px;
 }
 
+.vitrina-cabecera {
+  position: absolute;
+  top: 28px;
+  left: 36px;
+  pointer-events: none;
+}
+
+.vitrina-cabecera h2 {
+  margin: 0;
+  font-family: var(--titulo);
+  font-weight: var(--peso-titulo);
+  font-size: 2.75rem;
+  letter-spacing: calc(0.02em * var(--espaciado-titulo));
+}
+
+.vitrina-cabecera p {
+  margin: 2px 0 0;
+  font-family: var(--cursiva);
+  font-style: var(--estilo-cursiva);
+  font-size: 1.25rem;
+}
+
 .vitrina-ayuda,
 .vitrina-aviso {
   position: absolute;
   margin: 0;
   font-family: var(--cursiva);
-  font-style: italic;
+  font-style: var(--estilo-cursiva);
   pointer-events: none;
 }
 
 .vitrina-ayuda {
-  left: 24px;
-  bottom: 18px;
-  right: 24px;
-  font-size: 0.95rem;
-  opacity: 0.8;
+  left: 36px;
+  bottom: 24px;
+  right: 36px;
+  font-size: 1.05rem;
 }
 
 .vitrina-aviso {
@@ -2003,11 +2014,128 @@ textarea {
   font-size: 1.1rem;
 }
 
+/* El panel flota encima: el título y la ayuda se corren para no quedar debajo. Plegado, el panel es una cartela
+   arriba a la izquierda, y el título baja por debajo de ella. */
+.vitrina-cabecera,
+.vitrina-ayuda {
+  left: 392px;
+}
+
+.panel-plegado .vitrina-cabecera {
+  top: 84px;
+  left: 36px;
+}
+
+.panel-plegado .vitrina-ayuda {
+  left: 36px;
+}
+
+/* La ficha del logro elegido, a la derecha: lo mismo que su entrada en la lista del panel. */
+.vitrina-ficha {
+  position: absolute;
+  top: 50%;
+  right: 36px;
+  width: 340px;
+  max-height: calc(100% - 160px);
+  overflow: auto;
+  box-sizing: border-box;
+  padding: 26px 26px 20px;
+  transform: translateY(-50%);
+  border: 1px solid var(--marco);
+  border-radius: var(--radio);
+  background: var(--panel);
+  backdrop-filter: var(--desenfoque);
+  box-shadow: var(--sombra);
+  color: var(--tinta);
+}
+
+.vitrina-ficha h3 {
+  margin: 0;
+  font-family: var(--titulo);
+  font-weight: var(--peso-titulo);
+  text-transform: var(--caso-titulo);
+  font-size: 1.9rem;
+  line-height: 1.05;
+}
+
+.vitrina-ficha-avance {
+  margin: 6px 0 12px;
+  font-family: var(--cursiva);
+  font-style: var(--estilo-cursiva);
+  font-size: 1.1rem;
+  color: var(--carmin-oscuro);
+}
+
+.vitrina-ficha-descripcion {
+  margin: 0 0 14px;
+  font-family: var(--cursiva);
+  font-style: var(--estilo-cursiva);
+  font-size: 1.05rem;
+  line-height: 1.35;
+  color: var(--tenue);
+}
+
+.vitrina-objetivos {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  border-top: 1px solid var(--borde);
+}
+
+.vitrina-objetivos li {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 6px 0;
+  border-bottom: 1px solid var(--linea);
+  color: var(--tenue);
+}
+
+.vitrina-objetivos li.cumplido {
+  color: var(--tinta);
+}
+
+.vitrina-rombo {
+  flex: none;
+  width: 9px;
+  height: 9px;
+  border: 1px solid var(--sepia);
+  transform: rotate(45deg);
+}
+
+.cumplido .vitrina-rombo {
+  border-color: var(--carmin);
+  background: var(--carmin);
+}
+
+.vitrina-ficha-acciones {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 16px;
+}
+
+/* Lo que se lee con un lector de pantalla y no se ve. */
+.solo-lectores {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
 /* --- Lo que es solo del atlas: ornamentos de un libro impreso. Un tema nuevo no necesita nada de esto. --- */
 
 /* El panel es una lámina apoyada sobre el mapa: filete de tinta y sombra dura, sin desenfoque. */
 :root[data-tema='atlas'] .panel {
   border-color: var(--marco);
+}
+
+/* La ficha de la vitrina, con el doble filete de una cartela. */
+:root[data-tema='atlas'] .vitrina-ficha {
+  outline: 1px solid var(--marco);
+  outline-offset: 4px;
 }
 
 :root[data-tema='atlas'] .estadisticas {
@@ -2071,6 +2199,10 @@ textarea {
 }
 
 @media (prefers-reduced-motion: no-preference) {
+  .vitrina-ficha {
+    animation: fundir 0.25s ease-out;
+  }
+
   .aparecer {
     animation: aparecer 0.24s ease-out;
   }
