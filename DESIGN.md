@@ -171,6 +171,7 @@ Roles que todo tema llena (el tipo `Tema` en `tipos.ts`):
 - **Al menos 10 aguadas** `[entintada, diluida]`.
 - `forma`: tamaño base, radios, peso y caso de títulos y etiquetas, estilo de las aclaraciones, desenfoque del panel. Son variables CSS, igual que `ui`.
 - `rasgos`: lo que cambia el layout o qué se dibuja: pestañas `filete`, `pastilla` o `caja`, sello `lacre` o `disco`, rosa de los vientos sí o no. También cómo se enmarca la imagen exportada: `lamina` `cartela` o `hud`.
+- `textura`: la superficie del tema, además de sus colores (`tema/textura.ts` la arma con el color del tema). Va como una imagen quieta encima del mapa, debajo de los controles: `grano`, `vineta`, `reticula`, `trama` o `ninguna`, con su opacidad sobre el mapa y sobre el panel, su mezcla y, si se quiere, un filete doble alrededor del mapa. No va en la lámina exportada.
 - `voz`: los textos que dependen de la personalidad del tema.
 
 Los ornamentos que son solo de un tema van al final de `index.css`, bajo `:root[data-tema='…']`. Los tests también fallan si el texto no se lee sobre el papel o si lo visitado no se separa de la tierra.
@@ -179,12 +180,12 @@ Los ornamentos que son solo de un tema van al final de `index.css`, bajo `:root[
 
 Cada uno resuelve los mismos roles con otro mundo. Al trabajar en uno de ellos, sus decisiones mandan sobre las del Atlas: no hay que llevarlos hacia el papel, la serif ni las esquinas vivas.
 
-| Tema | Mundo | Letra | Forma | Rasgos |
-|---|---|---|---|---|
-| **Órbita** | La Tierra de noche vista desde un satélite: lo visitado se enciende, lo demás queda a oscuras. | Geist Sans, etiquetas en mono | Radios de 14px, panel translúcido con desenfoque | Pestañas en pastilla, sello disco, sin rosa |
-| **Consola** | Una sala de control: grafito, una señal verde lima, retícula. | JetBrains Mono en todo | Radios de 2px, sin desenfoque | Pestañas en caja, sello disco, sin rosa |
-| **Cristal** | Un mapa claro de app actual, con el panel esmerilado flotando encima. | Figtree en todo | Radios de 20px, marcas redondas, desenfoque fuerte | Pestañas en pastilla, sello disco, sin rosa |
-| **Matriz** | Blanco, negro y un solo rojo, con títulos y cifras en matriz de puntos. | Doto para títulos y cifras, Geist Sans para leer, Geist Mono para etiquetas | Paneles rectos, controles en pastilla, marcas redondas | Pestañas en pastilla, sello disco, sin rosa |
+| Tema | Mundo | Letra | Forma | Rasgos | Textura |
+|---|---|---|---|---|---|
+| **Órbita** | La Tierra de noche vista desde un satélite: lo visitado se enciende, lo demás queda a oscuras. | Geist Sans, etiquetas en mono | Radios de 14px, panel translúcido con desenfoque | Pestañas en pastilla, sello disco, sin rosa | Viñeta oscura en los bordes, como la Tierra que se curva |
+| **Consola** | Una sala de control: grafito, una señal verde lima, retícula. | JetBrains Mono en todo | Radios de 2px, sin desenfoque | Pestañas en caja, sello disco, sin rosa | Retícula de 48px en lima, muy tenue |
+| **Cristal** | Un mapa claro de app actual, con el panel esmerilado flotando encima. | Figtree en todo | Radios de 20px, marcas redondas, desenfoque fuerte | Pestañas en pastilla, sello disco, sin rosa | Ninguna: la profundidad son tres alturas de sombra (chips, tarjetas, panel) |
+| **Matriz** | Blanco, negro y un solo rojo, con títulos y cifras en matriz de puntos. | Doto para títulos y cifras, Geist Sans para leer, Geist Mono para etiquetas | Paneles rectos, controles en pastilla, marcas redondas | Pestañas en pastilla, sello disco, sin rosa | Trama de puntos cada 6px |
 
 Los valores exactos de cada uno están en su archivo de `frontend/src/tema/`.
 
@@ -272,6 +273,9 @@ Es un sistema plano, como el papel. No hay sombras difuminadas. La profundidad s
 ### Shadow Vocabulary
 - **Lámina montada** (`box-shadow: 3px 3px 0 var(--sombra)`): popups del mapa, el panel, la cartela, los chips y las tarjetas de la barra (`sombraTarjeta`).
 - **Copia pegada** (`box-shadow: 2px 2px 0 var(--linea)`): las fotos, con paspartú de 4px en `papel-claro` y borde en `borde`.
+- **Tres alturas:** los chips llevan `sombraTarjeta`, las tarjetas que se despliegan `sombra` y el panel `sombraPanel`. En el Atlas las tres son la lámina montada; en Cristal crecen de una a otra.
+- **Grano de papel** (`textura`): ruido de `feTurbulence` en tinta, en `multiply`, al 12% sobre el mapa y al 6% en el panel, la cartela y las tarjetas. Es la textura del papel, no una sombra: no despega nada.
+- **Filete de lámina:** un filete doble de 3px en sepia, a 8px del borde del mapa, por encima del grano y debajo de los controles.
 - **Halo de papel** (en el mapa, `line-width` 6, `blur` 1.5, `opacity` 0.85): pasa por debajo del trazo de 2px en tinta del resaltado, para que lo elegido se lea sobre cualquier relleno.
 
 ### Named Rules

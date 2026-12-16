@@ -45,6 +45,7 @@ export const matriz: Tema = {
     campo: 'rgba(255, 255, 255, 0.5)',
     sombra: 'none',
     sombraTarjeta: 'none',
+    sombraPanel: 'none',
     velo: 'rgba(241, 240, 236, 0.85)',
   },
   fuentes: {
@@ -73,6 +74,7 @@ export const matriz: Tema = {
     filtroIconos: 'none',
     filtroBandera: 'grayscale(1) contrast(1.15)',
   },
+  textura: { tipo: 'trama', color: negro, opacidadMapa: 0.14, opacidadPanel: 0, mezcla: 'normal', filete: null },
   rasgos: { pestanias: 'pastilla', sello: 'disco', rosa: false, lamina: 'hud' },
   voz: {
     lema: 'Sistema de viajes',

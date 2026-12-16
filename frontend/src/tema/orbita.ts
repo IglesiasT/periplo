@@ -47,6 +47,7 @@ export const orbita: Tema = {
     campo: 'rgba(255, 255, 255, 0.05)',
     sombra,
     sombraTarjeta: sombra,
+    sombraPanel: sombra,
     velo: 'rgba(14, 16, 20, 0.75)',
   },
   fuentes: {
@@ -75,6 +76,7 @@ export const orbita: Tema = {
     filtroIconos: 'invert(1)',
     filtroBandera: 'none',
   },
+  textura: { tipo: 'vineta', color: mar, opacidadMapa: 0.8, opacidadPanel: 0, mezcla: 'normal', filete: null },
   rasgos: { pestanias: 'pastilla', sello: 'disco', rosa: false, lamina: 'cartela' },
   voz: {
     lema: 'Vistos desde arriba',

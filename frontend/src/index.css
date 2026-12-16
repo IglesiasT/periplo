@@ -60,7 +60,9 @@ textarea {
   border: 1px solid var(--borde);
   border-radius: var(--radio);
   background: var(--panel);
-  box-shadow: var(--sombra-tarjeta);
+  background-image: var(--textura-panel);
+  background-size: var(--textura-panel-tam);
+  box-shadow: var(--sombra-panel);
   backdrop-filter: var(--desenfoque);
 }
 
@@ -1095,6 +1097,28 @@ textarea {
 
 /* --- Mapa --- */
 
+/* La superficie del tema sobre el mapa (tema.textura): una imagen quieta encima del canvas, debajo de los controles,
+   que no recibe clicks. MapLibre no la ve, así que no redibuja nada de más. Con filete, un marco doble de lámina. */
+.maplibregl-canvas-container::after,
+.maplibregl-canvas-container::before {
+  content: '';
+  position: absolute;
+  pointer-events: none;
+}
+
+.maplibregl-canvas-container::after {
+  inset: 0;
+  background-image: var(--textura-mapa);
+  background-size: var(--textura-mapa-tam);
+  mix-blend-mode: var(--textura-mezcla);
+}
+
+.maplibregl-canvas-container::before {
+  z-index: 1;
+  inset: 8px;
+  border: var(--filete-mapa);
+}
+
 /* La leyenda: una tira chica al final de la barra del pie, atenuada hasta que se le pasa el mouse. */
 .leyenda {
   order: 1;
@@ -1201,6 +1225,8 @@ textarea {
   border: 1px solid var(--marco);
   border-radius: var(--radio);
   background: var(--panel);
+  background-image: var(--textura-panel);
+  background-size: var(--textura-panel-tam);
   box-shadow: var(--sombra-tarjeta);
   backdrop-filter: var(--desenfoque);
   color: var(--tinta);
@@ -1268,7 +1294,9 @@ textarea {
   border: 1px solid var(--marco);
   border-radius: var(--radio);
   background: var(--panel);
-  box-shadow: var(--sombra-tarjeta);
+  background-image: var(--textura-panel);
+  background-size: var(--textura-panel-tam);
+  box-shadow: var(--sombra);
   backdrop-filter: var(--desenfoque);
 }
 
@@ -1368,7 +1396,9 @@ textarea {
   border: 1px solid var(--marco);
   border-radius: var(--radio);
   background: var(--panel);
-  box-shadow: var(--sombra-tarjeta);
+  background-image: var(--textura-panel);
+  background-size: var(--textura-panel-tam);
+  box-shadow: var(--sombra);
   backdrop-filter: var(--desenfoque);
 }
 
@@ -1527,7 +1557,9 @@ textarea {
   border: 1px solid var(--marco);
   border-radius: var(--radio);
   background: var(--panel);
-  box-shadow: var(--sombra-tarjeta);
+  background-image: var(--textura-panel);
+  background-size: var(--textura-panel-tam);
+  box-shadow: var(--sombra);
   backdrop-filter: var(--desenfoque);
   font-size: 0.9375rem;
 }

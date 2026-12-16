@@ -5,6 +5,21 @@ import type { EstadoRegion } from '../types'
  * El panel los lee como variables CSS (ver `variablesCss`); el mapa, que MapLibre pinta en un canvas
  * y no entiende de variables CSS, los recibe en `crearEstilo`.
  */
+/** Cómo es la superficie de un tema (ver `Tema.textura`). */
+export interface Textura {
+  /** `grano`: papel; `vineta`: bordes oscurecidos; `reticula`: una grilla fina; `trama`: puntos; `ninguna`. */
+  tipo: 'grano' | 'vineta' | 'reticula' | 'trama' | 'ninguna'
+  /** El color de la textura, `#rrggbb`, sacado del tema. */
+  color: string
+  /** Cuánto se ve sobre el mapa y sobre el panel, de 0 a 1. 0 en el panel: el panel queda liso. */
+  opacidadMapa: number
+  opacidadPanel: number
+  /** Cómo se mezcla con el mapa: `multiply` tiñe como tinta sobre papel. */
+  mezcla: 'multiply' | 'screen' | 'normal'
+  /** Color de un filete doble alrededor del mapa, como el marco de una lámina; null, sin filete. */
+  filete: string | null
+}
+
 export interface Tema {
   id: string
   nombre: string
@@ -42,8 +57,11 @@ export interface Tema {
     campo: string
     /** Sombra de los popups (un `box-shadow` entero). */
     sombra: string
-    /** Sombra de las tarjetas sobre el mapa (un `box-shadow` entero, o `none`). */
+    /** Sombra de los chips y de lo que flota bajo (un `box-shadow` entero, o `none`). Las tarjetas que se despliegan
+     *  usan `sombra` y el panel `sombraPanel`: tres alturas, de la más baja a la más alta. */
     sombraTarjeta: string
+    /** Sombra del panel, la pieza más alta sobre el mapa. */
+    sombraPanel: string
     /** Papel semitransparente detrás de la escala y los créditos del mapa. */
     velo: string
   }
@@ -87,6 +105,9 @@ export interface Tema {
     /** `filter` de las banderas, que traen sus propios colores: envejecidas en un atlas, en gris en una consola. */
     filtroBandera: string
   }
+  /** La superficie del tema, además de sus colores: lo que tiene encima el mapa (y, si se quiere, el panel). La arma
+   *  `texturaCss` (tema/textura.ts) con estos valores; es una imagen quieta, así que no le cuesta nada al mapa. */
+  textura: Textura
   /** Lo que no es un valor CSS: cambia el layout o qué se dibuja. */
   rasgos: {
     pestanias: 'filete' | 'pastilla' | 'caja'
