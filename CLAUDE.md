@@ -187,6 +187,12 @@ Cuando eso se vea en pantalla, se suman las capas en el orden de las fases.
 `python verificar.py` corre Ruff, el chequeo de migraciones, los tests de los dos lados, TypeScript, Oxlint, el build y un recorrido de la app en un Chrome sin ventana (`frontend/e2e/recorrido.mjs`), que solo mira y no guarda nada.
 Antes de dar algo por terminado, tiene que pasar entero.
 
+En GitHub, `main` está protegida y cada PR pasa por dos checks antes de mergearse solo (auto-merge):
+
+- **`verificar`** (`.github/workflows/verificar.yml`): el mismo `verificar.py`, en una máquina limpia, con una base de prueba armada con los GeoJSON del repo y el viaje de ejemplo.
+- **`revision`** (`.github/workflows/revision.yml`): Claude revisa el PR contra este archivo, comenta en el PR y da un veredicto. `aprobado` deja mergear; `cambios` pide arreglos; `tu_ok` frena hasta que lo mire yo (cambios a la vigilancia del proyecto, migraciones que transforman datos, Notion o dependencias nuevas).
+- Un check que falla se arregla en el código, nunca aflojando el workflow o los tests.
+
 ## Git
 
 - Las ramas, también las de los worktrees, se llaman `<tipo>/<tema-corto>`: `feat/`, `fix/`, `docs/`, `test/`, `refactor/` o `chore/`. **Nunca `claude/`.**

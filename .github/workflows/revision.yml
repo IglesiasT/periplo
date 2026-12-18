@@ -1,0 +1,92 @@
+# Un revisor que no es quien escribió el código: Claude lee cada PR contra CLAUDE.md, comenta en el PR y da un
+# veredicto. La protección de main exige que este job pase, así que un PR solo se mergea solo si el revisor aprueba.
+#
+# Necesita, una sola vez:
+#   - la app de GitHub de Claude instalada en el repo (https://github.com/apps/claude);
+#   - el secreto CLAUDE_CODE_OAUTH_TOKEN (sale de `claude setup-token`; usa la suscripción, no la API).
+name: revision
+
+on:
+  pull_request:
+    types: [opened, synchronize, reopened, ready_for_review]
+
+concurrency:
+  group: revision-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+jobs:
+  revision:
+    if: ${{ !github.event.pull_request.draft }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    permissions:
+      contents: read
+      pull-requests: write
+      id-token: write
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          fetch-depth: 1
+
+      - name: Revisión de Claude
+        id: revision
+        uses: anthropics/claude-code-action@v1
+        with:
+          claude_code_oauth_token: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
+          prompt: |
+            REPO: ${{ github.repository }}
+            PR: ${{ github.event.pull_request.number }}
+
+            Sos el revisor de código de Periplo, un proyecto personal. El dueño no lee el código: confía en vos
+            y en el CI (`verificar.py` corre aparte; no lo corras vos). Revisá este PR con `gh pr diff` y
+            `gh pr view`, y leé del repo lo que haga falta para entenderlo. Antes que nada leé `CLAUDE.md` y
+            `.claude/skills/abrir-pr/SKILL.md`: son las reglas del proyecto.
+
+            Buscá, en este orden:
+            1. Bugs reales: algo que se rompe, datos que se pierden, casos que no se contemplan.
+            2. Reglas de CLAUDE.md que el cambio rompe (colores y fuentes fuera del tema, `window.confirm` en
+               vez del modal, PostGIS o GeoDjango, las reglas de visitas y marcas, el Python global, etc.).
+            3. Lo que no puede entrar al repo: secretos o tokens, `backend/.env`, geometría de
+               historical-basemaps (GPL), datos de GADM, `db.sqlite3`, `media/`, respaldos.
+            4. Tests que se debilitan o se borran para que algo pase, o chequeos que se apagan.
+            No comentes estilo ni gustos: solo lo que importa.
+
+            Comentarios, en español:
+            - Un problema concreto en una línea: `mcp__github_inline_comment__create_inline_comment` con
+              `confirmed: true`.
+            - Un solo comentario general con `gh pr comment --edit-last --create-if-none --body "..."`, que
+              arranca con el veredicto y sigue con: qué cambia para quien usa la app (en lenguaje llano, sin
+              código), qué riesgo tiene, y la lista de problemas si los hay.
+
+            El veredicto:
+            - "aprobado": no encontraste nada que bloquee.
+            - "cambios": hay algo de los puntos 1 a 4 que hay que arreglar.
+            - "tu_ok": está bien hecho, pero necesita que el dueño lo mire antes de mergear. Siempre que el PR
+              toque `.github/`, `verificar.py`, `.claude/`, `CLAUDE.md` o `e2e/` (son las reglas y la
+              vigilancia del proyecto), agregue o cambie una migración que borre o transforme datos, cambie
+              la sincronización con Notion, o agregue una dependencia nueva.
+            Explicá el porqué en `resumen`, en una o dos frases.
+          claude_args: |
+            --max-turns 40
+            --allowedTools "Read,Glob,Grep,mcp__github_inline_comment__create_inline_comment,Bash(gh pr comment:*),Bash(gh pr diff:*),Bash(gh pr view:*)"
+            --json-schema '{"type":"object","properties":{"veredicto":{"type":"string","enum":["aprobado","cambios","tu_ok"]},"resumen":{"type":"string"}},"required":["veredicto","resumen"]}'
+
+      # Falla cerrado: si no hubo veredicto (la revisión se cortó o no corrió), el job falla y el PR no se mergea.
+      - name: Veredicto
+        if: always()
+        env:
+          SALIDA: ${{ steps.revision.outputs.structured_output }}
+        run: |
+          if [ -z "$SALIDA" ]; then
+            echo "::error::La revisión no dio veredicto."
+            exit 1
+          fi
+          VEREDICTO=$(echo "$SALIDA" | jq -r '.veredicto')
+          RESUMEN=$(echo "$SALIDA" | jq -r '.resumen')
+          echo "### Revisión: $VEREDICTO" >> "$GITHUB_STEP_SUMMARY"
+          echo "$RESUMEN" >> "$GITHUB_STEP_SUMMARY"
+          case "$VEREDICTO" in
+            aprobado) echo "Aprobado: $RESUMEN" ;;
+            tu_ok) echo "::error::Necesita tu OK: $RESUMEN"; exit 1 ;;
+            *) echo "::error::Pide cambios: $RESUMEN"; exit 1 ;;
+          esac

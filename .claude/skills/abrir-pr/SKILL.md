@@ -5,7 +5,7 @@ description: Abre un pull request de Periplo con las convenciones del proyecto -
 
 # Abrir un PR en Periplo
 
-Solo cuando el usuario lo pide: no commitear ni pushear por iniciativa propia. Nunca mergear el PR.
+Solo cuando el usuario lo pide: no commitear ni pushear por iniciativa propia. Nunca mergear el PR a mano: se mergea solo con auto-merge cuando pasan los dos checks (ver el punto 5).
 
 ## 1. Verificar
 
@@ -70,6 +70,18 @@ Solo si quedó algo; si no, la sección no va.
 
 Terminar el cuerpo con la línea de atribución que indique el sistema para los PRs.
 
-## 5. Después
+## 5. Auto-merge y revisión
 
-Pasarle al usuario el enlace del PR, las labels que lleva (y si se creó alguna) y lo que quedó sin verificar.
+`main` está protegida: un PR se mergea solo cuando pasan dos checks, `verificar` (corre `verificar.py` en GitHub) y `revision` (Claude revisa el PR contra `CLAUDE.md` y da un veredicto). Después de crearlo:
+
+```powershell
+gh pr merge <número> --auto --merge
+```
+
+- Si `revision` pide **cambios**, leer sus comentarios en el PR, arreglar y pushear a la misma rama: la revisión vuelve a correr sola. No discutir con el revisor ni debilitar un test para que pase.
+- Si dice **tu_ok** (tocó `.github/`, `verificar.py`, `.claude/`, `CLAUDE.md`, `e2e/`, una migración que transforma datos, Notion o una dependencia nueva), avisarle al usuario: el PR espera a que lo mire y lo mergee él.
+- Nunca cambiar `.github/workflows/` para que un check pase.
+
+## 6. Después
+
+Pasarle al usuario el enlace del PR, las labels que lleva (y si se creó alguna), el veredicto de la revisión cuando llegue y lo que quedó sin verificar.
