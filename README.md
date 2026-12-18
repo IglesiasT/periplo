@@ -184,6 +184,15 @@ cd frontend
 npm test   # vitest: el resaltado de lo elegido, las capas del mapa y que todo color salga del tema
 ```
 
+### En GitHub
+
+Nada entra a `main` sin pasar por un PR con dos checks:
+
+- `verificar` corre `verificar.py` en una máquina limpia.
+- `revision`: Claude revisa el PR contra `CLAUDE.md`, deja un comentario con qué cambia y qué riesgo tiene, y da un veredicto.
+
+Si los dos dan verde, el PR se mergea solo. Si la revisión dice `tu_ok` (el PR toca la configuración del proyecto, migraciones que transforman datos, Notion o dependencias), espera a que lo mire y lo mergee a mano.
+
 ## Datos geográficos
 
 `descargar_natural_earth`:
