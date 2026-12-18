@@ -30,6 +30,8 @@ const perfil = mkdtempSync(join(tmpdir(), 'periplo-recorrido-'))
 const chrome = spawn(chromePath, [
   '--headless=new', `--remote-debugging-port=${PUERTO}`, `--user-data-dir=${perfil}`, '--window-size=1400,900',
   ...(process.platform === 'win32' ? ['--use-angle=d3d11', '--ignore-gpu-blocklist'] : []),
+  // En Linux sin GPU (el CI de GitHub), WebGL por software: sin esto MapLibre no arranca.
+  ...(process.platform === 'linux' ? ['--use-angle=swiftshader', '--enable-unsafe-swiftshader'] : []),
   '--no-first-run', '--disable-extensions', 'about:blank',
 ], { stdio: 'ignore' })
 
