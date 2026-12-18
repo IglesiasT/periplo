@@ -16,9 +16,10 @@ interface Props {
 
 /** Las letras que la escena pinta en canvas (placas, rótulos): hay que esperarlas, o saldrían en otra fuente. */
 function fuentesDe(vitrina: ColoresVitrina): string[] {
-  return vitrina.estilo === 'gabinete'
-    ? [`40px ${vitrina.fuentes.placa}`, `italic 30px ${vitrina.fuentes.placaCursiva}`]
-    : [`500 40px ${vitrina.fuentes.rotulo}`, `400 30px ${vitrina.fuentes.rotulo}`]
+  if (vitrina.estilo === 'gabinete') return [`40px ${vitrina.fuentes.placa}`, `italic 30px ${vitrina.fuentes.placaCursiva}`]
+  if (vitrina.estilo === 'maqueta') return [`700 40px ${vitrina.fuentes.tarjeta}`, `600 30px ${vitrina.fuentes.tarjeta}`]
+  if (vitrina.estilo === 'plano') return [`500 40px ${vitrina.fuentes.etiqueta}`, `900 40px ${vitrina.fuentes.cifra}`]
+  return [`500 40px ${vitrina.fuentes.rotulo}`, `400 30px ${vitrina.fuentes.rotulo}`]
 }
 
 /** Lo que tapa el canvas: el panel, que flota encima, y el ancho de la ficha con su margen. */

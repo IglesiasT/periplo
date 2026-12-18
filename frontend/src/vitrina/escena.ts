@@ -1,7 +1,7 @@
 /*
  * La vitrina de logros: estantes con un nicho por logro, cada uno con su diorama. Lo de acá es común a todos los
  * estilos (los estantes, la cámara, los clicks, la rueda, cada cuadro y la limpieza); cómo se ve cada nicho lo
- * decide el estilo del tema (`estilos/`): el gabinete del Atlas o los hologramas. Three.js pinta en un canvas,
+ * decide el estilo del tema (`estilos/`): el gabinete del Atlas, los hologramas, la maqueta o el plano. Three.js pinta en un canvas,
  * así que todo color y toda letra salen de `tema.vitrina` (ver tema/tipos.ts).
  */
 import * as THREE from 'three'
@@ -10,6 +10,8 @@ import type { Logro } from '../types'
 import { ALTO, ANCHO, type Contexto, type Estilo, medidasDe, type NichoEstilo, posicionDe } from './comun'
 import { gabinete } from './estilos/gabinete'
 import { holograma } from './estilos/holograma'
+import { maqueta } from './estilos/maqueta'
+import { plano } from './estilos/plano'
 import type { Novedades } from './vistos'
 
 export interface OpcionesVitrina {
@@ -59,7 +61,9 @@ export function montarVitrina(canvas: HTMLCanvasElement, opciones: OpcionesVitri
     renderer, escena, medidas, filtroBandera: opciones.filtroBandera, reducirMovimiento,
     inicio: performance.now() / 1000, texturas: [],
   }
-  const estilo: Estilo = V.estilo === 'holograma' ? holograma(V, contexto) : gabinete(V, contexto)
+  const estilo: Estilo = V.estilo === 'holograma' ? holograma(V, contexto)
+    : V.estilo === 'maqueta' ? maqueta(V, contexto)
+      : V.estilo === 'plano' ? plano(V, contexto) : gabinete(V, contexto)
 
   const nichos: Nicho[] = logros.map((logro, i) => {
     const grupo = new THREE.Group()

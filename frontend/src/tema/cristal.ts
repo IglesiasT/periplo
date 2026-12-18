@@ -6,7 +6,6 @@ import '@fontsource/figtree/600.css'
 import '@fontsource/figtree/700.css'
 import fuenteRotulos from '@fontsource/figtree/files/figtree-latin-600-normal.woff2?url'
 import fuenteAgua from '@fontsource/figtree/files/figtree-latin-400-italic.woff2?url'
-import { gabinete } from './atlas'
 import type { Tema } from './tipos'
 
 const papel = '#f6f7f9'
@@ -119,6 +118,25 @@ export const cristal: Tema = {
     ['#c19bd0', '#f5e4fc'], // lila
     ['#738195', '#dae1ec'], // pizarra
   ],
-  // Todavía sin vitrina propia: la del Atlas.
-  vitrina: gabinete,
+  // Una galería clara con maquetas: lo cumplido en vidrio cobalto, lo que falta esmerilado con el canto magenta.
+  vitrina: {
+    estilo: 'maqueta',
+    fondo: '#e9edf2',
+    texto: tinta,
+    textoTenue: '#555d6b',
+    pared: '#e4e8ee',
+    estante: '#ffffff',
+    piso: '#e3e7ed',
+    maqueta: '#f7f6f3',
+    agua: '#bad4e2',
+    cumplido: cobalto,
+    esmerilado: '#ffffff',
+    canto: magenta,
+    cromo: '#dfe3ea',
+    urna: '#ffffff',
+    luz: { cielo: '#ffffff', suelo: '#d9dee6', sol: '#ffffff' },
+    tarjeta: { papel: '#ffffff', tinta, tenue: '#596170', barra: cobalto, riel: '#e3e6eb' },
+    fuentes: { tarjeta: figtree },
+    voz: { sellado: 'Completado' },
+  },
 }
