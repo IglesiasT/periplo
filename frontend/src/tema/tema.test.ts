@@ -193,6 +193,26 @@ describe.each(Object.values(TEMAS))('la vitrina de $nombre', (tema) => {
     it('la placa se lee sobre su metal', () => {
       for (const metal of v.placa.metal) expect(contraste(v.placa.tinta, metal), metal).toBeGreaterThanOrEqual(3)
     })
+  } else if (v.estilo === 'maqueta') {
+    it('lo cumplido, lo que falta y la maqueta no se confunden', () => {
+      expect(distancia(v.cumplido, v.maqueta)).toBeGreaterThanOrEqual(0.15)
+      expect(distancia(v.canto, v.maqueta)).toBeGreaterThanOrEqual(0.15)
+      expect(distancia(v.canto, v.cumplido)).toBeGreaterThanOrEqual(0.15)
+      expect(distancia(v.agua, v.maqueta)).toBeGreaterThanOrEqual(0.08)
+    })
+    it('la tarjeta se lee', () => {
+      expect(contraste(v.tarjeta.tinta, v.tarjeta.papel)).toBeGreaterThanOrEqual(4.5)
+      expect(contraste(v.tarjeta.tenue, v.tarjeta.papel)).toBeGreaterThanOrEqual(4.5)
+      expect(contraste(v.tarjeta.barra, v.tarjeta.riel)).toBeGreaterThanOrEqual(3)
+    })
+  } else if (v.estilo === 'plano') {
+    it('lo cumplido, lo que falta y la escenografía se ven sobre el papel', () => {
+      expect(contraste(v.tinta, v.papel)).toBeGreaterThanOrEqual(4.5)
+      expect(contraste(v.falta, v.papel)).toBeGreaterThanOrEqual(4.5)
+      expect(contraste(v.cumplido, v.papel)).toBeGreaterThanOrEqual(3)
+      expect(distancia(v.escena, v.papel)).toBeGreaterThanOrEqual(0.15)
+      expect(distancia(v.cumplido, v.falta)).toBeGreaterThanOrEqual(0.15)
+    })
   } else {
     it('lo cumplido, lo que falta y la escenografía no se confunden', () => {
       expect(distancia(v.cumplido, v.senial)).toBeGreaterThanOrEqual(0.15)

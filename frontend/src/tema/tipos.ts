@@ -167,9 +167,10 @@ export interface Tema {
 
 /**
  * Los colores y las letras de la vitrina de logros. Three.js pinta en un canvas, como MapLibre:
- * no lee variables CSS, así que todo lo que dibuja sale de acá. Hay dos estilos: el gabinete y los hologramas.
+ * no lee variables CSS, así que todo lo que dibuja sale de acá. Hay cuatro estilos: el gabinete, los hologramas, la
+ * maqueta y el plano.
  */
-export type Vitrina = VitrinaGabinete | VitrinaHolograma
+export type Vitrina = VitrinaGabinete | VitrinaHolograma | VitrinaMaqueta | VitrinaPlano
 
 interface VitrinaComun {
   /** Detrás de todo y la niebla del fondo. */
@@ -257,4 +258,59 @@ export interface VitrinaHolograma extends VitrinaComun {
   /** La letra del rótulo flotante y si va en mayúsculas. */
   fuentes: { rotulo: string }
   mayusculas: boolean
+}
+
+/**
+ * Una galería clara con maquetas de arquitectura: la escenografía en blanco, lo cumplido en vidrio del color de lo
+ * visitado y lo que falta en acrílico esmerilado, con el canto del color del deseo. Cada logro va en una urna.
+ */
+export interface VitrinaMaqueta extends VitrinaComun {
+  estilo: 'maqueta'
+  /** La pared del fondo, los estantes laqueados y el piso. */
+  pared: string
+  estante: string
+  piso: string
+  /** La maqueta: la escenografía, los pedestales y el bloque de los logros sin diorama. */
+  maqueta: string
+  /** El agua de la escenografía, en acrílico de color. */
+  agua: string
+  /** Lo cumplido: vidrio con el color de lo visitado. */
+  cumplido: string
+  /** Lo que falta: acrílico esmerilado, con el canto del color del deseo. */
+  esmerilado: string
+  canto: string
+  /** Lo metálico de los dioramas (la linterna del faro, los mástiles). */
+  cromo: string
+  /** Los cantos de la urna de acrílico. */
+  urna: string
+  luz: { cielo: string; suelo: string; sol: string }
+  /** La tarjeta con el nombre: su papel, la tinta, el texto tenue, la barra de avance y su riel. */
+  tarjeta: { papel: string; tinta: string; tenue: string; barra: string; riel: string }
+  fuentes: { tarjeta: string }
+}
+
+/**
+ * Un plano técnico: sin luces ni sombras, todo en papel con el canto en tinta. Lo cumplido va relleno del color de
+ * lo visitado, la escenografía en papel con líneas tenues y lo que falta en línea de trazos, del color del deseo.
+ */
+export interface VitrinaPlano extends VitrinaComun {
+  estilo: 'plano'
+  /** El papel de los estantes, los zócalos y la escenografía. */
+  papel: string
+  /** La pared del fondo, con su trama de puntos. */
+  pared: string
+  trama: string
+  /** Los cantos de todo lo que está hecho. */
+  tinta: string
+  /** Lo cumplido: relleno del color de lo visitado. */
+  cumplido: string
+  /** Las líneas de la escenografía, más tenues que la tinta. */
+  escena: string
+  /** El agua de la escenografía y sus líneas. */
+  agua: string
+  aguaLinea: string
+  /** Lo que falta: línea de trazos del color del deseo. */
+  falta: string
+  /** La etiqueta: el nombre en una letra y la cifra en otra (la de los títulos del tema). */
+  fuentes: { etiqueta: string; cifra: string }
 }

@@ -7,7 +7,6 @@ import '@fontsource/geist-mono/400.css'
 import '@fontsource/geist-mono/500.css'
 import fuenteRotulos from '@fontsource/geist-mono/files/geist-mono-latin-500-normal.woff2?url'
 import fuenteAgua from '@fontsource/geist-mono/files/geist-mono-latin-400-normal.woff2?url'
-import { gabinete } from './atlas'
 import type { Tema } from './tipos'
 
 const papel = '#f1f0ec'
@@ -117,6 +116,22 @@ export const matriz: Tema = {
     ['#557d79', '#bdccca'], // petróleo
     ['#5a5a5a', '#bfbfbf'], // gris neutro
   ],
-  // Todavía sin vitrina propia: la del Atlas.
-  vitrina: gabinete,
+  // Un plano técnico: lo cumplido relleno de rojo, la escenografía en papel y lo que falta en trazos negros.
+  vitrina: {
+    estilo: 'plano',
+    fondo: papel,
+    texto: negro,
+    textoTenue: '#5c5b57',
+    papel,
+    pared: '#e4e3dd',
+    trama: '#c9c8c1',
+    tinta: negro,
+    cumplido: rojo,
+    escena: '#a3a29b',
+    agua: '#e4e3dd',
+    aguaLinea: '#bdbcb4',
+    falta: negro,
+    fuentes: { etiqueta: mono, cifra: doto },
+    voz: { sellado: 'COMPLETO' },
+  },
 }
