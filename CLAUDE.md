@@ -127,7 +127,7 @@ Lo que se pinta sale de dos fuentes que pueden no coincidir: las **visitas** (de
 1. CRUD de viajes y visitas desde el frontend, idealmente haciendo click en el mapa para marcar regiones.
    - El panel tiene cuatro pestañas: Viajes, Logros, Fichas y Números.
    - El mapa ocupa toda la ventana y el panel flota encima, en todos los temas. La app arranca con el panel plegado en una cartela ("Periplo · 4 países"); se abre con un click, si la URL trae algo elegido o al elegir una región en el mapa. No se recuerda entre visitas.
-   - Al pie del mapa va una barra de chips: Época (un reloj), Mi periplo, Vista (un ícono) y Exportar, con la leyenda al final, atenuada hasta pasarle el mouse. El slider y la repetición suben como tarjeta al abrirlos. Los íconos están en `components/Iconos.tsx`.
+   - Al pie del mapa va una barra de chips: Época (un reloj), Mi periplo, Personajes, Vista (dos íconos) y Exportar, con la leyenda al final, atenuada hasta pasarle el mouse. El slider y la repetición suben como tarjeta al abrirlos. Los íconos están en `components/Iconos.tsx`.
    - Viajes es una línea de tiempo por año, con los planes aparte como "Próximos"; Números pone los países en grande y el resto en frases.
    - Movimiento: lo que se pinta entra como tinta (`components/mapa/tinta.ts`), las cifras de países cuentan (`hooks/useContador.ts`) y lo que se abre entra con un fundido. Todo se apaga con `prefers-reduced-motion`.
    - Momentos: al marcar, la tinta sale del click como una onda (`Mapa.tsx`); un logro recién completado aparece en un cartel breve arriba al centro (`components/CartelLogro.tsx`, `logros.recienCompletos`), sin marcarlo como visto; el viaje elegido respira (`components/mapa/respiracion.ts`); y al cambiar de tema el mapa nuevo aparece fundiéndose. Los colores entre un año y otro no se funden: MapLibre no anima colores que dependen de cada región.
@@ -176,6 +176,9 @@ Lo que se pinta sale de dos fuentes que pueden no coincidir: las **visitas** (de
    - La única fuente son los JSON de `backend/data/colecciones/`, uno por tema, escritos a mano (ver su `LEEME.md`). **Sin tablas y sin servicios externos**: no traer estos datos de Wikidata ni de ninguna API. Cada hecho cita su artículo de Wikipedia, que la app no abre.
    - Cada hecho es un lugar concreto con año y una frase; la persona es opcional. `revisar_colecciones` valida los archivos y completa la región desde las coordenadas con los GeoJSON del repo. Un archivo con errores se saltea y los demás siguen.
    - "Estuviste" cuenta la provincia y así se dice, porque el mapa no sabe en qué ciudad: haber ido solo al país no alcanza.
+   - El chip Personajes (`components/Personajes.tsx`) prende los puntos en el mapa, apagados por defecto: rombos, llenos si estuve en esa provincia y huecos si no (`components/mapa/personajes.ts`, color `mapa.personaje` del tema). No van en la lámina ni durante la repetición. También elige qué colecciones se ven en toda la app; la elección queda en el navegador, no en la URL (`hooks/usePreferenciaPersonajes.ts`).
+   - Mirando un año se muestran los hechos desde ese mapa hasta el siguiente (`tramoDe` en `colecciones.ts`): entre 1815 y 1878 no hay ninguno. El panel de la época suma quién andaba por ahí, con los puntos prendidos o no.
+   - "Te cruzaste con 3 de 7" (chip y Números) no cuenta obras ni curiosidades: Camus ambientó La peste en Orán, pero eso no dice que haya estado.
 
 **Ojo:** las fronteras de historical-basemaps son aproximadas y no cubren todos los años. Sirven para un diario personal, no como fuente académica.
 

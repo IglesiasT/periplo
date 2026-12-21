@@ -93,6 +93,7 @@ export const cristal: Tema = {
     resaltado: tinta,
     halo: '#ffffff',
     foto: tinta,
+    personaje: '#0f7a4d',
     rotuloPais: '#535b66',
     rotuloProvincia: '#2c3138',
     rotuloAgua: '#5e7f9b',

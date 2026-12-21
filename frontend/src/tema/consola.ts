@@ -89,6 +89,7 @@ export const consola: Tema = {
     resaltado: '#ffffff',
     halo: mar,
     foto: cian,
+    personaje: '#ff9ecb',
     rotuloPais: '#a7b0a2',
     rotuloProvincia: '#d5dacf',
     rotuloAgua: '#5f6e62',

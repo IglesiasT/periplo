@@ -7,15 +7,18 @@ import Exportar from './components/Exportar'
 import Leyenda from './components/mapa/Leyenda'
 import Mapa from './components/mapa/Mapa'
 import Panel from './components/Panel'
+import Personajes from './components/Personajes'
 import SelectorRepeticion from './components/Repeticion'
 import SelectorLente from './components/SelectorLente'
+import { hechosEnTramo, tramoDe } from './colecciones'
 import {
-  useAniosHistoricos, useEpoca, useEstados, useFichas, useFotos, useLogros, useReintentarFallidas, useRepeticion,
+  useAniosHistoricos, useColecciones, useEpoca, useEstados, useFichas, useFotos, useLogros, useReintentarFallidas, useRepeticion,
   useViajes,
 } from './hooks/consultas'
 import { useAcercar } from './hooks/useAcercar'
 import { useEstadoUrl } from './hooks/useEstadoUrl'
 import { useMarcarRegion } from './hooks/useMarcarRegion'
+import { useColeccionesVisibles, usePreferenciaPersonajes } from './hooks/usePreferenciaPersonajes'
 import { recienCompletos } from './logros'
 import { estadosHasta, nuevasEn, paradaVigente, type ParadaRepeticion } from './repeticion'
 import { abrirFicha, elegirLogro, hayAlgoElegido, regionesDe, resaltadasDe, type Seleccion, viajeElegido } from './seleccion'
@@ -79,6 +82,16 @@ export default function App() {
     [enRepeticion, repeticion.data, paradaRepeticion, resaltadasSeleccion],
   )
 
+  const colecciones = useColecciones()
+  const visibles = useColeccionesVisibles()
+  const { enMapa } = usePreferenciaPersonajes()
+  const tramo = useMemo(() => (epoca && anios.data ? tramoDe(epoca.anio, anios.data) : null), [epoca, anios.data])
+  // Mirando un año, los de su tramo.
+  const hechos = useMemo(() => {
+    const todos = visibles.flatMap((c) => c.hechos)
+    return tramo ? hechosEnTramo(todos, tramo) : todos
+  }, [visibles, tramo])
+
   const { encuadre, irA } = useAcercar(seleccion, viajes.data, logros.data)
 
   /** `acercar: false` para lo que se elige haciendo click en el mapa (ya se está mirando ahí) o no lleva a ningún lado. */
@@ -106,7 +119,7 @@ export default function App() {
   }
 
   // Sin estos datos el mapa queda mudo, sin explicar por qué: se avisa encima de él.
-  const consultaFallida = [estados, fotos, logros, anios, epocaConsulta, repeticion].find((consulta) => consulta.error)
+  const consultaFallida = [estados, fotos, logros, anios, epocaConsulta, repeticion, colecciones].find((consulta) => consulta.error)
   const reintentarFallidas = useReintentarFallidas()
   const enLogros = seleccion.pestania === 'logros'
   const conVitrina = enLogros && vistaLogros === 'vitrina' && logros.data !== undefined
@@ -141,6 +154,8 @@ export default function App() {
         alElegirRegion={(codigo) => seleccionar(abrirFicha(seleccion, codigo), { acercar: false })}
         fichas={fichas}
         fotos={fotos.data}
+        // En la repetición no van: el mapa es el de antes, y los rombos dicen dónde estuve hasta hoy.
+        personajes={enMapa && !enRepeticion ? hechos : undefined}
         epoca={epoca}
         alCargar={setMapa}
       >
@@ -191,6 +206,12 @@ export default function App() {
               }}
             />
           )}
+          {colecciones.data && colecciones.data.length > 0 && (
+            <Personajes
+              colecciones={colecciones.data}
+              onElegirRegion={(codigo) => seleccionar(abrirFicha(seleccion, codigo))}
+            />
+          )}
           <SelectorLente lente={lente} onCambiar={(nueva) => cambiar({ lente: nueva }, 'reemplazar')} />
           <Exportar
             tema={tema} lente={lente} estados={estados.data} resaltadas={resaltadas} epoca={epoca} fotos={fotos.data}
@@ -199,7 +220,7 @@ export default function App() {
           {/* En un año histórico, el panel de la época ocupa el lugar de la leyenda. */}
           {!epoca && <Leyenda tema={tema} />}
         </div>
-        {epoca && <EntidadesPisadas epoca={epoca} />}
+        {epoca && <EntidadesPisadas epoca={epoca} tramo={tramo} hechos={hechos} />}
         </BarreraDeErrores>
         )}
         {logroCelebrado && (

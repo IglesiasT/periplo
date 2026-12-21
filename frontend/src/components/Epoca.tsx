@@ -6,7 +6,8 @@ import { esAntiguo, type Parada, paradaAnterior, paradasDe, paradaSiguiente } fr
 import { periodoDe } from '../periodos'
 import { useTema } from '../tema/contexto'
 import { IconoReloj } from './Iconos'
-import type { Epoca } from '../types'
+import { andaban, rotuloTramo, type tramoDe } from '../colecciones'
+import type { Epoca, Hecho } from '../types'
 
 interface SelectorProps {
   /** Años con snapshot, de menor a mayor. */
@@ -127,9 +128,18 @@ export function SelectorEpoca({ anios, anio, cargando, onCambiar }: SelectorProp
 
 const REGIONES_A_LA_VISTA = 3
 
-/** "En 1800 pisaste territorio de X entidades": ocupa el lugar de la leyenda mientras se mira un año. */
-export function EntidadesPisadas({ epoca }: { epoca: Epoca }) {
+interface PisadasProps {
+  epoca: Epoca
+  /** Los años que cuenta este mapa, y los hechos de los personajes en ellos. */
+  tramo: ReturnType<typeof tramoDe> | null
+  hechos: Hecho[]
+}
+
+/** "En 1800 pisaste territorio de X entidades", y quién andaba por ahí: ocupa el lugar de la leyenda mientras se
+ *  mira un año. */
+export function EntidadesPisadas({ epoca, tramo, hechos }: PisadasProps) {
   const { pisadas } = epoca
+  const personas = andaban(hechos)
   const { tema } = useTema()
   return (
     // Se pliega para ver el mapa de abajo, y sigue plegado al cambiar de año.
@@ -162,6 +172,16 @@ export function EntidadesPisadas({ epoca }: { epoca: Epoca }) {
           )
         })}
       </ul>
+      {tramo && personas.length > 0 && (
+        <>
+          <p className="cursiva epoca-personajes">{rotuloTramo(tramo)}, quién andaba por ahí:</p>
+          <ul className="entidades">
+            {personas.map(({ persona, lugares }) => (
+              <li key={persona}><span>{persona}<span className="tenue"> · {lugares.join('; ')}</span></span></li>
+            ))}
+          </ul>
+        </>
+      )}
       <p className="epoca-fuente">
         Fronteras aproximadas de{' '}
         <a href="https://github.com/aourednik/historical-basemaps" target="_blank" rel="noreferrer">historical-basemaps</a>.

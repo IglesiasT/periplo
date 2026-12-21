@@ -4,11 +4,12 @@ import type { GeoJSONSource } from 'maplibre-gl'
 import workerUrl from 'maplibre-gl/dist/maplibre-gl-worker.mjs?url'
 import type { Resaltadas } from '../../resaltado'
 import type { Tema } from '../../tema'
-import type { Epoca, EstadosRegiones, Foto } from '../../types'
+import type { Epoca, EstadosRegiones, Foto, Hecho } from '../../types'
 import { aplicarCapas, aplicarEpoca, aplicarFeatureState } from './aplicar'
 import { crearEstilo, type Lente, SOURCES } from './estilo'
 import { fotosComoGeoJSON } from './fotos'
 import { conectarInteracciones, type EstadoInteracciones } from './interacciones'
+import { agregarRombos, personajesComoGeoJSON } from './personajes'
 import { entintar, regionesNuevas, sinMovimiento } from './tinta'
 import { respirar } from './respiracion'
 import RosaDeLosVientos from './RosaDeLosVientos'
@@ -52,6 +53,8 @@ interface Props {
   /** Si está, el mapa está en modo de marcar: cada click en una región la manda acá. */
   alClickearRegion?: (codigo: string) => void
   fotos: Foto[] | undefined
+  /** Los hechos de los personajes que van como puntos. Tiene que ser estable: cada lista nueva cierra su popup. */
+  personajes?: Hecho[]
   /** Click en una región fuera del modo de marcar (y que no cae en una foto): abre su ficha. */
   alElegirRegion?: (codigo: string) => void
   /** Códigos de las regiones con ficha escrita: el popup lo avisa. */
@@ -69,7 +72,7 @@ interface Props {
 }
 
 export default function Mapa({
-  tema, panelPlegado = false, lente, estados, resaltadas, encuadre, alClickearRegion, alElegirRegion, fichas, fotos, epoca, children, alCargar, respira = false,
+  tema, panelPlegado = false, lente, estados, resaltadas, encuadre, alClickearRegion, alElegirRegion, fichas, fotos, personajes, epoca, children, alCargar, respira = false,
 }: Props) {
   const contenedor = useRef<HTMLDivElement>(null)
   const mapRef = useRef<maplibregl.Map | null>(null)
@@ -80,9 +83,9 @@ export default function Mapa({
     ultimoClick.current = { codigo, donde, cuando: performance.now() }
     alClickearRegion(codigo)
   })
-  const interacciones = useRef<EstadoInteracciones>({ lente, epoca, fichas, alClickearRegion: marcarDesde, alElegirRegion })
+  const interacciones = useRef<EstadoInteracciones>({ lente, epoca, fichas, personajes, alClickearRegion: marcarDesde, alElegirRegion })
   useEffect(() => {
-    interacciones.current = { lente, epoca, fichas, alClickearRegion: marcarDesde, alElegirRegion }
+    interacciones.current = { lente, epoca, fichas, personajes, alClickearRegion: marcarDesde, alElegirRegion }
   })
   // Las ondas que se están abriendo, en píxeles del mapa. Cada una se borra sola al terminar su animación.
   const [ondas, setOndas] = useState<{ id: number; x: number; y: number }[]>([])
@@ -127,6 +130,7 @@ export default function Mapa({
     // Para el recorrido automático (e2e/recorrido.mjs): en el build de producción no existe.
     if (import.meta.env.DEV) window.__mapaPeriplo = map
     map.on('load', () => {
+      agregarRombos(map, tema)
       cargado.current = map
       setMapaCargado(map)
       setListo(true)
@@ -237,6 +241,13 @@ export default function Mapa({
     if (!map) return
     map.getSource<GeoJSONSource>('fotos')?.setData(fotosComoGeoJSON(fotos ?? []))
   }, [fotos, listo])
+
+  useEffect(() => {
+    const map = mapaListo(listo, mapRef.current, cargado.current)
+    if (!map) return
+    cerrarPopup.current?.()
+    map.getSource<GeoJSONSource>('personajes')?.setData(personajesComoGeoJSON(personajes ?? []))
+  }, [personajes, listo])
 
   return (
     <div className="mapa">

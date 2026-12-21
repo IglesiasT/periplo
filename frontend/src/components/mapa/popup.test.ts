@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest'
-import { htmlPopupEntidad, htmlPopupFoto, htmlPopupRegion } from './popup'
+import type { Hecho } from '../../types'
+import { htmlPopupEntidad, htmlPopupFoto, htmlPopupPersonajes, htmlPopupRegion } from './popup'
 
 const base = { nombre: 'Jujuy', detalle: 'Visitada', marcando: false, tieneFicha: false }
 
@@ -67,5 +68,24 @@ describe('htmlPopupEntidad', () => {
 describe('htmlPopupFoto', () => {
   it('escapa las rutas y el detalle', () => {
     expect(htmlPopupFoto('/a".jpg', '/b.jpg', '<x>')).not.toMatch(/a"|<x>/)
+  })
+})
+
+describe('htmlPopupPersonajes', () => {
+  const hecho = {
+    persona: 'Gauss', tipo: 'trabajo', desde: 1809, hasta: 1855, lugar: 'Gotinga', texto: 'Dirigió <b>', region_nombre: 'Baja Sajonia',
+    visitada: false,
+  } as Hecho
+
+  it('cuenta lo que pasó, y si estuve en la provincia', () => {
+    const html = htmlPopupPersonajes([hecho])
+    expect(html).toContain('<strong>Gauss</strong> · 1809 – 1855 · trabajo')
+    expect(html).toContain('Abrir la ficha de Baja Sajonia')
+    expect(html).not.toContain('Estuviste')
+    expect(htmlPopupPersonajes([{ ...hecho, visitada: true }])).toContain('Estuviste en Baja Sajonia')
+  })
+
+  it('escapa los textos', () => {
+    expect(htmlPopupPersonajes([hecho])).not.toContain('<b>')
   })
 })

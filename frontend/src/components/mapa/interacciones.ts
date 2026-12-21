@@ -4,9 +4,11 @@ import type { Point } from 'geojson'
 import { paisConBandera, urlBandera } from '../../banderas'
 import { ETIQUETAS_ESTADO } from '../../etiquetas'
 import { creditoBandera, nombreEntidad } from '../../historia'
-import type { Epoca, EstadoRegion } from '../../types'
-import { CAPAS_FOTOS, capasConsultables, type Lente, provinciasComoPaises } from './estilo'
-import { htmlPopupEntidad, htmlPopupFoto, htmlPopupRegion } from './popup'
+import { provinciaDe } from '../../colecciones'
+import type { Epoca, EstadoRegion, Hecho } from '../../types'
+import { CAPA_PERSONAJES, CAPAS_FOTOS, capasConsultables, type Lente, provinciasComoPaises } from './estilo'
+import { lugarDe } from './personajes'
+import { htmlPopupEntidad, htmlPopupFoto, htmlPopupPersonajes, htmlPopupRegion } from './popup'
 
 /** Lo que los handlers del mapa necesitan saber de React en el momento de cada evento. */
 export interface EstadoInteracciones {
@@ -14,6 +16,8 @@ export interface EstadoInteracciones {
   epoca?: Epoca
   /** Códigos de las regiones con ficha escrita. */
   fichas?: ReadonlySet<string>
+  /** Los hechos que están en el mapa: los puntos traen solo de qué lugar son. */
+  personajes?: Hecho[]
   /** Si está, el mapa está en modo de marcar: cada click en una región la manda acá, con el punto del click. */
   alClickearRegion?: (codigo: string, donde: maplibregl.LngLat) => void
   /** Click en una región fuera del modo de marcar (y que no cae en una foto). */
@@ -23,7 +27,7 @@ export interface EstadoInteracciones {
 /**
  * Popup al pasar el mouse y clicks. Los handlers de MapLibre se registran una sola vez al crear el mapa: si
  * recibieran las props directamente verían siempre las de ese momento, así que las piden en cada evento.
- * No hace falta desconectarlos: mueren con el mapa. Devuelve cómo cerrar el popup.
+ * No hace falta desconectarlos: mueren con el mapa. Devuelve cómo cerrar los popups.
  */
 export function conectarInteracciones(map: maplibregl.Map, estado: () => EstadoInteracciones) {
   // queryRenderedFeatures devuelve primero la capa de más arriba: el departamento si lo hay.
@@ -74,6 +78,22 @@ export function conectarInteracciones(map: maplibregl.Map, estado: () => EstadoI
       })
     popup.setLngLat(e.lngLat).setHTML(html).addTo(map)
   })
+  // El de un lugar con personajes, que se abre con un click.
+  const popupPersonajes = new maplibregl.Popup({ offset: 12, maxWidth: '300px' })
+  const abrirPersonajes = (hechos: Hecho[], punto: [number, number]) => {
+    popup.remove()
+    popupPersonajes.setLngLat(punto).setHTML(htmlPopupPersonajes(hechos)).addTo(map)
+    popupPersonajes.getElement().querySelector('.enlace')?.addEventListener('click', () => {
+      popupPersonajes.remove()
+      estado().alElegirRegion?.(provinciaDe(hechos[0]))
+    })
+  }
+  // Un grupo: acercar hasta el zoom en el que se separa.
+  const abrirGrupo = async (source: string, id: number, punto: [number, number]) => {
+    const zoom = await map.getSource<GeoJSONSource>(source)!.getClusterExpansionZoom(id)
+    map.easeTo({ center: punto, zoom })
+  }
+
   map.getCanvas().addEventListener('mouseleave', () => popup.remove())
 
   map.on('click', async (e) => {
@@ -85,6 +105,17 @@ export function conectarInteracciones(map: maplibregl.Map, estado: () => EstadoI
     }
 
     const [foto] = map.queryRenderedFeatures(e.point, { layers: CAPAS_FOTOS })
+    const [personaje] = foto ? [] : map.queryRenderedFeatures(e.point, { layers: [CAPA_PERSONAJES] })
+    if (personaje) {
+      const punto = (personaje.geometry as Point).coordinates as [number, number]
+      if (personaje.properties.cluster_id !== undefined) {
+        await abrirGrupo('personajes', personaje.properties.cluster_id, punto)
+        return
+      }
+      const hechos = estado().personajes?.filter((h) => lugarDe(h) === personaje.properties.lugar) ?? []
+      if (hechos.length) abrirPersonajes(hechos, punto)
+      return
+    }
     if (!foto) {
       const codigo = codigoEn(e.point)
       if (codigo) alElegirRegion?.(codigo)
@@ -92,9 +123,7 @@ export function conectarInteracciones(map: maplibregl.Map, estado: () => EstadoI
     }
     const punto = (foto.geometry as Point).coordinates as [number, number]
     if (foto.properties.cluster_id !== undefined) {
-      // Un grupo: acercar hasta el zoom en el que se separa.
-      const zoom = await map.getSource<GeoJSONSource>('fotos')!.getClusterExpansionZoom(foto.properties.cluster_id)
-      map.easeTo({ center: punto, zoom })
+      await abrirGrupo('fotos', foto.properties.cluster_id, punto)
       return
     }
     const { archivo, miniatura, detalle } = foto.properties as Record<string, string>
@@ -108,5 +137,8 @@ export function conectarInteracciones(map: maplibregl.Map, estado: () => EstadoI
     map.on('mouseenter', capa, () => { map.getCanvas().style.cursor = 'pointer' })
   }
 
-  return () => popup.remove()
+  return () => {
+    popup.remove()
+    popupPersonajes.remove()
+  }
 }

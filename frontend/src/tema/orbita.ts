@@ -94,6 +94,7 @@ export const orbita: Tema = {
     resaltado: '#ffffff',
     halo: mar,
     foto: '#ffffff',
+    personaje: '#d7a6ff',
     rotuloPais: '#aeb5bf',
     rotuloProvincia: '#d2d6dc',
     rotuloAgua: '#66717f',

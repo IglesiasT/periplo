@@ -139,6 +139,7 @@ export const atlas: Tema = {
     resaltado: tinta,
     halo: papel,
     foto: tinta,
+    personaje: '#2f5d46',
     rotuloPais: '#4f4232',
     rotuloProvincia: '#3b2f22',
     rotuloAgua: '#4d6b63',

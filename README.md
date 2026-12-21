@@ -37,7 +37,7 @@ La visión, el modelo de datos y las fases están en [CLAUDE.md](CLAUDE.md).
 **La historia (Fase 3)**
 - **Épocas:** un slider sobre el mapa recorre los snapshots de historical-basemaps, con el nombre de la época junto al año ("1815 · Era de las revoluciones", editable en `frontend/src/periodos.ts`). Arranca en el cambio de era, con los años anteriores plegados, y un botón los recorre solo hasta el presente. Cada región toma el color de la entidad que la ocupaba, distinto del de sus vecinas, y los nombres de esas entidades reemplazan a los países y provincias de hoy (en castellano para las ~650 más grandes y conocidas). Un panel cuenta las entidades cuyo territorio pisaste ese año.
 - **Fichas de región:** click en una región abre su ficha, con texto en markdown escrito a mano, sus visitas, quién pasó por ahí y a qué entidad perteneció en cada época.
-- **Personajes:** quién nació, vivió, escribió o está enterrado en cada lugar, en la ficha de la región. Salen de `backend/data/colecciones/`, un JSON por tema escrito a mano (por ahora, matemáticos y escritores); cómo sumar otros está en su `LEEME.md`.
+- **Personajes:** quién nació, vivió, escribió o está enterrado en cada lugar, en la ficha de la región. Salen de `backend/data/colecciones/`, un JSON por tema escrito a mano (por ahora, matemáticos y escritores); cómo sumar otros está en su `LEEME.md`. El chip Personajes los muestra en el mapa y cuenta con quiénes te cruzaste; mirando un año, aparece quién andaba por ahí.
 
 ## Estructura
 
