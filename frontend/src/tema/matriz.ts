@@ -91,6 +91,7 @@ export const matriz: Tema = {
     resaltado: negro,
     halo: mar,
     foto: negro,
+    personaje: negro,
     rotuloPais: '#1a1a1a',
     rotuloProvincia: '#1a1a1a',
     rotuloAgua: '#807f79',

@@ -1,5 +1,7 @@
 import { describe, expect, it } from 'vitest'
-import { aniosDeHecho, fuenteComun, hechosDeRegion } from './colecciones'
+import {
+  andaban, aniosDeHecho, contarCruces, crucesDe, fuenteComun, hechosDeRegion, hechosEnTramo, rotuloTramo, tramoDe,
+} from './colecciones'
 import type { Coleccion, Hecho } from './types'
 
 const hecho = (parcial: Partial<Hecho>): Hecho => ({
@@ -43,4 +45,57 @@ describe('aniosDeHecho', () => {
     expect(aniosDeHecho({ desde: 1777, hasta: 1777 })).toBe('1777')
     expect(aniosDeHecho({ desde: -320, hasta: -300 })).toBe('320 a. C. – 300 a. C.')
   })
+})
+
+describe('crucesDe', () => {
+  it('junta por provincia lo que hizo ahí, y deja sin lugares a quien no me crucé', () => {
+    const cruces = crucesDe([coleccion(
+      hecho({ persona: 'Kafka' }),
+      hecho({ tipo: 'tumba', visitada: true }),
+      hecho({ tipo: 'nacimiento', visitada: true }),
+      hecho({ tipo: 'vivio', visitada: true }),
+      hecho({ persona: null, visitada: true }),
+    )])
+    expect(cruces).toEqual([
+      { persona: 'Gauss', lugares: [{ codigo: 'DE-NI', nombre: 'Niedersachsen', donde: 'nació, vivió y está su tumba' }] },
+      { persona: 'Kafka', lugares: [] },
+    ])
+    expect(contarCruces(cruces)).toBe(1)
+  })
+
+  it('una obra o una curiosidad no cuentan: puede no haber estado nunca', () => {
+    const cruces = crucesDe([coleccion(hecho({ tipo: 'obra', visitada: true }), hecho({ tipo: 'curiosidad', visitada: true }))])
+    expect(cruces).toEqual([{ persona: 'Gauss', lugares: [] }])
+  })
+
+  it('dos comunas de Buenos Aires son un solo lugar', () => {
+    const comuna = (region: string) =>
+      hecho({ region, ancestros: ['AR-C', 'ARG'], region_nombre: 'Ciudad de Buenos Aires', visitada: true })
+    expect(crucesDe([coleccion(comuna('AR-02007'), comuna('AR-02098'))])[0].lugares.map((l) => l.codigo)).toEqual(['AR-C'])
+  })
+})
+
+describe('el tramo de un mapa', () => {
+  const anios = [1800, 1815, 1816, 1878]
+
+  it('llega hasta el año anterior al mapa siguiente', () => {
+    expect(rotuloTramo(tramoDe(1816, anios))).toBe('Entre 1816 y 1877')
+    expect(rotuloTramo(tramoDe(1815, anios))).toBe('En 1815')
+    expect(rotuloTramo(tramoDe(1878, anios))).toBe('Desde 1878')
+  })
+
+  it('entra lo que toca algún año, también en los bordes', () => {
+    const tramo = tramoDe(1816, anios)
+    const entra = (desde: number, hasta: number | null = null) => hechosEnTramo([hecho({ desde, hasta })], tramo).length === 1
+    expect([entra(1815), entra(1816), entra(1877), entra(1878), entra(1807, 1816), entra(1807, 1815), entra(1800, 1900)])
+      .toEqual([false, true, true, false, true, false, true])
+    expect(hechosEnTramo([hecho({ desde: 1986 })], tramoDe(1878, anios))).toHaveLength(1)
+  })
+})
+
+it('andaban: cada persona con sus lugares, sin tumbas ni obras', () => {
+  expect(andaban([
+    hecho({ desde: 1855, lugar: 'Cementerio', tipo: 'tumba' }), hecho({ desde: 1807 }), hecho({ desde: 1855, tipo: 'muerte' }),
+    hecho({ desde: 1777, lugar: 'Brunswick', tipo: 'nacimiento' }), hecho({ persona: 'Camus', lugar: 'Orán', tipo: 'obra' }),
+  ])).toEqual([{ persona: 'Gauss', lugares: ['Brunswick', 'Gotinga'] }])
 })

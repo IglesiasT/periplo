@@ -1,3 +1,5 @@
+import { aniosDeHecho, ETIQUETAS_HECHO } from '../../colecciones'
+import type { Hecho } from '../../types'
 import { escapar } from './fotos'
 
 interface PopupRegion {
@@ -61,4 +63,16 @@ export function htmlPopupEntidad({ nombre, bandera, credito, pisada, marcando }:
 export function htmlPopupFoto(archivo: string, miniatura: string, detalle: string): string {
   return `<div class="popup-foto"><a href="${escapar(archivo)}" target="_blank" rel="noreferrer">`
     + `<img src="${escapar(miniatura)}" alt=""></a>${escapar(detalle)}</div>`
+}
+
+/** Lo que pasó en un lugar. El botón abre la ficha de su provincia (lo conecta interacciones.ts) y va arriba
+ *  porque recibe el foco al abrirse: abajo de una lista larga, el popup aparecía desplazado hasta el final. */
+export function htmlPopupPersonajes(hechos: Hecho[]): string {
+  const [{ lugar, region_nombre, visitada }] = hechos
+  const filas = hechos.map((h) => `<li><strong>${escapar(h.persona ?? 'Curiosidad')}</strong> · ${aniosDeHecho(h)}`
+    + ` · ${ETIQUETAS_HECHO[h.tipo]}<br>${escapar(h.texto)}</li>`)
+  return `<div class="popup-personajes"><strong>${escapar(lugar)}</strong>`
+    + (visitada ? `<br><em>Estuviste en ${escapar(region_nombre)}</em>` : '')
+    + `<br><button type="button" class="enlace">Abrir la ficha de ${escapar(region_nombre)}</button>`
+    + `<ul>${filas.join('')}</ul></div>`
 }

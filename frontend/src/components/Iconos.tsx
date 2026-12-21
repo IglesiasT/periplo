@@ -30,6 +30,14 @@ export const IconoCapas = () => (
   </Icono>
 )
 
+/** Los personajes: un busto. */
+export const IconoPersona = () => (
+  <Icono>
+    <circle cx="10" cy="6.8" r="3.2" />
+    <path d="M4 16.5c.6-3.4 2.9-5 6-5s5.4 1.6 6 5z" />
+  </Icono>
+)
+
 /** Exportar: bajar el mapa como imagen. */
 export const IconoBajar = () => (
   <Icono>

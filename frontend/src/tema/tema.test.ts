@@ -109,6 +109,13 @@ describe.each(Object.values(TEMAS))('tema $id', (tema) => {
     expect(contraste(deseo, tierra)).toBeGreaterThanOrEqual(3)
   })
 
+  it('los personajes se separan de la tierra, de lo visitado y de su borde', () => {
+    const { personaje, noVisitado, halo } = tema.mapa
+    expect(contraste(personaje, noVisitado)).toBeGreaterThanOrEqual(3)
+    expect(contraste(personaje, halo)).toBeGreaterThanOrEqual(3)
+    expect(distancia(personaje, tema.estados.visitada)).toBeGreaterThanOrEqual(0.15)
+  })
+
   describe('las aguadas de las épocas', () => {
     const entintadas = tema.aguadas.map(([entintada]) => entintada)
     const diluidas = tema.aguadas.map(([, diluida]) => diluida)

@@ -1,6 +1,8 @@
 import { useState } from 'react'
+import { contarCruces, crucesDe } from '../colecciones'
 import { useEstadisticas } from '../hooks/consultas'
 import { useContador } from '../hooks/useContador'
+import { useColeccionesVisibles } from '../hooks/usePreferenciaPersonajes'
 
 const proporcion = (visitados: number, total: number) => (total ? (100 * visitados) / total : 0)
 
@@ -9,6 +11,7 @@ const PAISES_A_LA_VISTA = 5
 
 export default function Estadisticas() {
   const { data, error } = useEstadisticas()
+  const cruces = crucesDe(useColeccionesVisibles())
   const [todosLosPaises, setTodosLosPaises] = useState(false)
 
   if (error) return <p className="error">No se pudieron cargar las estadísticas.</p>
@@ -36,6 +39,12 @@ export default function Estadisticas() {
           <span className="cifra-valor">{data.entidades_historicas_pisadas}</span>
           {' '}{data.entidades_historicas_pisadas === 1 ? 'entidad histórica pisada' : 'entidades históricas pisadas'}
         </li>
+        {cruces.length > 0 && (
+          <li>
+            <span className="cifra-valor">{contarCruces(cruces)}</span>
+            {' '}de {cruces.length} personajes que pasaron por donde estuviste
+          </li>
+        )}
       </ul>
 
       <h3>Continentes</h3>

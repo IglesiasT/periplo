@@ -295,6 +295,28 @@ try {
   await abrir('/?region=DE-NI')
   comprobar('la ficha cuenta quién pasó por ahí, con su fuente', await hasta("[...document.querySelectorAll('.personaje strong')].some((p) => p.textContent.includes('Gauss')) && document.querySelector('.personaje a')?.href.includes('wikipedia.org/wiki/')", 10000))
 
+  // Los personajes: apagados hasta que se los pide. La preferencia queda en el perfil temporal de este Chrome.
+  await abrir('/#4/50/11')
+  const rombos = () => evaluar("window.__mapaPeriplo.queryRenderedFeatures({ layers: ['personajes'] }).length")
+  comprobar('los personajes arrancan apagados', (await rombos()) === 0)
+  await evaluar("document.querySelector('.personajes-chip').open = true")
+  await evaluar("document.querySelector('.personajes-tarjeta input').click()")
+  comprobar('el chip los prende en el mapa', await hasta("window.__mapaPeriplo.queryRenderedFeatures({ layers: ['personajes'] }).length > 3", 5000))
+  comprobar('y cuenta con quiénes me crucé', await evaluar("/Te cruzaste con \\d+ de \\d+/.test(document.querySelector('.personajes-tarjeta').textContent)"))
+  await evaluar("document.querySelector('.personajes-chip').open = false; window.__mapaPeriplo.jumpTo({ center: [9.936, 51.534], zoom: 11 })")
+  await hasta("window.__mapaPeriplo.loaded() && window.__mapaPeriplo.queryRenderedFeatures({ layers: ['personajes'] }).length > 0", 10000)
+  const gotinga = await evaluar(`(() => {
+    const { x, y } = window.__mapaPeriplo.project([9.936, 51.534])
+    const caja = window.__mapaPeriplo.getCanvas().getBoundingClientRect()
+    return { x: caja.left + x, y: caja.top + y }
+  })()`)
+  for (const type of ['mouseMoved', 'mousePressed', 'mouseReleased']) {
+    await cdp('Input.dispatchMouseEvent', { type, ...gotinga, button: type === 'mouseMoved' ? 'none' : 'left', clickCount: type === 'mouseMoved' ? 0 : 1 })
+  }
+  comprobar('un click en un rombo cuenta quién estuvo', await hasta("document.querySelector('.popup-personajes')?.textContent.includes('Gauss')", 5000))
+  await evaluar("document.querySelector('.popup-personajes .enlace')?.click()")
+  comprobar('y lleva a la ficha', await hasta("new URLSearchParams(location.search).get('region') === 'DE-NI' && !document.querySelector('.popup-personajes')", 5000))
+
   comprobar('una URL rara no rompe nada', await abrir('/?anio=hoy&lente=mundo&viaje=abc&pestania=nada#99/999/999') && !(await evaluar("Boolean(document.querySelector('.fallo'))")))
   // Cuando algo falla, se rompe solo esa zona. Se simula cortándole archivos y la API al navegador.
   await cdp('Network.enable')

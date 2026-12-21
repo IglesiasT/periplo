@@ -6,6 +6,7 @@ import type { ExpressionSpecification, LayerSpecification, StyleSpecification } 
 import type { FeatureCollection } from 'geojson'
 import { colorEntidad, nombreEntidad } from '../../historia'
 import type { Tema } from '../../tema'
+import { ROMBO_HUECO, ROMBO_LLENO } from './personajes'
 import type { Epoca } from '../../types'
 
 /**
@@ -308,6 +309,7 @@ export function reticula(): FeatureCollection {
 }
 
 export const CAPAS_FOTOS = ['fotos-grupos', 'fotos-punto']
+export const CAPA_PERSONAJES = 'personajes'
 
 /** Capas donde buscar la región bajo el mouse, de la más detallada a la menos, según el zoom y la lente. */
 export function capasConsultables(zoom: number, lente: Lente, enEpoca = false): string[] {
@@ -363,6 +365,11 @@ export function crearEstilo(tema: Tema, base: string, lente: Lente = 'automatica
       // cluster: MapLibre agrupa las fotos cercanas en un solo círculo (con "point_count") hasta este zoom.
       fotos: {
         type: 'geojson', data: { type: 'FeatureCollection', features: [] }, cluster: true, clusterRadius: 40, clusterMaxZoom: 14,
+      },
+      // Los personajes, un punto por lugar. De lejos se juntan; un grupo está lleno si estuve en alguno de sus lugares.
+      personajes: {
+        type: 'geojson', data: { type: 'FeatureCollection', features: [] }, cluster: true, clusterRadius: 18,
+        clusterMaxZoom: 9, clusterProperties: { visitada: ['any', ['get', 'visitada']] },
       },
       ...(tema.mapa.reticula ? { reticula: { type: 'geojson', data: reticula() } } as const : {}),
     },
@@ -454,6 +461,16 @@ export function crearEstilo(tema: Tema, base: string, lente: Lente = 'automatica
         paint: {
           'circle-color': tema.mapa.foto, 'circle-radius': 5, 'circle-stroke-color': tema.mapa.halo,
           'circle-stroke-width': 1.5,
+        },
+      },
+
+      {
+        id: CAPA_PERSONAJES, type: 'symbol', source: 'personajes',
+        layout: {
+          'icon-image': ['case', ['get', 'visitada'], ROMBO_LLENO, ROMBO_HUECO],
+          'icon-size': ['case', ['has', 'point_count'], 1.25, 0.9],
+          'icon-allow-overlap': true,
+          'icon-ignore-placement': true,
         },
       },
 

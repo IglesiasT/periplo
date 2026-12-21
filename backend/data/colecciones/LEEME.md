@@ -1,6 +1,6 @@
 # Colecciones: quién pasó por cada lugar
 
-Un archivo `.json` por tema. Se escriben a mano y son la única fuente: nada de esto se guarda en la base ni se baja de internet. Lo que está acá se ve en la ficha de cada región, en "Quién pasó por acá".
+Un archivo `.json` por tema. Se escriben a mano y son la única fuente: nada de esto se guarda en la base ni se baja de internet. Lo que está acá se ve en la ficha de cada región ("Quién pasó por acá"), en el mapa con el chip Personajes y al mirar un año.
 
 Para sumar un tema alcanza con un archivo nuevo; para sacarlo, con borrarlo.
 
@@ -19,6 +19,7 @@ Para sumar un tema alcanza con un archivo nuevo; para sacarlo, con borrarlo.
 
 - `persona`: opcional, una de las claves de `personas`. Sin ella, el hecho va bajo "Curiosidades".
 - `tipo`: `nacimiento`, `muerte`, `tumba`, `vivio`, `estudio`, `trabajo`, `obra` o `curiosidad`.
+  - Para "te cruzaste con…" no cuentan `obra` ni `curiosidad`: pueden ser de un lugar donde la persona nunca estuvo.
 - `desde` y `hasta`: años; los a. C. van en negativo. `hasta` es opcional.
 - `lugar`, `lat`, `lon`: una ciudad o un sitio concreto. "Francia" no sirve: el punto caería en cualquier lado.
 - `region`: no hace falta escribirla, la completa el comando de abajo.

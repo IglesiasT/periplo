@@ -1,4 +1,5 @@
-import { useEffect, useRef } from 'react'
+import { useRef } from 'react'
+import { useCerrarDesplegable } from '../hooks/useCerrarDesplegable'
 import { IconoCapas } from './Iconos'
 import type { Lente } from './mapa/Mapa'
 
@@ -20,25 +21,7 @@ export default function SelectorLente({ lente, onCambiar }: Props) {
   const desplegable = useRef<HTMLDetailsElement>(null)
   const actual = LENTES.find((opcion) => opcion.lente === lente) ?? LENTES[0]
 
-  // Se cierra con un click afuera o con Escape, como cualquier menú.
-  useEffect(() => {
-    const cerrarSiAfuera = (evento: PointerEvent) => {
-      const elemento = desplegable.current
-      if (elemento?.open && !elemento.contains(evento.target as Node)) elemento.open = false
-    }
-    const cerrarConEscape = (evento: KeyboardEvent) => {
-      const elemento = desplegable.current
-      if (evento.key !== 'Escape' || !elemento?.open) return
-      elemento.open = false
-      elemento.querySelector('summary')?.focus()
-    }
-    document.addEventListener('pointerdown', cerrarSiAfuera)
-    document.addEventListener('keydown', cerrarConEscape)
-    return () => {
-      document.removeEventListener('pointerdown', cerrarSiAfuera)
-      document.removeEventListener('keydown', cerrarConEscape)
-    }
-  }, [])
+  useCerrarDesplegable(desplegable)
 
   return (
     <details className="lentes-chip" ref={desplegable}>

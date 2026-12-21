@@ -142,6 +142,8 @@ export interface Tema {
     /** Claro alrededor de lo que va encima de todo: debajo del resaltado y en el borde de las fotos. */
     halo: string
     foto: string
+    /** Los rombos de los personajes: lleno con el borde en `halo`, o al revés. */
+    personaje: string
     rotuloPais: string
     rotuloProvincia: string
     rotuloAgua: string
