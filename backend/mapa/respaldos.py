@@ -3,8 +3,9 @@ Respaldos en .zip de lo que no se puede regenerar: viajes, visitas, marcas, fich
 histórica no van: salen de los comandos de datos. Las regiones se guardan por código, no por id: sirve aunque se
 vuelvan a cargar.
 
-Además de `manage.py respaldar`, el servidor hace uno solo al arrancar si el último es viejo (ver apps.py). Esos llevan
-otro nombre y son los únicos que se borran para hacer lugar: un respaldo hecho a mano no se toca nunca.
+Además de `manage.py respaldar`, el servidor hace uno solo al arrancar si el último es viejo (ver apps.py), y
+sincronizar_notion hace otro antes de escribir. Esos llevan otro nombre y son los únicos que se borran para hacer lugar:
+un respaldo hecho a mano no se toca nunca.
 """
 import io
 import logging
@@ -26,6 +27,8 @@ ARCHIVO_DATOS = 'diario.json'
 CARPETA_MEDIA = 'media'
 PREFIJO_MANUAL = 'periplo-'
 PREFIJO_AUTOMATICO = 'periplo-auto-'
+PREFIJO_NOTION = 'periplo-notion-'  # los que hace sincronizar_notion antes de escribir
+RESPALDOS_NOTION_A_CONSERVAR = 3
 SEGUNDOS_POR_DIA = 86400
 
 
@@ -55,9 +58,9 @@ def hace_falta(destino: Path, dias: int) -> bool:
     return not fechas or time.time() - max(fechas) > dias * SEGUNDOS_POR_DIA
 
 
-def podar(destino: Path, conservar: int) -> list[Path]:
+def podar(destino: Path, conservar: int, prefijo: str = PREFIJO_AUTOMATICO) -> list[Path]:
     """Borra los automáticos más viejos, dejando `conservar`. Devuelve los que borró."""
-    automaticos = sorted(destino.glob(f'{PREFIJO_AUTOMATICO}*.zip'), key=lambda p: p.stat().st_mtime, reverse=True)
+    automaticos = sorted(destino.glob(f'{prefijo}*.zip'), key=lambda p: p.stat().st_mtime, reverse=True)
     sobrantes = automaticos[conservar:]
     for archivo in sobrantes:
         archivo.unlink()
@@ -71,6 +74,13 @@ def respaldar_si_hace_falta() -> Path | None:
         return None
     ruta, _ = crear_respaldo(destino, PREFIJO_AUTOMATICO)
     podar(destino, settings.RESPALDOS_A_CONSERVAR)
+    return ruta
+
+
+def respaldar_antes_de_notion() -> Path:
+    destino = Path(settings.RESPALDOS_DIR)
+    ruta, _ = crear_respaldo(destino, PREFIJO_NOTION)
+    podar(destino, RESPALDOS_NOTION_A_CONSERVAR, PREFIJO_NOTION)
     return ruta
 
 

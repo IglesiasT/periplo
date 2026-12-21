@@ -71,8 +71,13 @@ class ClienteNotion:
             with urllib.request.urlopen(req, timeout=TIEMPO_MAXIMO_RED) as resp:
                 return json.load(resp)
         except urllib.error.HTTPError as e:
-            detalle = json.load(e)
+            try:
+                detalle = json.load(e)
+            except ValueError:  # un 502 trae una página HTML
+                raise ErrorNotion(f'{metodo} {ruta}: Notion respondió {e.code}. Probá de nuevo en un rato.') from e
             raise ErrorNotion(f'{metodo} {ruta}: {e.code} {detalle.get("code")} - {detalle.get("message")}') from e
+        except OSError as e:  # sin red, o tardó demasiado
+            raise ErrorNotion(f'no se pudo hablar con Notion ({e}). ¿Hay internet?') from e
 
     def base(self, database_id: str) -> dict:
         return self._llamar('GET', f'/databases/{database_id}')

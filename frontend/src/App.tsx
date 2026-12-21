@@ -1,5 +1,6 @@
 import { lazy, Suspense, useCallback, useMemo, useState } from 'react'
 import type * as maplibregl from 'maplibre-gl'
+import BarreraDeErrores from './components/BarreraDeErrores'
 import CartelLogro from './components/CartelLogro'
 import { EntidadesPisadas, SelectorEpoca } from './components/Epoca'
 import Exportar from './components/Exportar'
@@ -16,7 +17,7 @@ import { useAcercar } from './hooks/useAcercar'
 import { useEstadoUrl } from './hooks/useEstadoUrl'
 import { useMarcarRegion } from './hooks/useMarcarRegion'
 import { recienCompletos } from './logros'
-import { estadosHasta, nuevasEn, type ParadaRepeticion } from './repeticion'
+import { estadosHasta, nuevasEn, paradaVigente, type ParadaRepeticion } from './repeticion'
 import { abrirFicha, elegirLogro, hayAlgoElegido, regionesDe, resaltadasDe, type Seleccion, viajeElegido } from './seleccion'
 import { useTema } from './tema/contexto'
 
@@ -39,8 +40,9 @@ export default function App() {
   const epoca = anio === null ? undefined : epocaConsulta.data
   const [marcando, setMarcando] = useState(false)
   // La repetición de mi mapa no va a la URL: es algo que se mira de paso, como una animación.
-  const [paradaRepeticion, setParadaRepeticion] = useState<ParadaRepeticion>(null)
-  const enRepeticion = paradaRepeticion !== null && repeticion.data !== undefined
+  const [paradaElegida, setParadaRepeticion] = useState<ParadaRepeticion>(null)
+  const paradaRepeticion = repeticion.data ? paradaVigente(repeticion.data, paradaElegida) : null
+  const enRepeticion = paradaRepeticion !== null
   const [aviso, setAviso] = useState<string | null>(null)
   const [mapa, setMapa] = useState<maplibregl.Map | null>(null)
   // Al abrir la app, solo el mapa: el panel arranca plegado salvo que la URL traiga algo para leer en él.
@@ -126,6 +128,7 @@ export default function App() {
         plegado={panelPlegado}
         onPlegar={setPanelPlegado}
       />
+      <BarreraDeErrores zona="el mapa">
       <Mapa
         tema={tema}
         panelPlegado={panelPlegado}
@@ -142,6 +145,7 @@ export default function App() {
         alCargar={setMapa}
       >
         {conVitrina ? (
+          <BarreraDeErrores zona="la vitrina" salida={{ texto: 'Ver en el mapa', alSalir: () => setVistaLogros('mapa') }}>
           <Suspense fallback={<section className="vitrina" style={{ background: tema.vitrina.fondo }} aria-busy="true" />}>
             <Vitrina
               logros={logros.data!}
@@ -153,7 +157,9 @@ export default function App() {
               }}
             />
           </Suspense>
-        ) : (<>
+          </BarreraDeErrores>
+        ) : (
+        <BarreraDeErrores zona="los mandos del mapa">
         {/* La barra del pie: la leyenda y los mandos del mapa. Lo que se despliega sube desde ahí como tarjeta. */}
         <div className="controles-mapa">
           {enLogros && (
@@ -194,7 +200,8 @@ export default function App() {
           {!epoca && <Leyenda tema={tema} />}
         </div>
         {epoca && <EntidadesPisadas epoca={epoca} />}
-        </>)}
+        </BarreraDeErrores>
+        )}
         {logroCelebrado && (
           <CartelLogro
             logro={logroCelebrado} onCerrar={cerrarCartel}
@@ -206,6 +213,7 @@ export default function App() {
           />
         )}
       </Mapa>
+      </BarreraDeErrores>
     </div>
   )
 }

@@ -69,6 +69,7 @@ export default function Vitrina({ logros, elegido, onElegir, onVerMapa }: Props)
     if (!canvas) return
     let cancelado = false
     setListo(false)
+    setSinWebgl(false)
     Promise.all(fuentesDe(tema.vitrina).map((fuente) => document.fonts.load(fuente)))
       .catch(() => undefined)
       .then(() => {
@@ -88,7 +89,9 @@ export default function Vitrina({ logros, elegido, onElegir, onVerMapa }: Props)
           })
           escena.current.enfocar(elegidoActual.current)
           guardarVistos(vistosDe(ordenados))
-        } catch {
+        } catch (error) {
+          // Casi siempre es que falta WebGL, pero un diorama roto cae acá también: que quede dicho en la consola.
+          console.error('La vitrina no se pudo armar:', error)
           setSinWebgl(true)
         }
       })

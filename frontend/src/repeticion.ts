@@ -9,6 +9,11 @@ export function paradasRepeticion(repeticion: Repeticion): ParadaRepeticion[] {
   return [0, ...repeticion.pasos.map((_, i) => i + 1), null]
 }
 
+/** La parada, si todavía existe: borrar o cambiar un viaje mientras se mira la repetición la acorta. Si no, la última. */
+export function paradaVigente(repeticion: Repeticion, parada: ParadaRepeticion): ParadaRepeticion {
+  return parada === null ? null : Math.min(parada, repeticion.pasos.length)
+}
+
 export function momentoDe(repeticion: Repeticion, parada: number): MomentoRepeticion {
   return parada === 0 ? repeticion.inicio : repeticion.pasos[parada - 1]
 }

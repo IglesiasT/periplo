@@ -37,7 +37,9 @@ export function vistosDe(logros: Logro[]): Vistos {
 export function leerVistos(): Vistos {
   try {
     const guardado = JSON.parse(localStorage.getItem(CLAVE) ?? '{}')
-    return guardado && typeof guardado === 'object' ? guardado : {}
+    if (!guardado || typeof guardado !== 'object') return {}
+    // Lo que no tiene la forma de siempre se olvida: a lo sumo, se vuelve a animar.
+    return Object.fromEntries(Object.entries(guardado).filter((par): par is [string, string[]] => Array.isArray(par[1])))
   } catch {
     return {}
   }

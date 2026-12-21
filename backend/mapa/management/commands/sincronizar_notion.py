@@ -4,23 +4,31 @@ Sincroniza la base Destinations de Notion (y su base relacionada Lugares) con Vi
 - Cada destino es un Viaje (upsert por notion_id).
 - Las visitas creadas por este comando (desde_notion=True) se regeneran en cada corrida;
   las que cargues a mano no se tocan.
-- Nunca borra viajes: si un destino desaparece de Notion, solo lo avisa.
+- Nunca borra viajes: si un destino desaparece de Notion, solo lo avisa, y el viaje conserva sus visitas.
+- Antes de escribir hace un respaldo, y si Notion trae mucho menos que la última vez frena sin guardar nada.
 - No toca las marcas (lo corregido a mano en el mapa), pero avisa cuáles contradicen lo que trajo Notion.
 
 Uso:
     python manage.py sincronizar_notion --dry-run    # muestra qué haría, sin guardar
     python manage.py sincronizar_notion
     python manage.py sincronizar_notion --sin-nominatim
+    python manage.py sincronizar_notion --forzar     # aunque Notion traiga mucho menos que la última vez
 """
 from django.conf import settings
 from django.core.management.base import BaseCommand, CommandError
 from django.db import transaction
+from django.db.models import Q
 
 from mapa.estados import estado_de_visitas, pisa
 from mapa.models import Marca, Region, Viaje, Visita
 from mapa.notion import ClienteNotion, ErrorNotion, parsear_destino, parsear_lugar
+from mapa.respaldos import respaldar_antes_de_notion
 from mapa.sincronizacion import planificar_visitas
 from mapa.ubicacion import Ubicador
+
+# Perder al menos estas visitas, y más de la mitad de las que había, no parece un cambio hecho en Notion sino una
+# respuesta incompleta (la integración perdió acceso a una base, por ejemplo).
+PERDIDA_MINIMA = 5
 
 
 class Command(BaseCommand):
@@ -30,6 +38,9 @@ class Command(BaseCommand):
         parser.add_argument('--dry-run', action='store_true', help='Muestra el resultado sin guardar nada.')
         parser.add_argument('--sin-nominatim', action='store_true',
                             help='No consulta Nominatim para los destinos que solo tienen nombre.')
+
+        parser.add_argument('--forzar', action='store_true',
+                            help='Guarda aunque Notion traiga mucho menos que la última vez.')
 
     def handle(self, *args, **opts):
         if not settings.NOTION_DATABASE_ID:
@@ -49,7 +60,19 @@ class Command(BaseCommand):
         self.stdout.write(f'Notion: {len(destinos)} destinos y {len(lugares)} lugares.')
 
         ubicador = Ubicador(usar_nominatim=not opts['sin_nominatim'])
-        visitas, sin_ubicar = planificar_visitas(destinos, lugares, ubicador)
+        try:
+            visitas, sin_ubicar = planificar_visitas(destinos, lugares, ubicador)
+        except OSError as e:
+            raise CommandError(f'No se pudo ubicar todo ({e}). No se guardó nada: probá de nuevo, '
+                               'o con --sin-nominatim.') from e
+
+        ids_notion = {d.notion_id for d in destinos}
+        # Las que se regeneran. Las de un viaje que ya no está en Notion no: se perderían sin nada que las reemplace.
+        a_regenerar = Visita.objects.filter(desde_notion=True).filter(
+            Q(viaje__isnull=True) | Q(viaje__notion_id__in=ids_notion))
+        self.frenar_si_falta_mucho(a_regenerar, ids_notion, visitas, opts)
+        if not opts['dry_run'] and Viaje.objects.exists():
+            self.stdout.write(f'Respaldo: {respaldar_antes_de_notion()}')
 
         with transaction.atomic():
             viajes = {}
@@ -59,7 +82,7 @@ class Command(BaseCommand):
                     defaults={'nombre': destino.nombre, 'estado': destino.estado},
                 )
 
-            Visita.objects.filter(desde_notion=True).delete()
+            a_regenerar.delete()
             # Si ya cargaste a mano la misma región en el mismo viaje, se respeta la tuya.
             manuales = set(Visita.objects.values_list('viaje_id', 'region__codigo'))
             region_id = dict(Region.objects.values_list('codigo', 'id'))
@@ -80,6 +103,26 @@ class Command(BaseCommand):
             else:
                 self.stdout.write(self.style.SUCCESS(
                     f'{len(viajes)} viajes y {len(nuevas)} visitas sincronizados.'))
+
+    def frenar_si_falta_mucho(self, a_regenerar, ids_notion, visitas, opts):
+        def falta_mucho(antes: int, faltan: int) -> bool:
+            return faltan >= PERDIDA_MINIMA and faltan > antes / 2
+
+        viajes = set(Viaje.objects.exclude(notion_id__isnull=True).values_list('notion_id', flat=True))
+        antes = a_regenerar.count()
+        problemas = []
+        if falta_mucho(len(viajes), faltan := len(viajes - ids_notion)):
+            problemas.append(f'faltan {faltan} de {len(viajes)} viajes')
+        if falta_mucho(antes, antes - len(visitas)):
+            problemas.append(f'quedarían {len(visitas)} visitas de {antes}')
+        if not problemas:
+            return
+        mensaje = f'Notion trajo mucho menos que la última vez: {" y ".join(problemas)}.'
+        if opts['forzar'] or opts['dry_run']:
+            self.stdout.write(self.style.WARNING(mensaje))
+            return
+        raise CommandError(f'{mensaje} No se guardó nada. Revisá que la integración siga teniendo acceso a '
+                           'Destinations y a Lugares; si el cambio es de verdad, repetilo con --forzar.')
 
     def reportar(self, destinos, visitas, sin_ubicar):
         nombres = dict(Region.objects.values_list('codigo', 'nombre'))
@@ -109,7 +152,8 @@ class Command(BaseCommand):
         ids_notion = {d.notion_id for d in destinos}
         huerfanos = Viaje.objects.exclude(notion_id__isnull=True).exclude(notion_id__in=ids_notion)
         for viaje in huerfanos:
-            self.stdout.write(self.style.WARNING(f'"{viaje}" ya no está en Notion (no se borró).'))
+            self.stdout.write(self.style.WARNING(
+                f'"{viaje}" ya no está en Notion (no se borró, y conserva sus visitas).'))
 
     def reportar_marcas(self):
         """Las marcas que esconden algo que dice Notion: puede que Notion haya cambiado y la marca ya no haga falta."""

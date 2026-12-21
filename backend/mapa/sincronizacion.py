@@ -36,6 +36,12 @@ def planificar_visitas(
 ) -> tuple[list[VisitaPlanificada], list[str]]:
     """Devuelve (visitas, cosas sin ubicar). Una visita por viaje y región."""
     lugares_por_id = {lugar.notion_id: lugar for lugar in lugares}
+    # La API corta las relaciones en 25: los lugares de más no están en el destino, pero cada uno dice cuál es su viaje.
+    ids_por_destino = {destino.notion_id: dict.fromkeys(destino.lugares_ids) for destino in destinos}
+    for lugar in lugares:
+        for viaje_id in lugar.viajes_ids:
+            if viaje_id in ids_por_destino:
+                ids_por_destino[viaje_id][lugar.notion_id] = None
     ids_destinos = {destino.notion_id for destino in destinos}
     visitas: list[VisitaPlanificada] = []
     sin_ubicar: list[str] = []
@@ -44,7 +50,7 @@ def planificar_visitas(
         hecho = destino.estado == 'hecho'
         de_lugares = []
         # 1. Los Lugares del destino: son lo más preciso y traen su propio Estado (Visitado / Planeado).
-        for lugar in filter(None, map(lugares_por_id.get, destino.lugares_ids)):
+        for lugar in filter(None, map(lugares_por_id.get, ids_por_destino[destino.notion_id])):
             ubicacion = ubicar(ubicador, lugar.nombre, lugar.place, detallar=True)
             if ubicacion is None:
                 sin_ubicar.append(f'Lugar "{lugar.nombre}" (de {destino.nombre})')

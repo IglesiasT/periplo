@@ -1,11 +1,14 @@
 import io
+import tempfile
+import urllib.error
+from pathlib import Path
 from unittest import mock
 
-from django.core.management import call_command
+from django.core.management import CommandError, call_command
 from django.test import SimpleTestCase, TestCase, override_settings
 
 from ..models import Marca, Region, Viaje, Visita
-from ..notion import Destino, Lugar, Place, parsear_destino, parsear_lugar
+from ..notion import ClienteNotion, Destino, ErrorNotion, Lugar, Place, parsear_destino, parsear_lugar
 from ..sincronizacion import planificar_visitas
 from ..ubicacion import Ubicacion, area_bbox_km2, normalizar
 
@@ -49,6 +52,14 @@ class ParseoNotionTests(SimpleTestCase):
     def test_status_desconocido_cuenta_como_deseo(self):
         destino = parsear_destino(pagina('d1', Name=titulo('X'), Status=opcion('status', 'Nuevo'), Lugares=relacion()))
         self.assertEqual(destino.estado, 'deseo')
+
+
+class ClienteNotionTests(SimpleTestCase):
+    def test_lo_que_falla_en_la_red_es_un_error_de_notion(self):
+        for falla in (urllib.error.HTTPError('u', 502, 'Bad Gateway', {}, io.BytesIO(b'<html>')),
+                      urllib.error.URLError('sin red'), TimeoutError('tardó')):
+            with mock.patch('urllib.request.urlopen', side_effect=falla), self.assertRaises(ErrorNotion):
+                ClienteNotion('x').base('destinos')
 
 
 class UbicadorFalso:
@@ -97,6 +108,14 @@ class PlanificarVisitasTests(SimpleTestCase):
         destinos = [Destino('d1', 'Peru', 'deseo', None), Destino('d2', 'Migrate', 'en_curso', None)]
         self.assertEqual(self.planificar(destinos, []), ({('d1', 'PER'): False}, ['Migrate']))
 
+    def test_un_lugar_que_la_api_corto_de_la_relacion_igual_va_a_su_viaje(self):
+        # El destino solo nombra al primero; el segundo dice de qué viaje es.
+        destino = Destino('d1', 'Argentina', 'hecho', None, ['l1'])
+        lugares = [Lugar('l1', 'Tilcara', True, Place(-23.5, -65.4, ''), ['d1']),
+                   Lugar('l2', 'Mar del Plata', True, Place(-38.0, -57.5, ''), ['d1'])]
+        self.assertEqual(self.planificar([destino], lugares),
+                         ({('d1', 'AR-38084'): True, ('d1', 'AR-B'): True}, []))
+
     def test_lugar_sin_viaje_es_visita_sin_viaje(self):
         lugar = Lugar('l1', 'Mar del Plata', True, Place(-38.0, -57.5, ''), [])
         self.assertEqual(self.planificar([], [lugar]), ({(None, 'AR-B'): True}, []))
@@ -122,6 +141,14 @@ class SincronizarNotionTests(TestCase):
         cls.arg = Region.objects.create(nivel='pais', codigo='ARG', nombre='Argentina')
         cls.tucuman = Region.objects.create(nivel='provincia', codigo='AR-T', nombre='Tucumán', padre=cls.arg)
         cls.jujuy = Region.objects.create(nivel='provincia', codigo='AR-Y', nombre='Jujuy', padre=cls.arg)
+
+    def setUp(self):
+        carpeta = tempfile.TemporaryDirectory()
+        self.addCleanup(carpeta.cleanup)
+        self.respaldos = Path(carpeta.name) / 'respaldos'
+        ajustes = override_settings(RESPALDOS_DIR=self.respaldos, MEDIA_ROOT=Path(carpeta.name) / 'media')
+        ajustes.enable()
+        self.addCleanup(ajustes.disable)
 
     def sincronizar(self, destinos, **opciones):
         salida = io.StringIO()
@@ -170,6 +197,30 @@ class SincronizarNotionTests(TestCase):
         salida = self.sincronizar([])
         self.assertTrue(Viaje.objects.filter(notion_id='d1').exists())
         self.assertIn('ya no está en Notion', salida)
+        # Y sigue pintado: sus visitas no tienen con qué regenerarse.
+        self.assertEqual(Visita.objects.get(viaje__notion_id='d1').region, self.peru)
+
+    def test_si_notion_trae_mucho_menos_frena_sin_guardar(self):
+        self.sincronizar([Destino(f'd{i}', 'Peru', 'hecho', None) for i in range(6)])
+        with self.assertRaisesMessage(CommandError, 'faltan 5 de 6 viajes'):
+            self.sincronizar([Destino('d0', 'Tucuman', 'hecho', None)])
+        self.assertEqual(Viaje.objects.get(notion_id='d0').nombre, 'Peru')
+        self.sincronizar([Destino('d0', 'Tucuman', 'hecho', None)], forzar=True)
+        self.assertEqual(Viaje.objects.get(notion_id='d0').nombre, 'Tucuman')
+
+    def test_si_se_pierden_las_visitas_tambien_frena(self):
+        self.sincronizar([Destino(f'd{i}', 'Peru', 'hecho', None) for i in range(6)])
+        with self.assertRaisesMessage(CommandError, 'quedarían 0 visitas de 6'):
+            self.sincronizar([Destino(f'd{i}', 'Migrate', 'hecho', None) for i in range(6)])
+        self.assertEqual(Visita.objects.count(), 6)
+
+    def test_hace_un_respaldo_antes_de_escribir(self):
+        self.sincronizar([Destino('d1', 'Peru', 'hecho', None)])
+        self.assertFalse(self.respaldos.exists())  # la primera vez no había nada que perder
+        self.sincronizar([Destino('d1', 'Peru', 'hecho', None)], dry_run=True)
+        self.assertFalse(self.respaldos.exists())
+        self.sincronizar([Destino('d1', 'Peru', 'hecho', None)])
+        self.assertEqual(len(list(self.respaldos.glob('periplo-notion-*.zip'))), 1)
 
     def test_no_toca_las_marcas_y_avisa_las_que_contradicen(self):
         Marca.objects.create(region=self.peru, estado=Marca.Estado.NINGUNO)

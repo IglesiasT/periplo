@@ -37,6 +37,10 @@ def leer_gps(exif: Image.Exif) -> tuple[float, float] | tuple[None, None]:
         lon = a_grados(gps[ExifTags.GPS.GPSLongitude], gps[ExifTags.GPS.GPSLongitudeRef])
     except (KeyError, TypeError, ValueError, ZeroDivisionError):
         return None, None
+    # Una cámara sin señal puede escribir 0/0, que Pillow lee como NaN, y no se puede ni guardar ni mandar como JSON.
+    # La comparación también deja afuera al NaN.
+    if not (abs(lat) <= 90 and abs(lon) <= 180):
+        return None, None
     # Algunas apps escriben 0,0 cuando no tienen ubicación.
     return (lat, lon) if (lat, lon) != (0.0, 0.0) else (None, None)
 

@@ -6,7 +6,7 @@ import type { Resaltadas } from '../../resaltado'
 import type { Tema } from '../../tema'
 import type { Epoca, EstadosRegiones, Foto } from '../../types'
 import { aplicarCapas, aplicarEpoca, aplicarFeatureState } from './aplicar'
-import { crearEstilo, type Lente } from './estilo'
+import { crearEstilo, type Lente, SOURCES } from './estilo'
 import { fotosComoGeoJSON } from './fotos'
 import { conectarInteracciones, type EstadoInteracciones } from './interacciones'
 import { entintar, regionesNuevas, sinMovimiento } from './tinta'
@@ -89,6 +89,8 @@ export default function Mapa({
   const cerrarPopup = useRef<() => void>(null)
   // `listo` es estado (no ref) para que los efectos de abajo se vuelvan a correr cuando el mapa termina de cargar.
   const [listo, setListo] = useState(false)
+  // Faltó un GeoJSON: MapLibre termina de cargar igual, con esa capa vacía, y no se entendería por qué.
+  const [sinFronteras, setSinFronteras] = useState(false)
   // El mismo mapa que `cargado`, como estado: la rosa de los vientos lo necesita para escuchar el giro.
   const [mapaCargado, setMapaCargado] = useState<maplibregl.Map | null>(null)
   // El mapa que terminó de cargar. Si el tema cambia, el efecto que crea el mapa arma otro en el mismo
@@ -118,6 +120,10 @@ export default function Mapa({
     // Atrás y Adelante también vuelven a la posición que tenía esa entrada del historial.
     const alNavegar = () => map.jumpTo(vistaDesdeHash() ?? VISTA_INICIAL)
     window.addEventListener('popstate', alNavegar)
+    map.on('error', (evento) => {
+      console.error('MapLibre:', evento.error)
+      if ((SOURCES as readonly string[]).includes((evento as { sourceId?: string }).sourceId ?? '')) setSinFronteras(true)
+    })
     // Para el recorrido automático (e2e/recorrido.mjs): en el build de producción no existe.
     if (import.meta.env.DEV) window.__mapaPeriplo = map
     map.on('load', () => {
@@ -134,6 +140,7 @@ export default function Mapa({
       cargado.current = null
       setMapaCargado(null)
       setListo(false)
+      setSinFronteras(false)
     }
     // El estilo se arma con el tema: si cambia, se crea otro mapa.
   }, [tema])
@@ -237,6 +244,12 @@ export default function Mapa({
       {/* Los GeoJSON pesan varios MB: mientras bajan, el mapa no queda vacío y mudo. Al cambiar de tema tapa el mapa
           viejo de golpe y, cuando el nuevo está listo, se desvanece en lugar de cortarse. */}
       <div className={listo ? 'cargando listo' : 'cargando'} aria-hidden={listo}>{tema.voz.cargando}</div>
+      {sinFronteras && (
+        <div className="fallo fallo-aviso" role="alert">
+          <span>No se pudieron cargar las fronteras: el mapa está incompleto.</span>
+          <button type="button" onClick={() => window.location.reload()}>Recargar</button>
+        </div>
+      )}
       {ondas.map(({ id, x, y }) => (
         <span
           key={id} className="onda" style={{ left: x, top: y }} aria-hidden="true"

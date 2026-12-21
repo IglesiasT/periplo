@@ -7,6 +7,7 @@ import {
 } from '../seleccion'
 import { useTema } from '../tema/contexto'
 import type { Foto, Logro, Viaje } from '../types'
+import BarreraDeErrores from './BarreraDeErrores'
 import Estadisticas from './Estadisticas'
 import FichasLista from './FichasLista'
 import { LogrosLista } from './Logros'
@@ -131,6 +132,8 @@ export default function Panel({
           key={`${pestania}|${idViaje ?? ''}|${region ?? ''}`} className="aparecer"
           id="pestania-contenido" role="tabpanel" aria-labelledby={`pestania-${pestania}`}
         >
+          {/* Adentro del div con key: cambiar de pestaña o de viaje también sale de lo que se rompió. */}
+          <BarreraDeErrores zona="esta sección">
           {region ? (
             <>
               <button className="volver" onClick={() => onSeleccionar(cerrarFicha(seleccion), { acercar: false })}>
@@ -177,6 +180,7 @@ export default function Panel({
           ) : (
             <Estadisticas />
           )}
+          </BarreraDeErrores>
         </div>
       </div>
       <SelectorTema />

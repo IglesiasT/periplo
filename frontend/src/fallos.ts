@@ -1,0 +1,18 @@
+/** Lo que se le dice a quien usa la app cuando algo falla: qué pasó y qué puede hacer, no el error del navegador. */
+
+export const SIN_SERVIDOR = 'El servidor de Periplo no responde. Fijate que Django esté prendido.'
+export const SERVIDOR_FALLO = 'El servidor falló al responder. El detalle está en la consola de Django.'
+export const RESPUESTA_ILEGIBLE = 'El servidor contestó algo que la app no entiende.'
+
+/** Un error al dibujar, en palabras, si es uno de los que tienen arreglo conocido; null si es un bug cualquiera. */
+export function explicarFallo(error: Error): string | null {
+  if (/webgl/i.test(error.message)) {
+    return 'Este navegador no puede dibujar mapas: le falta WebGL 2. '
+      + 'Probá prendiendo la aceleración por hardware en su configuración, o con otro navegador.'
+  }
+  // Cada navegador lo dice distinto: Chrome, Firefox y Safari, en ese orden.
+  if (/dynamically imported module|importing a module script failed/i.test(error.message)) {
+    return 'No se pudo bajar esta parte de la app. Recargá la página; si sigue, fijate que Vite esté prendido.'
+  }
+  return null
+}

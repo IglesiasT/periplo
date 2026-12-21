@@ -293,6 +293,18 @@ try {
   }
 
   comprobar('una URL rara no rompe nada', await abrir('/?anio=hoy&lente=mundo&viaje=abc&pestania=nada#99/999/999') && !(await evaluar("Boolean(document.querySelector('.fallo'))")))
+  // Cuando algo falla, se rompe solo esa zona. Se simula cortándole archivos y la API al navegador.
+  await cdp('Network.enable')
+  await cdp('Network.setBlockedURLs', { urls: ['*/components/Vitrina.tsx*'] })
+  await abrir('/?pestania=logros')
+  comprobar('si la vitrina no baja, el panel y el mapa siguen', await hasta("document.querySelector('.mapa .fallo-zona') && document.querySelector('.panel .logros') && !document.querySelector('.fallo-pagina')", 10000))
+  await evaluar("[...document.querySelectorAll('.fallo-zona button')].find((b) => b.textContent === 'Ver en el mapa')?.click()")
+  comprobar('y se puede salir al mapa', await hasta("!document.querySelector('.fallo') && document.querySelector('.controles-mapa')", 3000))
+  await cdp('Network.setBlockedURLs', { urls: ['*/api/*'] })
+  await abrir('/')
+  comprobar('sin servidor, avisa en palabras', await hasta("document.querySelector('.aviso-datos')?.textContent.includes('no responde')", 20000))
+  await cdp('Network.setBlockedURLs', { urls: [] })
+
   comprobar('sin excepciones en la página', excepciones.length === 0, excepciones.slice(0, 3).join(' | '))
   ws.close()
 } catch (error) {

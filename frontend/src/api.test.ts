@@ -1,5 +1,6 @@
-import { describe, expect, it } from 'vitest'
-import { ErrorApi, reintentar } from './api'
+import { afterEach, describe, expect, it, vi } from 'vitest'
+import { ErrorApi, pedir, reintentar } from './api'
+import { RESPUESTA_ILEGIBLE, SERVIDOR_FALLO, SIN_SERVIDOR } from './fallos'
 
 describe('reintentar', () => {
   it('no insiste con lo que el servidor rechazó: una región que no existe no va a aparecer', () => {
@@ -33,5 +34,30 @@ describe('el mensaje de un ErrorApi', () => {
   it('sin nada legible, el estado', () => {
     expect(new ErrorApi(500, null).message).toBe('La API respondió 500')
     expect(new ErrorApi(400, {}).message).toBe('La API respondió 400')
+  })
+})
+
+describe('lo que dice pedir cuando falla', () => {
+  afterEach(() => vi.unstubAllGlobals())
+  const responder = (respuesta: () => Promise<Response>) => vi.stubGlobal('fetch', respuesta)
+
+  it('sin red, que el servidor no responde', async () => {
+    responder(() => Promise.reject(new TypeError('Failed to fetch')))
+    await expect(pedir('GET', '/api/estados/')).rejects.toThrow(SIN_SERVIDOR)
+  })
+
+  it('con Django apagado (el 500 vacío del proxy de Vite), lo mismo', async () => {
+    responder(async () => new Response('', { status: 500, headers: { 'Content-Type': 'text/plain' } }))
+    await expect(pedir('GET', '/api/estados/')).rejects.toThrow(SIN_SERVIDOR)
+  })
+
+  it('con la página de error de Django, que falló el servidor', async () => {
+    responder(async () => new Response('<h1>Error</h1>', { status: 500, headers: { 'Content-Type': 'text/html' } }))
+    await expect(pedir('GET', '/api/estados/')).rejects.toMatchObject({ status: 500, message: SERVIDOR_FALLO })
+  })
+
+  it('con una respuesta que no es JSON, que no se entiende', async () => {
+    responder(async () => new Response('<!doctype html>'))
+    await expect(pedir('GET', '/api/estados/')).rejects.toThrow(RESPUESTA_ILEGIBLE)
   })
 })
