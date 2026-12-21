@@ -116,6 +116,7 @@ Lo que se pinta sale de dos fuentes que pueden no coincidir: las **visitas** (de
    - Propiedades de la base: `Name` (title), `Status` (status: Not started / Investigando / In progress / Done!), `Place` (place, con lat/lon), `Tags` (multi-select por continente, Argentina o Concert), `Lugares` (relación con la base Lugares).
    - La API pública sí expone `Place` con `lat`/`lon`. La base **Lugares** también tiene `Place` y un `Estado` (Visitado / Planeado), que es el que decide si una visita está realizada. "In progress" significa "planificando", no "viajando".
    - Orden para ubicar: `Place` de los Lugares → `Place` del destino → nombre contra las `Region` → **Nominatim**, aceptando solo resultados de tipo país, provincia o ciudad. Las coordenadas se traducen a región con point-in-polygon.
+   - Lo que falta en Notion no borra: un viaje que ya no está conserva sus visitas. Antes de escribir hace un respaldo (`periplo-notion-*.zip`, quedan los últimos 3), y si Notion trae mucho menos que la última vez frena sin guardar (`--forzar` para seguir igual).
 6. Al final de la fase, cargar el nivel departamento de Argentina con la capa **Departamento del IGN**, que trae el código INDEC (campo `in1`).
    - Los dos primeros dígitos del código INDEC identifican la provincia, y con eso se arma la jerarquía.
    - Se usa IGN y no GADM porque es la fuente oficial y su licencia permite redistribuir, así que se puede commitear el GeoJSON derivado. GADM prohíbe la redistribución.
