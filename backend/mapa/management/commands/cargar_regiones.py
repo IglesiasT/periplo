@@ -13,10 +13,10 @@ from pathlib import Path
 import geopandas as gpd
 from django.core.management.base import BaseCommand, CommandError
 from django.db import transaction
-from django.db.models import ProtectedError
+from django.db.models import ProtectedError, Q
 
 from mapa.geodatos import CRS_AREAS_IGUALES, RAW_DIR, encuadre
-from mapa.models import Region
+from mapa.models import Foto, Region
 
 
 def leer_capa(path: Path) -> gpd.GeoDataFrame:
@@ -79,12 +79,16 @@ class Command(BaseCommand):
     def borrar_obsoletas(self, nivel: str, vigentes: set[str]):
         for region in Region.objects.filter(nivel=nivel).exclude(codigo__in=vigentes):
             try:
+                # Una foto no protege a su región (on_delete=SET_NULL), pero perdería dónde se sacó.
+                if fotos := Foto.objects.filter(
+                        Q(region=region) | Q(region__padre=region) | Q(region__padre__padre=region)):
+                    raise ProtectedError('Tiene fotos.', set(fotos))
                 region.delete()  # en cascada con sus subregiones
                 self.stdout.write(f'Borrada {region}: ya no está en los datos.')
             except ProtectedError:
                 self.stdout.write(self.style.WARNING(
-                    f'{region} ya no está en los datos pero tiene visitas, una marca o una ficha: no se borró. '
-                    'Reasignalas desde el admin.'))
+                    f'{region} ya no está en los datos pero tiene visitas, fotos, una marca o una ficha: no se '
+                    'borró. Reasignalas desde el admin.'))
 
     def upsert(self, regiones: list[Region]):
         # Un solo INSERT ... ON CONFLICT(codigo) DO UPDATE en lugar de miles de consultas.
