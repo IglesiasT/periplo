@@ -1,4 +1,5 @@
 import io
+import json
 
 from django.test import SimpleTestCase, TestCase
 
@@ -92,12 +93,55 @@ class NormalizarProvinciasTests(SimpleTestCase):
 
         provincias = gpd.GeoDataFrame(
             {'iso_3166_2': ['CO-ANT', 'CO-X01~'], 'adm1_code': ['COL-1', 'COL+99?'],
-             'name': ['Antioquia', None], 'adm0_a3': ['COL', 'COL']},
+             'name': ['Antioquia', None], 'name_es': ['Antioquia', None], 'adm0_a3': ['COL', 'COL']},
             geometry=[box(0, 0, 1, 1), box(2, 2, 3, 3)], crs='EPSG:4326',
         )
         resultado = normalizar_provincias(provincias).set_index('codigo')
         self.assertEqual(resultado.at['COL+99?', 'nombre'], 'Sin nombre')
         self.assertEqual(resultado.at['CO-ANT', 'nombre'], 'Antioquia')
+
+
+class NombresDeProvinciasTests(SimpleTestCase):
+    def nombres(self, *filas, correcciones=None) -> list[str]:
+        import pandas as pd
+
+        from ..nombres_provincias import en_castellano
+
+        columnas = ['codigo', 'adm0_a3', 'name', 'name_es']
+        return list(en_castellano(pd.DataFrame(filas, columns=columnas), correcciones or {}))
+
+    def test_en_castellano_y_sin_el_tipo_de_division(self):
+        self.assertEqual(self.nombres(
+            ('DE-NI', 'DEU', 'Niedersachsen', 'Baja Sajonia'),
+            ('CH-GR', 'CHE', 'Graubünden', 'los Grisones'),
+            ('PL-MZ', 'POL', 'Masovian', 'Voivodato de Mazovia'),
+            ('DE-X', 'DEU', 'Sin traducir', None),
+        ), ['Baja Sajonia', 'Grisones', 'Mazovia', 'Sin traducir'])
+
+    def test_donde_ya_se_habla_castellano_queda_el_de_siempre(self):
+        self.assertEqual(self.nombres(('AR-C', 'ARG', 'Ciudad de Buenos Aires', 'Buenos Aires')),
+                         ['Ciudad de Buenos Aires'])
+
+    def test_si_en_castellano_se_confunden_vuelven_al_original(self):
+        self.assertEqual(self.nombres(
+            ('LV-1', 'LVA', 'Cesvaines', 'Valmiera'), ('LV-2', 'LVA', 'Raunas', 'Valmiera'),
+            # Ya se llamaban igual (la ciudad y el condado): se traducen los dos.
+            ('IE-1', 'IRL', 'Cork', 'Corcaigh'), ('IE-2', 'IRL', 'Cork', 'Corcaigh'),
+        ), ['Cesvaines', 'Raunas', 'Corcaigh', 'Corcaigh'])
+
+    def test_la_correccion_a_mano_gana(self):
+        genova = ('IT-GE', 'ITA', 'Genova', 'Liguria')
+        self.assertEqual(self.nombres(genova, correcciones={'IT-GE': 'Génova'}), ['Génova'])
+
+    def test_las_correcciones_del_repo_estan_en_el_mapa_y_en_los_rotulos(self):
+        from ..geodatos import GEO_DIR
+        from ..nombres_provincias import leer_correcciones
+
+        correcciones = leer_correcciones()
+        for archivo in ('provincias.geojson', 'rotulos.geojson'):
+            features = json.loads((GEO_DIR / archivo).read_text(encoding='utf-8'))['features']
+            nombres = {f['properties'].get('codigo'): f['properties']['nombre'] for f in features}
+            self.assertEqual({c: nombres.get(c) for c in correcciones}, correcciones, archivo)
 
 
 class CargarRegionesBorradoTests(TestCase):

@@ -6,6 +6,9 @@ Salidas:
     backend/data/raw/{paises,provincias}.geojson   completos, los lee `cargar_regiones`
     frontend/public/geo/{paises,provincias}.geojson simplificados, los dibuja MapLibre
 
+Los nombres de las provincias salen en castellano (ver mapa/nombres_provincias.py). Después de corregir alguno en
+data/provincias_es.json hay que correr este comando, `generar_rotulos` y `cargar_regiones`: no vuelve a bajar nada.
+
 Uso:
     python manage.py descargar_natural_earth
     python manage.py descargar_natural_earth --simplificar-provincias 15% --forzar-descarga
@@ -16,6 +19,7 @@ import shapely
 from django.core.management.base import BaseCommand, CommandError
 
 from mapa.geodatos import GEO_DIR, RAW_DIR, SIN_NOMBRE, ErrorGeodatos, descargar, simplificar
+from mapa.nombres_provincias import en_castellano, leer_correcciones
 
 URL_BASE = 'https://naciscdn.org/naturalearth/10m/cultural'
 ZIP_PAISES = 'ne_10m_admin_0_countries.zip'
@@ -63,7 +67,8 @@ def normalizar_provincias(gdf: gpd.GeoDataFrame) -> gpd.GeoDataFrame:
     iso = gdf['iso_3166_2']
     iso_usable = iso.str.match(PATRON_ISO_3166_2, na=False) & ~iso.duplicated(keep=False)
     gdf = gdf.assign(codigo=iso.where(iso_usable, gdf['adm1_code']), name=gdf['name'].fillna(SIN_NOMBRE))
-    gdf = gdf.rename(columns={'name': 'nombre', 'adm0_a3': 'padre'})[['codigo', 'nombre', 'padre', 'geometry']]
+    gdf = gdf.assign(nombre=en_castellano(gdf, leer_correcciones()))
+    gdf = gdf.rename(columns={'adm0_a3': 'padre'})[['codigo', 'nombre', 'padre', 'geometry']]
     return anexar(gdf, TIERRA_DEL_FUEGO, gdf['padre'].isin(ISLAS_ATLANTICO_SUR))
 
 

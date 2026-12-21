@@ -49,6 +49,7 @@ backend/     Django + Django REST Framework + SQLite
   mapa/tests/   los tests, también por dominio
   data/entidades_es.json  nombres en castellano de las entidades históricas (escritos a mano)
   data/colecciones/       personajes y hechos ubicados en el mapa, un JSON por tema (escritos a mano)
+  data/provincias_es.json correcciones a los nombres en castellano de las provincias
   data/raw/  descargas y GeoJSON completos (ignorado por git, se regenera)
   media/     fotos subidas y miniaturas (ignorado por git)
 frontend/    React + TypeScript + Vite + MapLibre GL + TanStack Query + react-markdown
@@ -216,6 +217,8 @@ Opciones: `--simplificar-paises 15%`, `--simplificar-provincias 15%` (el default
 Incluye Antártida Argentina e Islas del Atlántico Sur tal como las publica el IGN.
 
 **Islas del Atlántico Sur:** Malvinas, Georgias del Sur y Sandwich del Sur son territorio argentino en todos los niveles del mapa. Natural Earth las trae como territorios británicos aparte (`FLK` y `SGS`). `descargar_natural_earth` las integra al país `ARG` y a la provincia de Tierra del Fuego (`AR-V`). Si `FLK` o `SGS` quedaran en la base, `cargar_regiones` los borra.
+
+**Nombres de las provincias:** salen en castellano (Baja Sajonia, Praga). Si alguno está mal, se corrige en `data/provincias_es.json` por código y se vuelven a correr `descargar_natural_earth`, `generar_rotulos` y `cargar_regiones`; los zips ya bajados se reusan.
 
 `cargar_regiones` lee los GeoJSON completos, calcula el área en la proyección de áreas iguales Mollweide y hace upsert por `codigo`, así que se puede correr varias veces. Si existe el GeoJSON de departamentos, los carga también.
 
