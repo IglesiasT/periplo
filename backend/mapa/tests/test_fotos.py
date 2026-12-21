@@ -43,6 +43,14 @@ class FotosTests(SimpleTestCase):
         datos = leer_foto(salida.getvalue())
         self.assertEqual((datos.lat, datos.lon, datos.tomada_en), (None, None, None))
 
+    def test_un_gps_sin_senal_o_imposible_cuenta_como_sin_gps(self):
+        from PIL.TiffImagePlugin import IFDRational
+
+        cero_sobre_cero = (IFDRational(0, 0),) * 3
+        for lat in (cero_sobre_cero, (200, 0, 0)):
+            datos = leer_foto(jpeg_con_gps(lat=lat))
+            self.assertEqual((datos.lat, datos.lon), (None, None))
+
     def test_formato_no_soportado(self):
         with self.assertRaises(ErrorFoto):
             leer_foto(b'esto no es una imagen')

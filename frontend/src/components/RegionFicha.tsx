@@ -1,11 +1,12 @@
 import Markdown from 'react-markdown'
+import { ErrorApi } from '../api'
 import { avisoMarca, estadoDeVisitas, pisa } from '../conflictos'
 import { ETIQUETAS_ESTADO, ETIQUETAS_MARCA, ETIQUETAS_NIVEL, etiquetaVisita, formatearFecha } from '../etiquetas'
 import { rangoMeses } from '../fechas'
 import { paisConBandera } from '../banderas'
 import { colorDeTono, formatearAnio } from '../historia'
 import { useGuardarFicha, useMarcar, useRegion } from '../hooks/consultas'
-import { useBorrador } from '../hooks/useBorrador'
+import { esTexto, useBorrador } from '../hooks/useBorrador'
 import type { EstadoMarca, RegionDetalle } from '../types'
 import { useConfirmar } from '../hooks/useConfirmar'
 import { useTema } from '../tema/contexto'
@@ -22,6 +23,9 @@ export default function RegionFicha({ codigo, onElegirViaje }: Props) {
   const region = useRegion(codigo)
 
   if (region.isPending) return <p className="vacio">Cargando…</p>
+  if (region.error instanceof ErrorApi && region.error.status === 404) {
+    return <p className="vacio">Esta región no está en el mapa: puede ser un enlace viejo.</p>
+  }
   if (region.error) return <p className="error">No se pudo cargar la región: {region.error.message}</p>
 
   const { nombre, nivel, ancestros } = region.data
@@ -50,7 +54,7 @@ function capitalizar(texto: string): string {
 }
 
 function Texto({ region }: { region: RegionDetalle }) {
-  const [borrador, setBorrador] = useBorrador<string>(`ficha.${region.codigo}`)
+  const [borrador, setBorrador] = useBorrador(`ficha.${region.codigo}`, esTexto)
   const guardar = useGuardarFicha()
   const confirmar = useConfirmar()
   const { ficha } = region

@@ -2,12 +2,15 @@ import type { FormEvent } from 'react'
 import { ErrorApi } from '../api'
 import { ETIQUETAS_ESTADO_VIAJE, mensajeBorrarViaje } from '../etiquetas'
 import { useBorrarViaje, useGuardarViaje } from '../hooks/consultas'
-import { useBorrador } from '../hooks/useBorrador'
+import { esBorradorDeViaje, useBorrador } from '../hooks/useBorrador'
 import type { DatosViaje, EstadoViaje, Viaje } from '../types'
 import CampoFecha from './CampoFecha'
 import { useConfirmar } from '../hooks/useConfirmar'
 
 const VACIO: DatosViaje = { nombre: '', estado: 'hecho', fecha_inicio: null, fecha_fin: null, notas: '' }
+
+// Los que muestran su error al lado; cualquier otro (el viaje ya no existe, la validación en general) va abajo.
+const CAMPOS_CON_ERROR = ['nombre', 'estado', 'fecha_inicio', 'fecha_fin']
 
 interface Props {
   /** Sin viaje, el formulario crea uno nuevo. */
@@ -20,7 +23,7 @@ interface Props {
 
 export default function ViajeForm({ viaje, cantidadFotos = 0, onGuardado, onBorrado }: Props) {
   // Formulario controlado: lo que se ve es lo guardado con los cambios sin guardar encima.
-  const [borrador, setBorrador] = useBorrador<DatosViaje>(`viaje.${viaje?.id ?? 'nuevo'}`)
+  const [borrador, setBorrador] = useBorrador(`viaje.${viaje?.id ?? 'nuevo'}`, esBorradorDeViaje)
   const guardado: DatosViaje = viaje
     ? { nombre: viaje.nombre, estado: viaje.estado, fecha_inicio: viaje.fecha_inicio,
         fecha_fin: viaje.fecha_fin, notas: viaje.notas }
@@ -105,7 +108,7 @@ export default function ViajeForm({ viaje, cantidadFotos = 0, onGuardado, onBorr
         <textarea rows={4} value={datos.notas} onChange={(e) => cambiar('notas', e.target.value)} />
       </label>
 
-      {guardar.error && !(guardar.error instanceof ErrorApi && Object.keys(errores).length) && (
+      {guardar.error && !CAMPOS_CON_ERROR.some((campo) => errores[campo]) && (
         <Error mensajes={[guardar.error.message]} />
       )}
 

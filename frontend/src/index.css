@@ -1858,11 +1858,90 @@ textarea {
   }
 }
 
-/* La barrera de errores: reemplaza a toda la app. */
-.fallo {
+/* --- Cuando algo falla (BarreraDeErrores.tsx) --- */
+
+/* La app entera: la última red. */
+.fallo-pagina {
   max-width: 520px;
-  margin: 15vh auto 0;
-  padding: 0 16px;
+  margin: 0 auto;
+  padding: 14vh 16px 0;
+}
+
+.fallo-brujula {
+  color: var(--tinta);
+}
+
+.fallo-aguja {
+  fill: var(--carmin);
+}
+
+/* Una zona: el mapa, sus mandos, la vitrina o lo que muestra el panel. El resto sigue andando. */
+.fallo-zona h2 {
+  margin-top: 0;
+}
+
+.fallo .acciones {
+  flex-wrap: wrap;
+  margin-top: 16px;
+}
+
+.fallo button {
+  min-height: 32px;
+  padding: 4px 12px;
+  border: 1px solid var(--marco);
+  border-radius: var(--radio);
+  background: var(--panel);
+  color: var(--tinta);
+  font: inherit;
+  cursor: pointer;
+}
+
+.fallo details {
+  margin-top: 16px;
+  color: var(--tenue);
+  font-size: 0.875rem;
+  overflow-wrap: anywhere;
+}
+
+.fallo summary {
+  cursor: pointer;
+}
+
+/* Sobre el mapa van como una tarjeta, centrada en lo que deja libre el panel (376px, el mismo margen de vista.ts). */
+.app > .fallo-zona,
+.mapa > .fallo-zona,
+.fallo-aviso {
+  position: absolute;
+  z-index: 1;
+  left: calc(50% + 188px);
+  box-sizing: border-box;
+  width: min(440px, calc(100vw - 32px));
+  padding: 20px 24px;
+  border: 1px solid var(--marco);
+  border-radius: var(--radio);
+  background: var(--papel);
+  box-shadow: var(--sombra);
+  transform: translateX(-50%);
+}
+
+.app > .fallo-zona,
+.mapa > .fallo-zona {
+  top: 25vh;
+}
+
+.fallo-aviso {
+  top: 16px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 10px 16px;
+}
+
+.panel-plegado > .fallo-zona,
+.panel-plegado .mapa > .fallo-zona,
+.panel-plegado .fallo-aviso {
+  left: 50%;
 }
 
 /* Los países junto al título, en una línea tranquila: la cifra grande es la de Números, y es la única. */

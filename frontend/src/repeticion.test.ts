@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { cuenta, estadosHasta, nuevasEn, paradasRepeticion, rotuloDe } from './repeticion'
+import { cuenta, estadosHasta, nuevasEn, paradasRepeticion, paradaVigente, rotuloDe } from './repeticion'
 import type { Repeticion } from './types'
 
 const REPETICION: Repeticion = {
@@ -19,6 +19,18 @@ const REPETICION: Repeticion = {
 describe('paradasRepeticion', () => {
   it('arranca en lo que no tiene fecha, sigue por cada viaje y termina en el mapa de hoy', () => {
     expect(paradasRepeticion(REPETICION)).toEqual([0, 1, 2, null])
+  })
+})
+
+describe('paradaVigente', () => {
+  it('si la repetición se acortó, queda en la última parada que hay', () => {
+    expect(paradaVigente(REPETICION, 5)).toBe(2)
+    expect(paradaVigente({ ...REPETICION, pasos: [] }, 1)).toBe(0)
+  })
+
+  it('no toca una parada que existe, ni el mapa de hoy', () => {
+    expect(paradaVigente(REPETICION, 1)).toBe(1)
+    expect(paradaVigente(REPETICION, null)).toBeNull()
   })
 })
 

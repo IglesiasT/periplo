@@ -2,6 +2,7 @@ import type {
   DatosViaje, DatosVisita, Epoca, EstadoMarca, Estadisticas, EstadosRegiones, Ficha, FichaResumen, Foto, Logro, Marca,
   MarcaResumen, RegionDetalle, Repeticion, Viaje, Visita,
 } from './types'
+import { RESPUESTA_ILEGIBLE, SERVIDOR_FALLO, SIN_SERVIDOR } from './fallos'
 
 /** Error de la API. DRF devuelve los errores de validación como { campo: ["mensaje"] }. */
 export class ErrorApi extends Error {
@@ -26,18 +27,31 @@ export function reintentar(fallos: number, error: Error): boolean {
   return fallos < 3 && !(error instanceof ErrorApi && error.status < 500)
 }
 
-async function pedir<T>(metodo: string, url: string, cuerpo?: unknown): Promise<T> {
+/** El cuerpo de una respuesta con error. Un 5xx sin JSON se cuenta en palabras: con Django apagado, el proxy de Vite
+ *  contesta un 500 vacío; con Django roto, el 500 trae su página de error en HTML. */
+async function cuerpoDeError(respuesta: Response): Promise<unknown> {
+  const cuerpo: unknown = await respuesta.json().catch(() => null)
+  if (cuerpo !== null || respuesta.status < 500) return cuerpo
+  return { detail: respuesta.headers.get('Content-Type')?.includes('text/html') ? SERVIDOR_FALLO : SIN_SERVIDOR }
+}
+
+export async function pedir<T>(metodo: string, url: string, cuerpo?: unknown): Promise<T> {
   // FormData (subida de archivos) va tal cual: el navegador arma el multipart y su Content-Type.
   const esFormulario = cuerpo instanceof FormData
   const respuesta = await fetch(url, {
     method: metodo,
     headers: cuerpo === undefined || esFormulario ? {} : { 'Content-Type': 'application/json' },
     body: cuerpo === undefined ? undefined : esFormulario ? cuerpo : JSON.stringify(cuerpo),
+  }).catch((causa: unknown) => {
+    throw new Error(SIN_SERVIDOR, { cause: causa })
   })
   if (!respuesta.ok) {
-    throw new ErrorApi(respuesta.status, await respuesta.json().catch(() => null))
+    throw new ErrorApi(respuesta.status, await cuerpoDeError(respuesta))
   }
-  return respuesta.status === 204 ? (undefined as T) : respuesta.json()
+  if (respuesta.status === 204) return undefined as T
+  return respuesta.json().catch((causa: unknown) => {
+    throw new Error(RESPUESTA_ILEGIBLE, { cause: causa })
+  })
 }
 
 export const obtenerEstados = () => pedir<EstadosRegiones>('GET', '/api/estados/')
