@@ -20,6 +20,8 @@ const OBJETIVOS: Record<string, string[]> = {
   // Se cumplen con regiones de cada país, no con el país entero.
   virreinato: ['AR-A', 'BO-B', 'BR-RS', 'CL-AN', 'PY-1', 'PE-PUN', 'UY-AR'],
   sudamerica: ['ARG', 'BOL', 'BRA', 'CHL', 'COL', 'ECU', 'GUY', 'PRY', 'PER', 'SUR', 'URY', 'VEN'],
+  pacto_de_varsovia: ['RUS', 'POL', 'DE-BE', 'CZE', 'HUN', 'ROU', 'BGR', 'ALB'],
+  campania_libertadora: ['AR-M', 'AR-J', 'CL-RM', 'CL-ML', 'CL-VS', 'PE-ICA', 'PER-591', 'EC-G'],
   ruta_de_la_seda: ['CN-SN', 'CN-GS', 'CN-XJ', 'UZ-SA', 'UZ-BU', 'TM-M', 'IR-30', 'IRN-3216', 'IQ-BG', 'SY-HL', 'TR-34'],
   asiria: ['CY-01', 'EG-ALX', 'IQ-AN', 'IR-05', 'IL-D', 'JO-AJ', 'LB-AS', 'PS-GZZ', 'SY-DI', 'TR-01'],
 }

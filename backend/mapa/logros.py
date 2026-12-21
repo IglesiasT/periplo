@@ -149,8 +149,6 @@ LOGROS = [
           regiones('AR-Q', 'AR-R', 'AR-U', 'AR-Z', 'AR-V')),
     Logro('plata', 'Las dos orillas del Plata', 'Pisar las dos costas del Río de la Plata.',
           grupos({'Orilla argentina': ['AR-C', 'AR-B'], 'Orilla uruguaya': ['URY']})),
-    Logro('estrecho', 'Las columnas de Hércules', 'Las dos orillas del Estrecho de Gibraltar.',
-          regiones('ESP', 'MAR')),
     # Estambul tiene las dos orillas: alcanza con ella. Si no, vale una provincia vecina de cada lado.
     Logro('bosforo', 'Las dos orillas del Bósforo', 'Europa y Asia frente a frente.',
           grupos({'Orilla europea': ['TR-34', 'TR-39', 'TR-59'], 'Orilla asiática': ['TR-34', 'TR-41', 'TR-77']})),
@@ -188,9 +186,20 @@ LOGROS = [
           regiones('COL', 'ECU', 'PER', 'BOL', 'CHL', 'ARG')),
     Logro('sudamerica', 'Sudamérica', 'Los doce países independientes del continente.',
           regiones('ARG', 'BOL', 'BRA', 'CHL', 'COL', 'ECU', 'GUY', 'PRY', 'PER', 'SUR', 'URY', 'VEN')),
-    Logro('urss', 'Los sucesores de la URSS', 'Las quince repúblicas que salieron de la Unión Soviética.',
-          regiones('RUS', 'UKR', 'BLR', 'MDA', 'EST', 'LVA', 'LTU', 'GEO', 'ARM', 'AZE',
-                   'KAZ', 'UZB', 'TKM', 'KGZ', 'TJK')),
+    # Los países de 1955 con sus territorios de hoy. Berlín cuenta entera: los datos no separan la parte oriental.
+    Logro('pacto_de_varsovia', 'El Pacto de Varsovia',
+          'Los ocho países que firmaron la alianza del bloque del Este en 1955.',
+          grupos({
+              'Unión Soviética': ['RUS', 'UKR', 'BLR', 'MDA', 'EST', 'LVA', 'LTU', 'GEO', 'ARM', 'AZE',
+                                  'KAZ', 'UZB', 'TKM', 'KGZ', 'TJK'],
+              'Polonia': ['POL'],
+              'Alemania Oriental': ['DE-BE', 'DE-BB', 'DE-MV', 'DE-SN', 'DE-ST', 'DE-TH'],
+              'Checoslovaquia': ['CZE', 'SVK'],
+              'Hungría': ['HUN'],
+              'Rumania': ['ROU'],
+              'Bulgaria': ['BGR'],
+              'Albania': ['ALB'],
+          })),
     Logro('continentes', 'Los seis continentes', 'Al menos un país en cada continente habitado.',
           continentes('South America', 'North America', 'Europe', 'Africa', 'Asia', 'Oceania')),
     # Naciones formables: cada una en su máxima expansión. Los datos de historical-basemaps tienen años sueltos;

@@ -46,6 +46,25 @@ const VIRREINATO: [number, number][] = [
   [-75.5, -46], [-73.5, -41], [-70.5, -33], [-70.3, -26], [-70.3, -18.5],
 ]
 
+/**
+ * La costa del Pacífico de la Campaña Libertadora. No va por lon/lat: de Mendoza a Guayaquil el mapa es una tira larga
+ * y angosta, así que está acortado de norte a sur y ensanchado al pie de los Andes. Son medidas del diorama, con el
+ * norte al fondo, como en los otros mapas.
+ */
+const PACIFICO: [number, number][] = [
+  [-0.1, -0.74], [-0.12, -0.5], [-0.24, -0.22], [-0.27, -0.1], [-0.2, 0.04], [-0.17, 0.14], [-0.32, 0.31], [-0.5, 0.42],
+  [-0.55, 0.52], [-0.35, 0.68], [0, 0.76], [0.4, 0.65], [0.66, 0.38], [0.76, 0], [0.66, -0.38], [0.4, -0.65], [0.12, -0.75],
+]
+
+/** Europa del Rin al Volga, simplificada: el Báltico, el Mar Negro y el Adriático quedan de agua. */
+const EUROPA_ORIENTAL: [number, number][] = [
+  [13, 45.5], [9, 45.2], [6.5, 47.5], [6, 50], [7, 53.3], [10.8, 54], [14, 54], [18.5, 54.6], [21, 55.5], [21.5, 57.5],
+  [24, 57.2], [23.7, 59.2], [30, 60], [29, 62.5], [37, 63.5], [45, 59.5], [50.5, 54], [51.5, 49], [50, 46], [47, 45],
+  [47.5, 42.5], [46, 40.5], [41.5, 41.3], [39, 43.8], [37, 45.2], [35, 45], [33.5, 44.5], [32.5, 46], [30.5, 46],
+  [28.7, 44], [28, 42], [28.5, 41], [26, 40.8], [23.5, 40.3], [23.5, 38], [21.5, 37.2], [20.5, 39.2], [19.4, 40.5],
+  [19.4, 42], [15.5, 44],
+]
+
 type Lugar = [number, number]
 /** Una pieza de un emblema, relativa a su lugar: geometría, color, posición y, si hace falta, giro y extras. */
 type Parte = [THREE.BufferGeometry, string, Pieza['p'], Pieza['r']?, Partial<Pieza>?]
@@ -76,15 +95,15 @@ function mapa(P: Pieza[], { diorama: D }: Colores, contorno: Lugar[], [lon0, lat
         P.push(pieza(cono(0.014, 0.025, 5), D.nieve, [x, y + 0.058, z], 'escena'))
       }
     },
-    /** Una línea apoyada sobre la tierra: un río, o un camino. */
-    linea(lugares: Lugar[], color: string, ancho = 0.012) {
+    /** Una línea apoyada sobre la tierra: un río, o un camino. Con `o`, el tramo de una etapa; con `alto`, un muro. */
+    linea(lugares: Lugar[], color: string, ancho = 0.012, o: Pieza['o'] = 'escena', alto = 0.004) {
       const puntos = lugares.map(proyectar)
       puntos.slice(1).forEach(([x, z], i) => {
         const [px, pz] = puntos[i], dx = x - px, dz = z - pz
-        P.push(pieza(caja(ancho, 0.004, Math.hypot(dx, dz)), color, [(x + px) / 2, y + 0.002, (z + pz) / 2], 'escena', [0, Math.atan2(dx, dz), 0]))
+        P.push(pieza(caja(ancho, alto, Math.hypot(dx, dz)), color, [(x + px) / 2, y + alto / 2, (z + pz) / 2], o, [0, Math.atan2(dx, dz), 0]))
       })
     },
-    emblema(o: number, lugar: Lugar, partes: Parte[]) {
+    emblema(o: Pieza['o'], lugar: Lugar, partes: Parte[]) {
       const [x, z] = proyectar(lugar)
       for (const [g, c, [dx, dy, dz], r, extra] of partes) {
         g.scale(tam, tam, tam)
@@ -508,6 +527,239 @@ export const DIORAMAS: Record<string, Constructor> = {
       [caja(0.07, 0.06, 0.012), D.arena, [0, 0.03, 0]],
       [caja(0.022, 0.085, 0.022), D.arena, [0.045, 0.0425, 0]],
       [cilindro(0.03, 0.03, 0.012, 3), D.arena, [-0.005, 0.07, 0], [-PI / 2, 0, 0]],
+    ])
+    return { piezas: P }
+  },
+
+  /**
+   * De Mendoza a Guayaquil: las dos columnas que cruzan los Andes y se juntan en Chacabuco, la flota que zarpa de
+   * Valparaíso y la costa del Perú. Cada etapa es una escena y el tramo que llega a ella, por tierra o por mar.
+   */
+  campania_libertadora(L, colores) {
+    const { diorama: D, madera } = colores
+    const P: Pieza[] = []
+    const m = mapa(P, colores, PACIFICO, [0, 0], 1, 1)
+    const [mendoza, sanJuan, santiago, maule, valparaiso, ica, lima, guayaquil] =
+      ['AR-M', 'AR-J', 'CL-RM', 'CL-ML', 'CL-VS', 'PE-ICA', 'PER-591', 'EC-G'].map((c) => objetivoDe(L, c))
+    // Los Andes, con el paso abierto entre Cuyo y Chile; el Titicaca y la selva, al norte.
+    ;([[0.25, 0.57, 0.11], [0.25, 0.41, 0.24], [0.25, 0.03, 0.26], [0.19, -0.15, 0.24], [0.07, -0.31, 0.2], [-0.08, -0.46, 0.18], [-0.23, -0.58, 0.15]] as const)
+      .forEach(([x, z, h]) => {
+        // El de más adelante va petiso: si no, tapa el campamento de Mendoza.
+        const r = Math.min(0.1, h * 0.6)
+        P.push(pieza(cono(r, h, 5), D.roca, [x, 0.1 + h / 2, z], 'escena', [0, x * 9, 0]))
+        P.push(pieza(cono(r * 0.36, h * 0.33, 5), D.nieve, [x, 0.1 + h * 0.845, z], 'escena', [0, x * 9, 0]))
+      })
+    P.push(pieza(cilindro(0.045, 0.045, 0.006, 12), D.agua, [0.31, 0.103, -0.2], 'escena'))
+    ;([[0.18, -0.52], [0.3, -0.45], [0.1, -0.62], [0.42, -0.36], [0.28, -0.6], [0.45, -0.5]] as const).forEach(([x, z], i) => {
+      P.push(pieza(cono(0.04, 0.09 + (i % 3) * 0.02, 6), D.vegetacion, [x, 0.145 + (i % 3) * 0.01, z], 'escena'))
+    })
+    /** Una derrota en el mar: trazos sueltos sobre el agua. */
+    const derrota = (lugares: Lugar[], o: number) => lugares.slice(1).forEach(([x, norte], i) => {
+      const [px, pn] = lugares[i], dx = x - px, dz = pn - norte
+      P.push(pieza(caja(0.012, 0.004, Math.hypot(dx, dz) * 0.6), D.muro, [(x + px) / 2, 0.053, -(norte + pn) / 2], o, [0, Math.atan2(dx, dz), 0]))
+    })
+    // Las dos columnas: por San Juan y Los Patos, y directo desde Mendoza. Se juntan antes de Chacabuco.
+    m.linea([[0.5, -0.42], [0.55, -0.26], [0.5, -0.1]], D.muroSombra, 0.018, sanJuan)
+    m.linea([[0.5, -0.1], [0.3, -0.18], [0.16, -0.23], [0.04, -0.27]], D.muroSombra, 0.018, santiago)
+    m.linea([[0.5, -0.42], [0.34, -0.26], [0.16, -0.23]], D.muroSombra, 0.018, santiago)
+    m.linea([[0.04, -0.27], [0.07, -0.42], [0.03, -0.57]], D.muroSombra, 0.018, maule)
+    m.linea([[0.04, -0.27], [-0.06, -0.2], [-0.16, -0.12]], D.muroSombra, 0.018, valparaiso)
+    derrota([[-0.28, -0.11], [-0.35, -0.09], [-0.42, -0.04], [-0.45, 0.03], [-0.43, 0.1], [-0.36, 0.14], [-0.28, 0.15], [-0.2, 0.14]], ica)
+    m.linea([[-0.06, 0.15], [-0.14, 0.22], [-0.2, 0.32]], D.muroSombra, 0.018, lima)
+    derrota([[-0.35, 0.3], [-0.42, 0.29], [-0.5, 0.32], [-0.56, 0.38], [-0.56, 0.45]], guayaquil)
+    // Mendoza: las carpas de El Plumerillo y una bandera celeste y blanca.
+    const carpa = (dx: number, dz: number, r = 0.045): Parte => [cono(r, r * 1.5, 4), D.muro, [dx, r * 0.75, dz], [0, PI / 4, 0]]
+    m.emblema(mendoza, [0.5, -0.42], [
+      carpa(-0.055, 0.05), carpa(0.05, 0.06), carpa(0.07, -0.04), carpa(-0.02, 0.12, 0.038),
+      [cilindro(0.005, 0.005, 0.17, 5), madera, [0, 0.085, 0]],
+      [caja(0.04, 0.055, 0.004), D.cielo, [0.022, 0.14, 0]],
+      [caja(0.04, 0.055, 0.004), D.blanco, [0.062, 0.14, 0]],
+    ])
+    // San Juan: las mulas camino al paso de Los Patos, con la carga y un jinete.
+    m.emblema(sanJuan, [0.5, -0.1], [-0.075, 0, 0.075].flatMap((dx, i): Parte[] => [
+      [caja(0.045, 0.022, 0.02), madera, [dx, 0.036, 0]],
+      [caja(0.012, 0.028, 0.012), madera, [dx - 0.027, 0.052, 0]],
+      [caja(0.02, 0.012, 0.01), madera, [dx - 0.034, 0.064, 0]],
+      ...[-0.016, 0.016].map((p): Parte => [caja(0.006, 0.026, 0.014), madera, [dx + p, 0.013, 0]]),
+      ...(i === 0
+        ? [[cilindro(0.007, 0.012, 0.034, 6), D.cielo, [dx, 0.064, 0]], [esfera(0.008, 8, 6), D.arena, [dx, 0.088, 0]]] as Parte[]
+        : [[caja(0.024, 0.02, 0.034), D.techo, [dx, 0.055, 0]]] as Parte[]),
+    ]))
+    // Santiago: el Templo Votivo de Maipú, con un cañón adelante.
+    m.emblema(santiago, [0.04, -0.27], [
+      [caja(0.1, 0.02, 0.05), D.muroSombra, [0, 0.01, -0.03]],
+      [caja(0.022, 0.17, 0.03), D.muro, [-0.02, 0.095, -0.03], [0, 0, -0.07]],
+      [caja(0.022, 0.17, 0.03), D.muro, [0.02, 0.095, -0.03], [0, 0, 0.07]],
+      [cilindro(0.009, 0.012, 0.06, 8), D.roca, [0, 0.026, 0.045], [0, 0, 1.3]],
+      ...[-0.012, 0.012].map((dz): Parte => [cilindro(0.016, 0.016, 0.005, 10), madera, [0.006, 0.016, 0.045 + dz], [PI / 2, 0, 0]]),
+    ])
+    // Maule: la sorpresa de Cancha Rayada, el campamento deshecho de noche.
+    m.emblema(maule, [0.03, -0.58], [
+      [cono(0.045, 0.06, 4), D.muroSombra, [-0.055, 0.022, 0.01], [0, 0.3, 1]],
+      carpa(0.06, 0.02, 0.036),
+      [cilindro(0.005, 0.005, 0.13, 5), madera, [0.01, 0.045, -0.03], [0, 0, -0.95]],
+      ...[0.4, 1.5, 2.6].map((a): Parte => [cilindro(0.005, 0.005, 0.05, 5), madera, [0, 0.006, 0.05], [PI / 2, 0, a]]),
+      [cono(0.014, 0.036, 5), D.acento, [0, 0.024, 0.05]],
+    ])
+    // Valparaíso: las casas del puerto y la flota que ya zarpó.
+    m.emblema(valparaiso, [-0.16, -0.12], [
+      ...([[-0.03, 0.02, D.muro], [0.02, 0.035, D.ocre], [0.0, -0.03, D.malva]] as const).flatMap(([dx, dz, c]): Parte[] => [
+        [caja(0.036, 0.034, 0.03), c, [dx, 0.017, dz]],
+        [cono(0.028, 0.02, 4), D.techo, [dx, 0.044, dz], [0, PI / 4, 0]],
+      ]),
+      [caja(0.09, 0.008, 0.016), madera, [-0.11, -0.022, 0.0]],
+    ])
+    ;([[-0.38, 0.2, 1.15], [-0.52, 0.1, 0.95], [-0.34, 0.42, 0.95]] as const).forEach(([x, z, e]) => {
+      const casco = caja(0.1, 0.028, 0.034)
+      P.push(pieza(casco.scale(e, e, e), madera, [x, 0.05 + 0.014 * e, z], valparaiso))
+      for (const [dx, h] of [[-0.028, 0.09], [0.022, 0.11]]) {
+        P.push(pieza(cilindro(0.003, 0.003, h * e, 4), madera, [x + dx * e, 0.05 + (0.028 + h / 2) * e, z], valparaiso))
+        P.push(pieza(caja(0.004, h * 0.6 * e, 0.056 * e), D.blanco, [x + dx * e - 0.005, 0.05 + (0.034 + h / 2) * e, z], valparaiso, [0, 0.5, 0]))
+      }
+    })
+    // Ica: el Candelabro de Paracas, dibujado en la ladera que mira al mar.
+    m.emblema(ica, [-0.06, 0.13], [
+      [cono(0.11, 0.13, 4), D.ocre, [0, 0.065, 0], [0, PI / 4, 0]],
+      // Los trazos van apoyados en la cara de adelante, con su misma inclinación.
+      ...([[0, 0.052, 0.007, 0.075], [-0.021, 0.055, 0.007, 0.032], [0.021, 0.055, 0.007, 0.032], [0, 0.04, 0.049, 0.007]] as const)
+        .map(([dx, h, ancho, alto]): Parte => [caja(ancho, alto, 0.004), D.blanco, [dx, h, 0.0778 * (1 - h / 0.13) + 0.002], [-0.54, 0, 0]]),
+    ])
+    // Lima: la catedral de las dos torres y la bandera de la independencia.
+    const tela = new THREE.PlaneGeometry(0.075, 0.05, 10, 3)
+    tela.translate(0.0375, 0, 0)
+    m.emblema(lima, [-0.21, 0.32], [
+      [caja(0.05, 0.055, 0.05), D.muro, [0, 0.0275, 0]],
+      ...[-0.038, 0.038].flatMap((dx): Parte[] => [
+        [caja(0.028, 0.085, 0.032), D.muroSombra, [dx, 0.0425, 0.01]],
+        [cono(0.02, 0.03, 4), D.roca, [dx, 0.1, 0.01], [0, PI / 4, 0]],
+      ]),
+      [caja(0.014, 0.028, 0.004), madera, [0, 0.014, 0.027]],
+      [cilindro(0.003, 0.003, 0.12, 4), madera, [0, 0.115, 0]],
+      [tela, D.blanco, [0, 0.15, 0], undefined, { bandera: bandera('PER') }],
+    ])
+    // Guayaquil: el Hemiciclo de la Rotonda, con San Martín y Bolívar.
+    m.emblema(guayaquil, [-0.4, 0.49], [
+      [cilindro(0.075, 0.08, 0.012, 20), D.muroSombra, [0, 0.006, 0]],
+      ...Array.from({ length: 6 }, (_, k): Parte => {
+        const a = PI + (k / 5) * PI
+        return [cilindro(0.007, 0.007, 0.09, 6), D.muro, [Math.cos(a) * 0.06, 0.057, Math.sin(a) * 0.06]]
+      }),
+      [new THREE.TorusGeometry(0.06, 0.009, 5, 16, PI), D.muro, [0, 0.105, 0], [-PI / 2, 0, 0]],
+      ...([[-0.014, D.cielo], [0.014, D.acento]] as const).flatMap(([dx, c]): Parte[] => [
+        [cilindro(0.007, 0.011, 0.04, 6), c, [dx, 0.032, 0.01]],
+        [esfera(0.008, 8, 6), D.arena, [dx, 0.06, 0.01]],
+      ]),
+    ])
+    return { piezas: P }
+  },
+
+  /**
+   * El bloque del Este sobre el mapa de Europa, detrás del Telón de Acero: un edificio por país, y para la Unión
+   * Soviética, que se queda con medio mapa, el Kremlin, San Basilio y un cohete Vostok.
+   */
+  pacto_de_varsovia(L, colores) {
+    const { diorama: D, madera } = colores
+    const P: Pieza[] = []
+    // A esta latitud un grado de latitud mide una vez y media uno de longitud: sin estirarlo, Europa sale aplastada.
+    const en = ([lon, lat]: Lugar): Lugar => [lon, (lat - 49) * 1.5]
+    const m = mapa(P, colores, EUROPA_ORIENTAL.map(en), [28, 0], 0.031, 1)
+    const [urss, polonia, alemania, checoslovaquia, hungria, rumania, bulgaria, albania] =
+      ['RUS', 'POL', 'DE-BE', 'CZE', 'HUN', 'ROU', 'BGR', 'ALB'].map((c) => objetivoDe(L, c))
+    // Los Cárpatos y el Cáucaso; el Danubio y el Volga; los bosques del norte.
+    m.montanias(([[24.2, 48.9], [27, 47.9], [41, 43.4], [43.3, 42.9], [45.4, 42.2]] as Lugar[]).map(en))
+    m.linea(([[9.5, 48.3], [13.5, 48.4], [16.8, 48.1], [18.9, 47.8], [19, 46], [21.5, 44.7], [25, 43.8], [27.9, 44.2]] as Lugar[]).map(en), D.agua, 0.012)
+    m.linea(([[35, 57.2], [40, 57.8], [45, 56.2], [49, 55], [47.5, 52], [45, 49], [47, 46.6]] as Lugar[]).map(en), D.agua, 0.014)
+    ;([[33, 60.6], [36, 61.6], [40.5, 60], [43.5, 59.2], [29.5, 57.6], [32.5, 58.2]] as Lugar[]).map(en).forEach((lugar, i) => {
+      m.emblema('escena', lugar, [[cono(0.028, 0.07 + (i % 3) * 0.015, 6), D.vegetacion, [0, 0.035 + (i % 3) * 0.0075, 0]]])
+    })
+    // El Telón de Acero: la frontera occidental de los firmantes, del Báltico a Hungría.
+    m.linea(([[10.8, 53.9], [11, 52.3], [10.2, 51], [12.3, 50.2], [13.9, 48.7], [16.9, 48.3], [16.3, 46.7], [18.6, 45.8]] as Lugar[]).map(en),
+      D.roca, 0.007, 'escena', 0.024)
+    // Alemania Oriental: la torre de televisión de Berlín, entre bloques de viviendas.
+    m.emblema(alemania, en([13.2, 52.4]), [
+      [cilindro(0.005, 0.012, 0.15, 10), D.muro, [0, 0.075, 0]],
+      [esfera(0.019, 14, 10), D.blanco, [0, 0.14, 0], undefined, { metal: true, suave: true }],
+      [cilindro(0.0015, 0.004, 0.07, 6), D.acento, [0, 0.19, 0]],
+      [caja(0.06, 0.03, 0.016), D.muroSombra, [-0.015, 0.015, 0.035]],
+      [caja(0.016, 0.04, 0.04), D.muroSombra, [0.04, 0.02, -0.005]],
+    ])
+    // Polonia: el Palacio de la Cultura de Varsovia.
+    m.emblema(polonia, en([20.8, 52.3]), [
+      [caja(0.1, 0.035, 0.07), D.arena, [0, 0.0175, 0]],
+      [caja(0.045, 0.09, 0.045), D.arena, [0, 0.08, 0]],
+      [caja(0.03, 0.03, 0.03), D.muro, [0, 0.14, 0]],
+      [cono(0.012, 0.06, 6), D.muroSombra, [0, 0.185, 0]],
+      ...[-0.042, 0.042].flatMap((dx) => [-0.027, 0.027].map((dz): Parte => [caja(0.014, 0.05, 0.014), D.muro, [dx, 0.025, dz]])),
+    ])
+    // Checoslovaquia: la iglesia de Týn, en Praga, con sus dos agujas.
+    m.emblema(checoslovaquia, en([15.9, 49.8]), [
+      [caja(0.05, 0.04, 0.06), D.muroSombra, [0, 0.02, -0.02]],
+      ...[-0.02, 0.02].flatMap((dx): Parte[] => [
+        [caja(0.022, 0.075, 0.022), D.muroSombra, [dx, 0.0375, 0.015]],
+        [cono(0.015, 0.05, 4), D.roca, [dx, 0.1, 0.015], [0, PI / 4, 0]],
+      ]),
+      [caja(0.022, 0.028, 0.02), D.ocre, [-0.05, 0.014, 0.015]],
+      [cono(0.018, 0.016, 4), D.techo, [-0.05, 0.036, 0.015], [0, PI / 4, 0]],
+    ])
+    // Hungría: el Parlamento de Budapest, a orillas del Danubio.
+    m.emblema(hungria, en([20, 46.9]), [
+      [caja(0.12, 0.03, 0.032), D.muro, [0, 0.015, 0]],
+      [cilindro(0.017, 0.019, 0.03, 10), D.muro, [0, 0.045, 0]],
+      [esfera(0.018, 12, 6, 0, PI * 2, 0, PI / 2), D.techo, [0, 0.06, 0], undefined, { suave: true }],
+      [cono(0.004, 0.025, 6), D.techo, [0, 0.088, 0]],
+      ...[-0.056, -0.028, 0.028, 0.056].map((dx): Parte => [cono(0.006, 0.05, 5), D.muroSombra, [dx, 0.045, 0.012]]),
+    ])
+    // Rumania: el castillo de Bran sobre su peñasco.
+    m.emblema(rumania, en([25.6, 45.7]), [
+      [cilindro(0.035, 0.05, 0.035, 7), D.roca, [0, 0.0175, 0]],
+      [caja(0.045, 0.035, 0.032), D.muro, [0, 0.0525, 0]],
+      [cono(0.034, 0.022, 4), D.techo, [0, 0.081, 0], [0, PI / 4, 0]],
+      [cilindro(0.011, 0.011, 0.065, 8), D.muro, [0.025, 0.066, 0.012]],
+      [cono(0.015, 0.03, 8), D.techo, [0.025, 0.114, 0.012]],
+    ])
+    // Bulgaria: el platillo de Buzludzha, con su torre.
+    m.emblema(bulgaria, en([25, 42.6]), [
+      [cono(0.065, 0.03, 8), D.salvia, [0, 0.015, 0]],
+      [cilindro(0.045, 0.022, 0.018, 20), D.muroSombra, [-0.008, 0.036, 0]],
+      [cilindro(0.026, 0.045, 0.012, 20), D.muro, [-0.008, 0.051, 0]],
+      [caja(0.018, 0.085, 0.011), D.muroSombra, [0.046, 0.052, -0.005]],
+      [caja(0.01, 0.01, 0.012), D.acento, [0.046, 0.08, -0.005]],
+    ])
+    // Albania: los búnkeres.
+    m.emblema(albania, en([20.2, 41]), ([[0, 0.012, 0.026], [0.05, -0.014, 0.02], [0.01, -0.045, 0.018]] as const).flatMap(([dx, dz, r]): Parte[] => [
+      [cilindro(r, r * 1.05, r * 0.5, 14), D.muroSombra, [dx, r * 0.25, dz]],
+      [esfera(r, 14, 6, 0, PI * 2, 0, PI / 2), D.muro, [dx, r * 0.5, dz], undefined, { suave: true }],
+      [caja(r * 1.1, r * 0.22, 0.006), D.roca, [dx, r * 0.45, dz + r * 1.02]],
+    ]))
+    // Unión Soviética: la torre Spásskaya y la muralla del Kremlin, San Basilio y un Vostok en su rampa.
+    const estrella = new THREE.Shape(Array.from({ length: 10 }, (_, i) => {
+      const r = i % 2 ? 0.007 : 0.017, a = (i / 10) * PI * 2 + PI / 2
+      return new THREE.Vector2(Math.cos(a) * r, Math.sin(a) * r)
+    }))
+    m.emblema(urss, en([35.6, 54.6]), [
+      [caja(0.13, 0.04, 0.016), D.techo, [0, 0.02, 0]],
+      ...[-0.05, -0.025, 0.025, 0.05].map((dx): Parte => [caja(0.012, 0.012, 0.016), D.techo, [dx, 0.046, 0]]),
+      [caja(0.036, 0.11, 0.036), D.techo, [0, 0.055, 0]],
+      [caja(0.026, 0.03, 0.026), D.muro, [0, 0.125, 0]],
+      [cono(0.02, 0.055, 4), D.vegetacion, [0, 0.1675, 0], [0, PI / 4, 0]],
+      [new THREE.ExtrudeGeometry(estrella, { depth: 0.004, bevelEnabled: false }), D.acento, [0, 0.207, -0.002]],
+    ])
+    m.emblema(urss, en([41.3, 53.6]), [
+      [caja(0.075, 0.025, 0.06), D.muro, [0, 0.0125, 0]],
+      ...([[0, 0, 0.09, 0.02, D.acento], [-0.027, 0.018, 0.045, 0.015, D.cielo], [0.027, 0.018, 0.05, 0.015, D.salvia],
+        [-0.027, -0.02, 0.058, 0.015, D.ocre], [0.027, -0.02, 0.042, 0.015, D.malva]] as const).flatMap(([dx, dz, alto, r, c]): Parte[] => [
+        [cilindro(r * 0.6, r * 0.75, alto, 8), D.techo, [dx, 0.02 + alto / 2, dz]],
+        // La cúpula de cebolla: una esfera con su punta.
+        [esfera(r, 12, 8), c, [dx, 0.02 + alto + r * 0.7, dz], undefined, { suave: true }],
+        [cono(r * 0.55, r * 1.5, 8), c, [dx, 0.02 + alto + r * 2.1, dz]],
+      ]),
+    ])
+    m.emblema(urss, en([48, 49.2]), [
+      [cilindro(0.05, 0.055, 0.01, 12), D.muroSombra, [0, 0.005, 0]],
+      ...[0, 1, 2, 3].map((k): Parte => [cono(0.012, 0.075, 8), D.muroSombra, [Math.cos(k * PI / 2) * 0.017, 0.0475, Math.sin(k * PI / 2) * 0.017]]),
+      [cilindro(0.011, 0.013, 0.13, 12), D.blanco, [0, 0.075, 0], undefined, { suave: true }],
+      [cono(0.013, 0.04, 12), D.acento, [0, 0.16, 0], undefined, { suave: true }],
+      ...[-0.038, 0.038].map((dx): Parte => [caja(0.006, 0.09, 0.006), madera, [dx, 0.052, 0], [0, 0, dx * 5]]),
     ])
     return { piezas: P }
   },
