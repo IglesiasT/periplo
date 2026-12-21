@@ -31,7 +31,6 @@ Las geometrías **no** se guardan en la base: viven en archivos GeoJSON (simplif
 
 - **`Region`**
   - `nivel`: país, provincia o departamento
-  - `nombre`
   - `nombre`: en castellano. El de las provincias sale del `name_es` de Natural Earth, limpiado por `mapa/nombres_provincias.py`; lo que quede mal se corrige en `backend/data/provincias_es.json`
   - `codigo`: es el que lo vincula con la geometría del GeoJSON
     - Países: `ADM0_A3` de Natural Earth (`ARG`).
