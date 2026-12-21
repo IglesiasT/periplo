@@ -1,3 +1,157 @@
 {
-  "_ver": "LEEME.md"
+  "_ver": "LEEME.md",
+  "Algiers": [
+    {
+      "archivo": "argel-1516.png",
+      "desde": 1516,
+      "hasta": 1830,
+      "fuente": "https://commons.wikimedia.org/wiki/File:Flag_of_Regency_of_Algiers.svg",
+      "licencia": "Dominio público",
+      "autor": "Nourerrahmane"
+    }
+  ],
+  "Austria Hungary": [
+    {
+      "archivo": "austria-hungria-1869.svg",
+      "desde": 1869,
+      "hasta": 1918,
+      "fuente": "https://commons.wikimedia.org/wiki/File:Ensign_of_Austro-Hungarian_civil_fleet_(1869-1918).svg",
+      "licencia": "Dominio público",
+      "autor": "Sgt_bilko, sobre el original de Željko Heimer"
+    }
+  ],
+  "Austro-Hungarian Empire": [
+    {
+      "archivo": "austria-hungria-1869.svg",
+      "desde": 1869,
+      "hasta": 1918,
+      "fuente": "https://commons.wikimedia.org/wiki/File:Ensign_of_Austro-Hungarian_civil_fleet_(1869-1918).svg",
+      "licencia": "Dominio público",
+      "autor": "Sgt_bilko, sobre el original de Željko Heimer"
+    }
+  ],
+  "Byzantine Empire": [
+    {
+      "archivo": "bizancio-paleologos.png",
+      "desde": 1261,
+      "hasta": 1453,
+      "fuente": "https://commons.wikimedia.org/wiki/File:Byzantine_imperial_flag,_14th_century,_square.svg",
+      "licencia": "Dominio público",
+      "autor": "Dragases"
+    }
+  ],
+  "Cuba (Spain)": [
+    {
+      "archivo": "cruz-borgona.svg",
+      "fuente": "https://commons.wikimedia.org/wiki/File:Flag_of_Cross_of_Burgundy.svg",
+      "licencia": "Dominio público",
+      "autor": "Ningyou"
+    }
+  ],
+  "Hispaniola (Spain)": [
+    {
+      "archivo": "cruz-borgona.svg",
+      "fuente": "https://commons.wikimedia.org/wiki/File:Flag_of_Cross_of_Burgundy.svg",
+      "licencia": "Dominio público",
+      "autor": "Ningyou"
+    }
+  ],
+  "Luisiana": [
+    {
+      "archivo": "cruz-borgona.svg",
+      "fuente": "https://commons.wikimedia.org/wiki/File:Flag_of_Cross_of_Burgundy.svg",
+      "licencia": "Dominio público",
+      "autor": "Ningyou"
+    }
+  ],
+  "Ottoman Empire": [
+    {
+      "archivo": "otomano-1480.png",
+      "desde": 1480,
+      "hasta": 1792,
+      "fuente": "https://commons.wikimedia.org/wiki/File:Flag_of_the_Ottoman_Empire_(c.1480%E2%80%931780).svg",
+      "licencia": "Dominio público",
+      "autor": "Pataliputra"
+    },
+    {
+      "archivo": "otomano-1793.svg",
+      "desde": 1793,
+      "hasta": 1843,
+      "fuente": "https://commons.wikimedia.org/wiki/File:Flag_of_the_Ottoman_Empire_(eight_pointed_star).svg",
+      "licencia": "Dominio público",
+      "autor": "Dbl2010"
+    }
+  ],
+  "Poland-Lithuania": [
+    {
+      "archivo": "polonia-corona.png",
+      "desde": 1386,
+      "hasta": 1586,
+      "fuente": "https://commons.wikimedia.org/wiki/File:Flag_of_the_Kingdom_of_Poland_(late_design).svg",
+      "licencia": "Dominio público",
+      "autor": "TRAJAN 117"
+    },
+    {
+      "archivo": "polonia-lituania-1587.png",
+      "desde": 1587,
+      "hasta": 1668,
+      "fuente": "https://commons.wikimedia.org/wiki/File:Chor%C4%85giew_kr%C3%B3lewska_kr%C3%B3la_Zygmunta_III_Wazy.svg",
+      "licencia": "CC BY-SA 2.5",
+      "autor": "Olek Remesz"
+    }
+  ],
+  "Polish–Lithuanian Commonwealth": [
+    {
+      "archivo": "polonia-lituania-1587.png",
+      "desde": 1587,
+      "hasta": 1668,
+      "fuente": "https://commons.wikimedia.org/wiki/File:Chor%C4%85giew_kr%C3%B3lewska_kr%C3%B3la_Zygmunta_III_Wazy.svg",
+      "licencia": "CC BY-SA 2.5",
+      "autor": "Olek Remesz"
+    }
+  ],
+  "Rupert's Land": [
+    {
+      "archivo": "hudson-1707.png",
+      "desde": 1707,
+      "hasta": 1801,
+      "fuente": "https://commons.wikimedia.org/wiki/File:Hudson%27s_Bay_Company_Flag_(1707-1801).svg",
+      "licencia": "Dominio público",
+      "autor": "TilmannR"
+    }
+  ],
+  "Tsardom of Muscovy": [
+    {
+      "archivo": "rusia-1693.svg",
+      "desde": 1693,
+      "hasta": 1721,
+      "fuente": "https://commons.wikimedia.org/wiki/File:Flag_of_Russia.svg",
+      "licencia": "Dominio público",
+      "autor": "Pedro el Grande"
+    }
+  ],
+  "Viceroyalty of New Granada": [
+    {
+      "archivo": "cruz-borgona.svg",
+      "fuente": "https://commons.wikimedia.org/wiki/File:Flag_of_Cross_of_Burgundy.svg",
+      "licencia": "Dominio público",
+      "autor": "Ningyou"
+    }
+  ],
+  "Viceroyalty of Peru": [
+    {
+      "archivo": "cruz-borgona.svg",
+      "fuente": "https://commons.wikimedia.org/wiki/File:Flag_of_Cross_of_Burgundy.svg",
+      "licencia": "Dominio público",
+      "autor": "Ningyou"
+    }
+  ],
+  "Viceroyalty of the Río de la Plata": [
+    {
+      "archivo": "cruz-borgona.svg",
+      "fuente": "https://commons.wikimedia.org/wiki/File:Flag_of_Cross_of_Burgundy.svg",
+      "licencia": "Dominio público",
+      "autor": "Ningyou"
+    }
+  ]
 }

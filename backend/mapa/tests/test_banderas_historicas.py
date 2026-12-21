@@ -7,6 +7,7 @@ from django.test import SimpleTestCase
 from PIL import Image
 
 from .. import banderas_historicas as bh
+from .. import wikidata
 from ..banderas_historicas import Bandera
 
 
@@ -137,3 +138,19 @@ class ArchivosTests(SimpleTestCase):
                             encoding='utf-8')
             self.assertEqual(bh.leer_manuales(ruta), {'Georgia': [{'archivo': 'g.svg', 'desde': 1918}]})
             self.assertEqual(bh.leer_manuales(Path(carpeta) / 'no-esta.json'), {})
+
+    def test_las_manuales_del_repo_estan_completas(self):
+        """Cada bandera de banderas.json tiene su imagen, su fuente y su licencia (el repo es público), y es de
+        una entidad que existe; no sobran imágenes."""
+        entidades = wikidata.leer()
+        manuales = bh.leer_manuales()
+        for nombre, banderas in manuales.items():
+            with self.subTest(entidad=nombre):
+                self.assertIn(nombre, entidades)
+                for b in banderas:
+                    self.assertTrue((bh.MANUALES_DIR / b['archivo']).exists(), b['archivo'])
+                    self.assertTrue(b.get('fuente') and b.get('licencia'), 'falta la fuente o la licencia')
+                    self.assertLessEqual(b.get('desde', -10**6), b.get('hasta', 10**6))
+        usados = {b['archivo'] for banderas in manuales.values() for b in banderas}
+        en_carpeta = {a.name for a in bh.MANUALES_DIR.iterdir()} - {'LEEME.md', 'banderas.json'}
+        self.assertEqual(en_carpeta, usados)
