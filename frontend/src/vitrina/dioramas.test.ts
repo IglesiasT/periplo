@@ -9,6 +9,8 @@ const OBJETIVOS: Record<string, string[]> = {
   plata: ['AR-C', 'URY'],
   mercosur: ['ARG', 'BRA', 'PRY', 'URY'],
   noa: ['AR-Y', 'AR-A', 'AR-T', 'AR-K', 'AR-F', 'AR-G'],
+  litoral: ['AR-S', 'AR-E', 'AR-W', 'AR-N'],
+  cuyo: ['AR-M', 'AR-J', 'AR-D'],
   jurisdicciones: ['AR-A', 'AR-B', 'AR-C', 'AR-D', 'AR-E', 'AR-F', 'AR-G', 'AR-H', 'AR-J', 'AR-K', 'AR-L', 'AR-M',
     'AR-N', 'AR-P', 'AR-Q', 'AR-R', 'AR-S', 'AR-T', 'AR-U', 'AR-V', 'AR-W', 'AR-X', 'AR-Y', 'AR-Z'],
   continentes: ['Sudamérica', 'Norteamérica', 'Europa', 'África', 'Asia', 'Oceanía'],

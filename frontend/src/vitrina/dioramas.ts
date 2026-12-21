@@ -160,6 +160,89 @@ export const DIORAMAS: Record<string, Constructor> = {
     return { piezas: P }
   },
 
+  /**
+   * La llanura verde entre el Paraná y el Uruguay: el Monumento a la Bandera en la orilla santafesina, las palmeras
+   * de El Palmar entre los dos ríos, los esteros del Iberá y, al norte, las Cataratas en la selva.
+   */
+  litoral(L, { diorama: D }) {
+    const [santaFe, entreRios, corrientes, misiones] = ['AR-S', 'AR-E', 'AR-W', 'AR-N'].map((c) => objetivoDe(L, c))
+    const P: Pieza[] = [suelo(D.salvia)]
+    const y = 0.06
+    const rio = (puntos: [number, number][], ancho: number) => puntos.slice(1).forEach(([x, z], i) => {
+      const [px, pz] = puntos[i], dx = x - px, dz = z - pz
+      P.push(pieza(caja(ancho, 0.012, Math.hypot(dx, dz) + ancho * 0.6), D.agua, [(x + px) / 2, y + 0.006, (z + pz) / 2], 'escena', [0, Math.atan2(dx, dz), 0]))
+    })
+    // El Paraná baja del fondo hacia la izquierda; el Uruguay, por la derecha.
+    rio([[0.05, -0.68], [-0.04, -0.32], [-0.14, 0.02], [-0.2, 0.34], [-0.3, 0.64]], 0.11)
+    rio([[0.56, -0.38], [0.5, 0], [0.42, 0.38], [0.3, 0.62]], 0.07)
+    // Santa Fe: el Monumento a la Bandera, con su torre y la bandera arriba.
+    P.push(pieza(caja(0.22, 0.04, 0.09), D.muro, [-0.46, y + 0.02, 0.26], santaFe))
+    P.push(pieza(caja(0.06, 0.22, 0.06), D.muro, [-0.41, y + 0.11, 0.26], santaFe))
+    P.push(pieza(cilindro(0.004, 0.004, 0.1, 4), D.muroSombra, [-0.41, y + 0.27, 0.26], santaFe))
+    const tela = new THREE.PlaneGeometry(0.1, 0.066, 10, 3)
+    tela.translate(0.05, 0, 0)
+    P.push(pieza(tela, D.blanco, [-0.41, y + 0.29, 0.26], santaFe, undefined, { bandera: bandera('ARG') }))
+    // Entre Ríos: las palmeras yatay de El Palmar.
+    ;([[0.12, 0.3, 0.36], [0.24, 0.42, 0.3], [0.04, 0.5, 0.32]] as const).forEach(([x, z, alto]) => {
+      P.push(pieza(cilindro(0.012, 0.017, alto, 5), D.ocre, [x, y + alto / 2, z], entreRios))
+      for (let j = 0; j < 6; j++) {
+        const a = j * 1.05
+        P.push(pieza(cono(0.026, 0.16, 3), D.vegetacion, [x + Math.cos(a) * 0.06, y + alto, z + Math.sin(a) * 0.05], entreRios,
+          [PI / 2 - 0.45, 0, a + PI / 2]))
+      }
+    })
+    // Corrientes: los esteros del Iberá, con sus juncos y un carpincho.
+    P.push(pieza(cilindro(0.15, 0.15, 0.01, 20), D.agua, [0.2, y + 0.005, -0.12], corrientes))
+    ;([[0.08, -0.2], [0.1, -0.04], [0.32, -0.18], [0.3, -0.02], [0.18, 0.02]] as const).forEach(([x, z]) => {
+      P.push(pieza(cono(0.012, 0.09, 4), D.vegetacion, [x, y + 0.045, z], corrientes))
+    })
+    P.push(pieza(caja(0.06, 0.03, 0.035), D.ocre, [0.22, y + 0.025, -0.12], corrientes))
+    P.push(pieza(caja(0.025, 0.022, 0.028), D.ocre, [0.255, y + 0.03, -0.12], corrientes))
+    // Misiones: las Cataratas, un barranco en curva con los saltos, y la selva detrás.
+    ;([-0.5, 0, 0.5] as const).forEach((a, i) => {
+      const x = 0.3 + Math.sin(a) * 0.17, z = -0.42 - Math.cos(a) * 0.1 + 0.1
+      P.push(pieza(caja(0.13, 0.2, 0.09), D.roca, [x, y + 0.1, z], misiones, [0, -a, 0]))
+      P.push(pieza(caja(0.08 - i * 0.012, 0.18, 0.012), D.hielo, [x + Math.sin(a) * 0.05, y + 0.095, z + Math.cos(a) * 0.05], misiones, [0, -a, 0]))
+    })
+    P.push(pieza(cilindro(0.1, 0.1, 0.008, 16), D.agua, [0.3, y + 0.004, -0.24], misiones))
+    ;([[0.18, -0.6], [0.32, -0.64], [0.46, -0.56], [0.24, -0.52], [0.42, -0.48]] as const).forEach(([x, z], i) => {
+      P.push(pieza(cono(0.07, 0.2 + (i % 2) * 0.06, 6), D.vegetacion, [x, y + 0.2 + (i % 2) * 0.03, z], misiones))
+    })
+    return { piezas: P }
+  },
+
+  /** El desierto al pie de los Andes: el Aconcagua y los viñedos, el Hongo de Ischigualasto y las sierras puntanas. */
+  cuyo(L, { diorama: D, madera }) {
+    const [mendoza, sanJuan, sanLuis] = ['AR-M', 'AR-J', 'AR-D'].map((c) => objetivoDe(L, c))
+    const P: Pieza[] = [suelo(D.arena)]
+    const y = 0.06
+    // La cordillera al fondo, de escenografía.
+    ;([[-0.05, -0.58, 0.3], [0.22, -0.56, 0.26], [0.45, -0.45, 0.22], [-0.55, -0.4, 0.24]] as const).forEach(([x, z, h]) => {
+      P.push(pieza(cono(0.16, h, 5), D.roca, [x, y + h / 2, z], 'escena', [0, x * 4, 0]))
+      P.push(pieza(cono(0.06, h * 0.3, 5), D.nieve, [x, y + h * 0.85, z], 'escena', [0, x * 4, 0]))
+    })
+    // Mendoza: el Aconcagua, el más alto, y los viñedos con su bodega.
+    P.push(pieza(cono(0.22, 0.56, 6), D.roca, [-0.32, y + 0.28, -0.28], mendoza, [0, 0.4, 0]))
+    P.push(pieza(cono(0.09, 0.2, 6), D.nieve, [-0.32, y + 0.46, -0.28], mendoza, [0, 0.4, 0]))
+    for (let k = 0; k < 5; k++) P.push(pieza(caja(0.32, 0.035, 0.022), D.vegetacion, [-0.32, y + 0.0175, 0.08 + k * 0.06], mendoza))
+    P.push(pieza(caja(0.12, 0.07, 0.08), D.muro, [-0.32, y + 0.035, 0.45], mendoza))
+    P.push(pieza(cono(0.1, 0.05, 4), D.techo, [-0.32, y + 0.095, 0.45], mendoza, [0, PI / 4, 0]))
+    P.push(pieza(cilindro(0.025, 0.025, 0.06, 10), madera, [-0.2, y + 0.03, 0.47], mendoza, [PI / 2, 0, 0]))
+    // San Juan: el Hongo de Ischigualasto y las barrancas del Valle de la Luna.
+    P.push(pieza(cilindro(0.028, 0.045, 0.14, 7), D.ocre, [0.26, y + 0.07, -0.06], sanJuan))
+    P.push(pieza(cilindro(0.075, 0.06, 0.05, 7), D.techo, [0.26, y + 0.165, -0.06], sanJuan, [0, 0, 0.12]))
+    ;([[0.44, -0.12, 0.1], [0.38, 0.06, 0.07]] as const).forEach(([x, z, h]) => {
+      P.push(pieza(caja(0.14, h, 0.1), D.ocre, [x, y + h / 2, z], sanJuan, [0, 0.4, 0]))
+      P.push(pieza(caja(0.14, 0.02, 0.1), D.techo, [x, y + h + 0.01, z], sanJuan, [0, 0.4, 0]))
+    })
+    // San Luis: las sierras redondeadas y el lago del Potrero de los Funes.
+    ;([[0.18, 0.36, 0.11], [0.36, 0.3, 0.09], [0.32, 0.5, 0.08]] as const).forEach(([x, z, r]) => {
+      P.push(pieza(esfera(r, 10, 6, 0, PI * 2, 0, PI / 2).scale(1.4, 0.8, 1), D.salvia, [x, y, z], sanLuis, [0, 0, 0], { suave: true }))
+    })
+    P.push(pieza(cilindro(0.08, 0.08, 0.01, 18), D.agua, [0.12, y + 0.005, 0.54], sanLuis))
+    return { piezas: P }
+  },
+
   /** El mapa en relieve, parado como un atril: cada jurisdicción es un prisma en su lugar; las conocidas, más altas. */
   jurisdicciones(L, { diorama: D }) {
     const escala = 0.046
