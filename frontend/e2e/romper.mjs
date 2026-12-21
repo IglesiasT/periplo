@@ -1,0 +1,284 @@
+// Rompe la app a propósito en un Chrome sin ventana y mira si lo que falla queda contenido: la API caída o con otra
+// forma, archivos que no bajan, sin WebGL, datos viejos en el navegador, datos que cambian mientras se los mira.
+// Lo usa el agente rompe-pantallas (.claude/agents/). Necesita los dos servidores prendidos.
+// No guarda nada: todo pedido que escribe se contesta acá, sin llegar a Django.
+//
+// Uso, desde frontend/:
+//   node e2e/romper.mjs                              todos los escenarios
+//   node e2e/romper.mjs sinWebgl repeticionSeAcorta  solo esos
+//   --capturas <carpeta>                             guarda un PNG de cada uno
+//   --escenarios <archivo.mjs>                       suma los de su `export default { nombre: escenario }`
+import { spawn } from 'node:child_process'
+import { existsSync, mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs'
+import { tmpdir } from 'node:os'
+import { join, resolve } from 'node:path'
+import { pathToFileURL } from 'node:url'
+import { parseArgs } from 'node:util'
+
+const BASE = process.env.PERIPLO_URL ?? 'http://localhost:5173'
+const CHROMES = [
+  process.env.CHROME,
+  'C:/Program Files/Google/Chrome/Application/chrome.exe',
+  'C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe',
+  '/usr/bin/google-chrome',
+  '/usr/bin/chromium',
+  '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome',
+]
+const espera = (ms) => new Promise((r) => setTimeout(r, ms))
+
+const json = (cuerpo, status = 200) => ({ status, tipo: 'application/json', cuerpo: JSON.stringify(cuerpo) })
+const momento = (regiones) => ({ regiones, paises: 1, provincias: 0 })
+
+/**
+ * Un escenario:
+ * - url: qué se abre (por defecto '/').
+ * - guardado: lo que ya había en localStorage, { clave: texto }.
+ * - responder({ ruta, metodo, vez }): 'cortar', una respuesta { status, tipo, cuerpo } o undefined para dejarlo pasar.
+ *   `vez` cuenta los pedidos a esa ruta con ese método, desde 0.
+ * - hacer({ evaluar, hasta, click }): lo que se toca después de cargar.
+ * - esperar: expresión que tiene que cumplirse en la página; si no, es una falla.
+ * - sinWebgl: true para abrirlo en un Chrome sin WebGL.
+ * - appEntera: true si lo esperado es la pantalla de la app entera ("Perdimos el rumbo").
+ */
+const ESCENARIOS = {
+  normal: { esperar: "document.querySelector('.controles-mapa')" },
+  apiCaida: {
+    url: '/?pestania=fichas', responder: ({ ruta }) => (ruta.startsWith('/api/') ? 'cortar' : undefined),
+    esperar: "document.querySelector('.aviso-datos')?.textContent.includes('no responde')",
+  },
+  apiConHtml: {
+    url: '/?pestania=fichas',
+    responder: ({ ruta }) => (ruta.startsWith('/api/') ? { status: 200, tipo: 'text/html', cuerpo: '<!doctype html>' } : undefined),
+    esperar: "document.querySelector('.aviso-datos')",
+  },
+  sinFronteras: {
+    responder: ({ ruta }) => (ruta.startsWith('/geo/') ? { status: 404, tipo: 'text/plain', cuerpo: '' } : undefined),
+    esperar: "document.querySelector('.fallo-aviso')",
+  },
+  sinWebgl: { sinWebgl: true, esperar: "document.querySelector('.app > .fallo-zona') && document.querySelector('.panel')" },
+  vitrinaNoBaja: {
+    url: '/?pestania=logros', responder: ({ ruta }) => (ruta.includes('/components/Vitrina.tsx') ? 'cortar' : undefined),
+    esperar: "document.querySelector('.mapa > .fallo-zona') && document.querySelector('.panel .logros')",
+  },
+  numerosIncompletos: {
+    url: '/?pestania=numeros',
+    responder: ({ ruta }) => (ruta === '/api/estadisticas/' ? json({ paises_visitados: 1 }) : undefined),
+    esperar: "document.querySelector('.panel .fallo-zona') && document.querySelector('.controles-mapa')",
+  },
+  logrosConOtraForma: {
+    url: '/?pestania=logros', responder: ({ ruta }) => (ruta === '/api/logros/' ? json({}) : undefined), appEntera: true,
+  },
+  borradorDeViajeRoto: {
+    url: '/?viaje=nuevo', guardado: { 'periplo.borrador.viaje.nuevo': '{"nombre":"x","fecha_inicio":20240101}' },
+    esperar: "document.querySelector('.panel .formulario')",
+  },
+  borradorDeFichaRoto: {
+    url: '/?region=ARG', guardado: { 'periplo.borrador.ficha.ARG': '{"a":1}' },
+    esperar: "document.querySelector('.panel h2')",
+  },
+  vistosRotos: {
+    url: '/?pestania=logros', guardado: { 'periplo.vitrina.vistos': '{"continentes":5}' },
+    esperar: "document.querySelector('.vitrina')",
+  },
+  enlaceViejo: { url: '/?region=NOEXISTE&viaje=999999&logro=nada', esperar: "document.querySelector('.panel .volver')" },
+  // Un viaje cambia mientras se mira "Mi periplo" y la repetición se queda sin la parada en la que estaba.
+  repeticionSeAcorta: {
+    url: '/?viaje=nuevo',
+    responder: ({ ruta, metodo, vez }) => {
+      if (ruta === '/api/repeticion/') {
+        const pasos = [1, 2, 3].map((viaje) => ({
+          viaje, nombre: `Viaje ${viaje}`, fecha_inicio: `2024-01-0${viaje}`, fecha_fin: null, ...momento({ ARG: 'visitada' }),
+        }))
+        return json({ inicio: momento({ ARG: 'visitada' }), pasos: vez === 0 ? pasos : [] })
+      }
+      if (ruta === '/api/viajes/' && metodo === 'POST') {
+        return json({ id: 999999, nombre: 'x', estado: 'hecho', fecha_inicio: null, fecha_fin: null, notas: '', notion_id: null, visitas: [] }, 201)
+      }
+    },
+    hacer: async ({ evaluar, hasta, click }) => {
+      await click('.repeticion button')
+      await click('.repeticion [aria-label="Pausar"]')
+      for (let i = 0; i < 3; i++) await click('.repeticion [aria-label="Viaje siguiente"]')
+      // React solo se entera de lo escrito si el valor se pone con el setter del navegador.
+      await evaluar(`(() => {
+        const campo = document.querySelector('.formulario input')
+        Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value').set.call(campo, 'x')
+        campo.dispatchEvent(new Event('input', { bubbles: true }))
+      })()`)
+      await click('.formulario button[type="submit"]')
+      await hasta("!document.querySelector('.formulario')")
+    },
+    esperar: "document.querySelector('.panel') && !document.querySelector('.formulario')",
+  },
+}
+
+// Mensajes del navegador, de React o de las librerías: no tienen que verse fuera del "Detalle técnico".
+const EN_CRUDO = 'Failed to fetch|Unexpected token|Cannot read|is not a function|is not valid JSON|undefined|is required to|matches the given'
+
+async function abrirChrome(ruta, sinWebgl, puerto) {
+  const perfil = mkdtempSync(join(tmpdir(), 'periplo-romper-'))
+  const chrome = spawn(ruta, [
+    '--headless=new', `--remote-debugging-port=${puerto}`, `--user-data-dir=${perfil}`, '--window-size=1400,900',
+    ...(sinWebgl ? ['--disable-gpu', '--disable-3d-apis']
+      : process.platform === 'win32' ? ['--use-angle=d3d11', '--ignore-gpu-blocklist']
+        : process.platform === 'linux' ? ['--use-angle=swiftshader', '--enable-unsafe-swiftshader'] : []),
+    '--no-first-run', '--disable-extensions', 'about:blank',
+  ], { stdio: 'ignore' })
+  const cerrar = async () => {
+    chrome.kill()
+    await espera(500)
+    try { rmSync(perfil, { recursive: true, force: true }) } catch { /* Chrome todavía lo tiene tomado */ }
+  }
+  let direccion
+  for (let i = 0; i < 80 && !direccion; i++) {
+    try {
+      const pestanas = await (await fetch(`http://127.0.0.1:${puerto}/json`)).json()
+      direccion = pestanas.find((t) => t.type === 'page')?.webSocketDebuggerUrl
+    } catch { /* todavía no levantó */ }
+    if (!direccion) await espera(250)
+  }
+  if (!direccion) {
+    await cerrar()
+    throw new Error('Chrome no levantó')
+  }
+  const ws = new WebSocket(direccion)
+  await new Promise((r) => { ws.onopen = r })
+  let ultimo = 0
+  const pendientes = new Map()
+  const oyentes = {}
+  ws.onmessage = ({ data }) => {
+    const m = JSON.parse(data)
+    if (m.id) {
+      pendientes.get(m.id)?.(m)
+      pendientes.delete(m.id)
+    } else oyentes[m.method]?.(m.params)
+  }
+  const cdp = (method, params = {}) => new Promise((r) => {
+    pendientes.set(++ultimo, r)
+    ws.send(JSON.stringify({ id: ultimo, method, params }))
+  })
+  for (const dominio of ['Page', 'Runtime']) await cdp(`${dominio}.enable`)
+  await cdp('Fetch.enable', { patterns: [{ urlPattern: `${BASE}/*` }] })
+  return { cdp, oyentes, cerrar }
+}
+
+/** Corre un escenario y devuelve qué salió mal; vacío si todo quedó contenido. */
+async function correr({ cdp, oyentes }, nombre, escenario, capturas) {
+  const { url = '/', guardado = {}, responder = () => undefined, hacer, esperar, appEntera = false } = escenario
+  const evaluar = async (expression) => {
+    const { result } = await cdp('Runtime.evaluate', { expression, returnByValue: true, awaitPromise: true })
+    if (result?.exceptionDetails) throw new Error(result.exceptionDetails.exception?.description ?? 'falló en la página')
+    return result?.result?.value
+  }
+  const hasta = async (expression, ms = 15000) => {
+    for (const fin = Date.now() + ms; Date.now() < fin; await espera(50)) {
+      if (await evaluar(`Boolean(${expression})`).catch(() => false)) return true
+    }
+    return false
+  }
+  const click = async (selector) => {
+    const donde = `document.querySelector(${JSON.stringify(selector)})`
+    if (!await hasta(donde)) throw new Error(`no apareció ${selector}`)
+    await evaluar(`${donde}.click()`)
+    await espera(100)
+  }
+
+  const excepciones = []
+  const veces = new Map()
+  oyentes['Runtime.exceptionThrown'] = ({ exceptionDetails: d }) => excepciones.push(d.exception?.description ?? d.text)
+  oyentes['Fetch.requestPaused'] = ({ requestId, request }) => {
+    const ruta = new URL(request.url).pathname
+    const metodo = request.method
+    const clave = `${metodo} ${ruta}`
+    const vez = veces.get(clave) ?? 0
+    veces.set(clave, vez + 1)
+    const escribe = ruta.startsWith('/api/') && !['GET', 'HEAD'].includes(metodo) && ruta !== '/api/encuadre/'
+    const respuesta = responder({ ruta, metodo, vez }) ?? (escribe ? json({ detail: 'Simulado: no se guarda.' }, 403) : undefined)
+    if (respuesta === undefined) return void cdp('Fetch.continueRequest', { requestId })
+    if (respuesta === 'cortar') return void cdp('Fetch.failRequest', { requestId, errorReason: 'ConnectionRefused' })
+    void cdp('Fetch.fulfillRequest', {
+      requestId, responseCode: respuesta.status, body: Buffer.from(respuesta.cuerpo).toString('base64'),
+      responseHeaders: [{ name: 'Content-Type', value: respuesta.tipo }],
+    })
+  }
+
+  await cdp('Page.navigate', { url: 'about:blank' })
+  const { result: { identifier } } = await cdp('Page.addScriptToEvaluateOnNewDocument', {
+    source: `if (location.origin === ${JSON.stringify(new URL(BASE).origin)}) {
+      localStorage.clear()
+      for (const [clave, texto] of Object.entries(${JSON.stringify(guardado)})) localStorage.setItem(clave, texto)
+    }`,
+  })
+  const problemas = []
+  try {
+    await cdp('Page.navigate', { url: BASE + url })
+    if (!await hasta("document.querySelector('#root > *')")) problemas.push('la página quedó en blanco')
+    if (hacer) await hacer({ evaluar, hasta, click })
+    if (esperar && !await hasta(esperar)) problemas.push(`no se cumplió: ${esperar}`)
+    if (appEntera && !await hasta("document.querySelector('.fallo-pagina')")) problemas.push('no apareció la pantalla de la app entera')
+    await espera(1500) // que se vea si algo se rompe un poco después
+    const vista = await evaluar(`(() => {
+      const copia = document.getElementById('root')?.cloneNode(true)
+      copia?.querySelectorAll('details').forEach((d) => d.closest('.fallo') && d.remove())
+      return {
+        vacia: !copia?.textContent.trim(),
+        entera: document.querySelector('.fallo-pagina')?.innerText ?? null,
+        detalle: document.querySelector('.fallo details p')?.textContent ?? null,
+        crudo: copia?.textContent.match(/.{0,40}(${EN_CRUDO}).{0,60}/)?.[0] ?? null,
+      }
+    })()`)
+    if (vista.vacia) problemas.push('la página quedó en blanco')
+    if (vista.entera && !appEntera) problemas.push(`se perdió la app entera: ${vista.detalle}`)
+    if (vista.crudo) problemas.push(`se ve un mensaje técnico: "${vista.crudo.trim()}"`)
+    if (excepciones.length) problemas.push(`excepciones sin atrapar: ${excepciones[0].split('\n')[0]}`)
+  } catch (error) {
+    problemas.push(`el escenario se cortó: ${error.message}`)
+  }
+  if (capturas) {
+    const { result } = await cdp('Page.captureScreenshot', { format: 'png' })
+    if (result?.data) writeFileSync(join(capturas, `${nombre}.png`), Buffer.from(result.data, 'base64'))
+  }
+  await cdp('Page.removeScriptToEvaluateOnNewDocument', { identifier })
+  return problemas
+}
+
+const { values, positionals } = parseArgs({
+  allowPositionals: true, options: { capturas: { type: 'string' }, escenarios: { type: 'string' } },
+})
+const todos = { ...ESCENARIOS }
+if (values.escenarios) Object.assign(todos, (await import(pathToFileURL(resolve(values.escenarios)).href)).default)
+const desconocido = positionals.find((nombre) => !Object.hasOwn(todos, nombre))
+if (desconocido) {
+  console.log(`No existe "${desconocido}". Hay: ${Object.keys(todos).join(', ')}`)
+  process.exit(2)
+}
+const chrome = CHROMES.find((ruta) => ruta && existsSync(ruta))
+if (!chrome) {
+  console.log('No hay Chrome en esta máquina: no se probó nada. Se puede indicar con CHROME=ruta.')
+  process.exit(2)
+}
+if (!await fetch(BASE).then((r) => r.ok, () => false) || !await fetch(`${BASE}/api/estados/`).then((r) => r.ok, () => false)) {
+  console.log(`No se probó nada: hacen falta los dos servidores prendidos (Vite en ${BASE} y Django).`)
+  process.exit(2)
+}
+if (values.capturas) mkdirSync(values.capturas, { recursive: true })
+
+const elegidos = (positionals.length ? positionals : Object.keys(todos)).map((nombre) => [nombre, todos[nombre]])
+let fallas = 0
+/** Los dos Chrome, con y sin WebGL, van a la vez. */
+await Promise.all([[false, 9336], [true, 9337]].map(async ([sinWebgl, puerto]) => {
+  const suyos = elegidos.filter(([, escenario]) => Boolean(escenario.sinWebgl) === sinWebgl)
+  if (!suyos.length) return
+  const navegador = await abrirChrome(chrome, sinWebgl, puerto)
+  try {
+    for (const [nombre, escenario] of suyos) {
+      const problemas = await correr(navegador, nombre, escenario, values.capturas)
+      console.log(`${problemas.length ? 'FALLA' : 'ok   '}  ${nombre}`)
+      for (const problema of problemas) console.log(`         ${problema}`)
+      if (problemas.length) fallas++
+    }
+  } finally {
+    await navegador.cerrar()
+  }
+}))
+process.exit(fallas ? 1 : 0)
