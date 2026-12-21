@@ -190,7 +190,12 @@
   "Aymara": null,
   "Aymara kingdoms": null,
   "Ayoreo": null,
-  "Ayutthaya": null,
+  "Ayutthaya": [
+    {
+      "qid": "Q841364",
+      "desde": 1680
+    }
+  ],
   "Ayuukjä'äy (Mixe)": null,
   "Azandes": null,
   "Azerbaijan": "Q227",
@@ -751,7 +756,7 @@
   "Flathead": null,
   "Florence": null,
   "Florida": "Q555528",
-  "Florida (Spain)": null,
+  "Florida (Spain)": "Q555528",
   "Fourche Maline Culture": null,
   "Fox": null,
   "France": "Q142",
@@ -1245,7 +1250,7 @@
   "Killaka Asanajaqi": null,
   "Kimek-Kipchak khaganate": null,
   "Kingdom of Antigonus": null,
-  "Kingdom of Brazil": null,
+  "Kingdom of Brazil": "Q217230",
   "Kingdom of David and Solomon": null,
   "Kingdom of France": "Q70972",
   "Kingdom of Gala": null,
@@ -1455,7 +1460,7 @@
   "Magüta/Ticuna": null,
   "Mahican": null,
   "Mahra": null,
-  "Mahratta states": null,
+  "Mahratta states": "Q83618",
   "Maiawali": null,
   "Maijuna": null,
   "Maiou": null,
@@ -1944,7 +1949,7 @@
   "Otomies": null,
   "Ottawa (Oklahoma)": null,
   "Ottoman Empire": "Q12560",
-  "Ottoman Sultanate": null,
+  "Ottoman Sultanate": "Q12560",
   "Oudh": null,
   "Ovimbundu": null,
   "Oxus": null,
@@ -2142,7 +2147,7 @@
   "Quapaw": null,
   "Quatsino": null,
   "Quazaq Khanate": "Q1433867",
-  "Quebec": null,
+  "Quebec": "Q251668",
   "Quechan (Kwatsáan)": null,
   "Quechua": null,
   "Queensland (UK)": null,
@@ -2408,7 +2413,16 @@
   "Southern Pomo": null,
   "Southern Rhodesia": "Q750583",
   "Southern Xiongnu": null,
-  "Spain": "Q29",
+  "Spain": [
+    {
+      "qid": "Q80702",
+      "hasta": 1700
+    },
+    {
+      "qid": "Q29",
+      "desde": 1701
+    }
+  ],
   "Spanish Guinea": "Q1232509",
   "Spanish Morocco": "Q457242",
   "Spanish Sahara": null,

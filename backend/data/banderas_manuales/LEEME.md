@@ -21,6 +21,8 @@ es trabajo hecho a mano y no se puede volver a descargar.
 
 En los años que cubre, una bandera a mano gana sobre las de Wikidata. Las claves que empiezan con `_` se ignoran.
 
+Mejor ninguna que una falsa: mirá la página de la imagen en Commons, no solo su nombre. Muchas de imperios llevan arriba el aviso "Fictitious flag" o avisan en la descripción que son especulativas (la del Imperio mogol, la de los Wettin en Polonia-Lituania, la de los mamelucos).
+
 Antes de sumar una imagen, revisá su licencia: el repo es público. Las banderas de estados suelen ser de dominio público, pero un dibujo de otra persona puede no serlo.
 
 `descargar_banderas` lista al final las entidades vinculadas a Wikidata que se quedan sin bandera en algún año: es la lista de lo que conviene buscar a mano.
