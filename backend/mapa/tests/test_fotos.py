@@ -92,7 +92,8 @@ class FotosApiTests(APITestCase):
     def test_borrar_borra_los_archivos(self):
         foto = Foto.objects.get(id=self.subir().data['id'])
         rutas = [foto.archivo.path, foto.miniatura.path]
-        self.assertEqual(self.client.delete(f'/api/fotos/{foto.id}/').status_code, 204)
+        with self.captureOnCommitCallbacks(execute=True):
+            self.assertEqual(self.client.delete(f'/api/fotos/{foto.id}/').status_code, 204)
         self.assertFalse(any(Path(r).exists() for r in rutas))
 
     def test_borrar_el_viaje_tambien_borra_los_archivos_de_sus_fotos(self):
@@ -100,7 +101,8 @@ class FotosApiTests(APITestCase):
         rutas = [foto.archivo.path, foto.miniatura.path]
         viaje = Viaje.objects.create(nombre='Otro')
         Foto.objects.filter(id=foto.id).update(viaje=viaje)
-        self.assertEqual(self.client.delete(f'/api/viajes/{viaje.id}/').status_code, 204)
+        with self.captureOnCommitCallbacks(execute=True):
+            self.assertEqual(self.client.delete(f'/api/viajes/{viaje.id}/').status_code, 204)
         self.assertFalse(any(Path(r).exists() for r in rutas))
 
     def test_sin_los_datos_geograficos_la_foto_igual_se_sube(self):
