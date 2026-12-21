@@ -292,6 +292,9 @@ try {
     comprobar('volver al mapa de hoy cierra la repetición', await hasta("document.querySelector('.repeticion-cerrada')", 3000))
   }
 
+  await abrir('/?region=DE-NI')
+  comprobar('la ficha cuenta quién pasó por ahí, con su fuente', await hasta("[...document.querySelectorAll('.personaje strong')].some((p) => p.textContent.includes('Gauss')) && document.querySelector('.personaje a')?.href.includes('wikipedia.org/wiki/')", 10000))
+
   comprobar('una URL rara no rompe nada', await abrir('/?anio=hoy&lente=mundo&viaje=abc&pestania=nada#99/999/999') && !(await evaluar("Boolean(document.querySelector('.fallo'))")))
   // Cuando algo falla, se rompe solo esa zona. Se simula cortándole archivos y la API al navegador.
   await cdp('Network.enable')

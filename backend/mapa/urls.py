@@ -1,7 +1,7 @@
 from django.urls import path, re_path
 from rest_framework.routers import DefaultRouter
 
-from .vistas import fichas, historia, numeros, regiones, viajes
+from .vistas import colecciones, fichas, historia, numeros, regiones, viajes
 
 # El router genera /viajes/, /viajes/<id>/, /visitas/... a partir de los ViewSets.
 router = DefaultRouter()
@@ -13,6 +13,7 @@ urlpatterns = [
     path('estados/', regiones.estados, name='estados'),
     path('estadisticas/', numeros.estadisticas, name='estadisticas'),
     path('logros/', numeros.logros, name='logros'),
+    path('colecciones/', colecciones.colecciones, name='colecciones'),
     path('repeticion/', numeros.repeticion, name='repeticion'),
     path('historia/', historia.historia, name='historia'),
     # re_path y no <int:anio>: los años a. C. son negativos.

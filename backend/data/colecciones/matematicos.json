@@ -1,0 +1,288 @@
+{
+  "nombre": "Matemáticos",
+  "personas": {
+    "gauss": {
+      "nombre": "Carl Friedrich Gauss"
+    },
+    "euler": {
+      "nombre": "Leonhard Euler"
+    },
+    "riemann": {
+      "nombre": "Bernhard Riemann"
+    }
+  },
+  "hechos": [
+    {
+      "persona": "gauss",
+      "tipo": "nacimiento",
+      "desde": 1777,
+      "lugar": "Brunswick",
+      "lat": 52.269,
+      "lon": 10.521,
+      "texto": "Acá nació Gauss, en una familia humilde.",
+      "fuente": "https://es.wikipedia.org/wiki/Carl_Friedrich_Gauss",
+      "region": "DE-NI"
+    },
+    {
+      "persona": "gauss",
+      "tipo": "estudio",
+      "desde": 1795,
+      "hasta": 1798,
+      "lugar": "Gotinga",
+      "lat": 51.534,
+      "lon": 9.936,
+      "texto": "Estudió tres años en su universidad y se volvió a Brunswick sin ningún título.",
+      "fuente": "https://es.wikipedia.org/wiki/Carl_Friedrich_Gauss",
+      "region": "DE-NI"
+    },
+    {
+      "persona": "gauss",
+      "tipo": "curiosidad",
+      "desde": 1796,
+      "lugar": "Gotinga",
+      "lat": 51.534,
+      "lon": 9.936,
+      "texto": "Demostró que se puede dibujar un polígono regular de 17 lados con regla y compás.",
+      "fuente": "https://es.wikipedia.org/wiki/Carl_Friedrich_Gauss",
+      "region": "DE-NI"
+    },
+    {
+      "persona": "gauss",
+      "tipo": "trabajo",
+      "desde": 1809,
+      "hasta": 1855,
+      "lugar": "Gotinga",
+      "lat": 51.534,
+      "lon": 9.936,
+      "texto": "Dirigió el observatorio hasta su muerte, aunque no le faltaban ofertas para irse.",
+      "fuente": "https://es.wikipedia.org/wiki/Carl_Friedrich_Gauss",
+      "region": "DE-NI"
+    },
+    {
+      "persona": "gauss",
+      "tipo": "curiosidad",
+      "desde": 1833,
+      "lugar": "Gotinga",
+      "lat": 51.534,
+      "lon": 9.936,
+      "texto": "Con Wilhelm Weber armó el primer telégrafo electromecánico, entre el observatorio y el instituto de física.",
+      "fuente": "https://es.wikipedia.org/wiki/Carl_Friedrich_Gauss",
+      "region": "DE-NI"
+    },
+    {
+      "persona": "gauss",
+      "tipo": "muerte",
+      "desde": 1855,
+      "lugar": "Gotinga",
+      "lat": 51.534,
+      "lon": 9.936,
+      "texto": "Acá murió Gauss.",
+      "fuente": "https://es.wikipedia.org/wiki/Carl_Friedrich_Gauss",
+      "region": "DE-NI"
+    },
+    {
+      "persona": "gauss",
+      "tipo": "tumba",
+      "desde": 1855,
+      "lugar": "Cementerio Albani, Gotinga",
+      "lat": 51.532,
+      "lon": 9.942,
+      "texto": "Está enterrado en este cementerio.",
+      "fuente": "https://es.wikipedia.org/wiki/Carl_Friedrich_Gauss",
+      "region": "DE-NI"
+    },
+    {
+      "persona": "euler",
+      "tipo": "nacimiento",
+      "desde": 1707,
+      "lugar": "Basilea",
+      "lat": 47.558,
+      "lon": 7.588,
+      "texto": "Acá nació Euler.",
+      "fuente": "https://es.wikipedia.org/wiki/Leonhard_Euler",
+      "region": "CH-BS"
+    },
+    {
+      "persona": "euler",
+      "tipo": "estudio",
+      "desde": 1723,
+      "lugar": "Basilea",
+      "lat": 47.558,
+      "lon": 7.588,
+      "texto": "La universidad le dio el título de maestro de Filosofía por comparar a Descartes con Newton.",
+      "fuente": "https://es.wikipedia.org/wiki/Leonhard_Euler",
+      "region": "CH-BS"
+    },
+    {
+      "persona": "euler",
+      "tipo": "trabajo",
+      "desde": 1727,
+      "hasta": 1741,
+      "lugar": "San Petersburgo",
+      "lat": 59.94,
+      "lon": 30.314,
+      "texto": "Llegó a la Academia el 17 de mayo de 1727, aprendió ruso y se quedó catorce años.",
+      "fuente": "https://es.wikipedia.org/wiki/Leonhard_Euler",
+      "region": "RU-SPE"
+    },
+    {
+      "persona": "euler",
+      "tipo": "obra",
+      "desde": 1735,
+      "lugar": "San Petersburgo",
+      "lat": 59.94,
+      "lon": 30.314,
+      "texto": "Resolvió el problema de Basilea, que lleva el nombre de su ciudad natal.",
+      "fuente": "https://es.wikipedia.org/wiki/Leonhard_Euler",
+      "region": "RU-SPE"
+    },
+    {
+      "persona": "euler",
+      "tipo": "curiosidad",
+      "desde": 1736,
+      "lugar": "Königsberg, hoy Kaliningrado",
+      "lat": 54.706,
+      "lon": 20.511,
+      "texto": "Los siete puentes de esta ciudad son los del problema que resolvió Euler: no se los puede recorrer todos sin repetir ninguno.",
+      "fuente": "https://es.wikipedia.org/wiki/Leonhard_Euler",
+      "region": "RU-KGD"
+    },
+    {
+      "persona": "euler",
+      "tipo": "trabajo",
+      "desde": 1741,
+      "hasta": 1766,
+      "lugar": "Berlín",
+      "lat": 52.517,
+      "lon": 13.389,
+      "texto": "Pasó veinticinco años en la Academia y escribió más de 380 artículos. Federico II lo llamaba el Cíclope, porque veía mal de un ojo.",
+      "fuente": "https://es.wikipedia.org/wiki/Leonhard_Euler",
+      "region": "DE-BE"
+    },
+    {
+      "persona": "euler",
+      "tipo": "trabajo",
+      "desde": 1766,
+      "hasta": 1783,
+      "lugar": "San Petersburgo",
+      "lat": 59.94,
+      "lon": 30.314,
+      "texto": "Volvió invitado por Catalina la Grande y se quedó el resto de su vida.",
+      "fuente": "https://es.wikipedia.org/wiki/Leonhard_Euler",
+      "region": "RU-SPE"
+    },
+    {
+      "persona": "euler",
+      "tipo": "muerte",
+      "desde": 1783,
+      "lugar": "San Petersburgo",
+      "lat": 59.94,
+      "lon": 30.314,
+      "texto": "Acá murió Euler.",
+      "fuente": "https://es.wikipedia.org/wiki/Leonhard_Euler",
+      "region": "RU-SPE"
+    },
+    {
+      "persona": "euler",
+      "tipo": "tumba",
+      "desde": 1783,
+      "lugar": "Cementerio Luterano, San Petersburgo",
+      "lat": 59.951,
+      "lon": 30.254,
+      "texto": "Lo enterraron acá, en la isla Vasilievski. Más tarde llevaron sus restos al monasterio de Alejandro Nevski.",
+      "fuente": "https://es.wikipedia.org/wiki/Leonhard_Euler",
+      "region": "RU-SPE"
+    },
+    {
+      "persona": "riemann",
+      "tipo": "nacimiento",
+      "desde": 1826,
+      "lugar": "Breselenz",
+      "lat": 53.039,
+      "lon": 11.061,
+      "texto": "En este pueblo nació Riemann.",
+      "fuente": "https://es.wikipedia.org/wiki/Bernhard_Riemann",
+      "region": "DE-NI"
+    },
+    {
+      "persona": "riemann",
+      "tipo": "estudio",
+      "desde": 1842,
+      "hasta": 1846,
+      "lugar": "Luneburgo",
+      "lat": 53.245,
+      "lon": 10.43,
+      "texto": "Hizo el secundario en el Johanneum.",
+      "fuente": "https://es.wikipedia.org/wiki/Bernhard_Riemann",
+      "region": "DE-NI"
+    },
+    {
+      "persona": "riemann",
+      "tipo": "estudio",
+      "desde": 1846,
+      "hasta": 1847,
+      "lugar": "Gotinga",
+      "lat": 51.534,
+      "lon": 9.936,
+      "texto": "Empezó filología y teología para ser pastor, hasta que Gauss le recomendó pasarse a la matemática.",
+      "fuente": "https://es.wikipedia.org/wiki/Bernhard_Riemann",
+      "region": "DE-NI"
+    },
+    {
+      "persona": "riemann",
+      "tipo": "estudio",
+      "desde": 1847,
+      "hasta": 1849,
+      "lugar": "Berlín",
+      "lat": 52.517,
+      "lon": 13.389,
+      "texto": "Estudió dos años, con Jacobi, Dirichlet y Steiner como profesores.",
+      "fuente": "https://es.wikipedia.org/wiki/Bernhard_Riemann",
+      "region": "DE-BE"
+    },
+    {
+      "persona": "riemann",
+      "tipo": "obra",
+      "desde": 1854,
+      "lugar": "Gotinga",
+      "lat": 51.534,
+      "lon": 9.936,
+      "texto": "En sus primeras conferencias fundó la geometría riemanniana, la base de la relatividad general de Einstein.",
+      "fuente": "https://es.wikipedia.org/wiki/Bernhard_Riemann",
+      "region": "DE-NI"
+    },
+    {
+      "persona": "riemann",
+      "tipo": "obra",
+      "desde": 1859,
+      "lugar": "Gotinga",
+      "lat": 51.534,
+      "lon": 9.936,
+      "texto": "Formuló la hipótesis de Riemann, que sigue sin resolverse.",
+      "fuente": "https://es.wikipedia.org/wiki/Bernhard_Riemann",
+      "region": "DE-NI"
+    },
+    {
+      "persona": "riemann",
+      "tipo": "muerte",
+      "desde": 1866,
+      "lugar": "Selasca, Verbania",
+      "lat": 45.943,
+      "lon": 8.592,
+      "texto": "Murió de tuberculosis en su tercer viaje a Italia, a orillas del lago Mayor.",
+      "fuente": "https://es.wikipedia.org/wiki/Bernhard_Riemann",
+      "region": "IT-VB"
+    },
+    {
+      "persona": "riemann",
+      "tipo": "tumba",
+      "desde": 1866,
+      "lugar": "Cementerio de Biganzolo, Verbania",
+      "lat": 45.943,
+      "lon": 8.591,
+      "texto": "Está enterrado en este cementerio.",
+      "fuente": "https://es.wikipedia.org/wiki/Bernhard_Riemann",
+      "region": "IT-VB"
+    }
+  ]
+}

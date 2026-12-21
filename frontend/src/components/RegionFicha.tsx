@@ -11,6 +11,7 @@ import type { EstadoMarca, RegionDetalle } from '../types'
 import { useConfirmar } from '../hooks/useConfirmar'
 import { useTema } from '../tema/contexto'
 import Bandera from './Bandera'
+import PersonajesRegion from './PersonajesRegion'
 
 interface Props {
   codigo: string
@@ -18,7 +19,7 @@ interface Props {
   onElegirViaje: (id: number) => void
 }
 
-/** Ficha de una región: lo que escribí sobre ella, cuándo la visité y a quién perteneció. */
+/** Ficha de una región: lo que escribí sobre ella, cuándo la visité, quién pasó por ahí y a quién perteneció. */
 export default function RegionFicha({ codigo, onElegirViaje }: Props) {
   const region = useRegion(codigo)
 
@@ -44,6 +45,7 @@ export default function RegionFicha({ codigo, onElegirViaje }: Props) {
       {/* key: al cambiar de región, el editor arranca cerrado y con el texto de la nueva. */}
       <Texto key={codigo} region={region.data} />
       <Visitas region={region.data} onElegirViaje={onElegirViaje} />
+      <PersonajesRegion codigo={codigo} />
       <Historia region={region.data} />
     </>
   )
