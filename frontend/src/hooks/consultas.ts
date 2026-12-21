@@ -10,6 +10,7 @@ const CLAVES = {
   estadisticas: ['estadisticas'],
   logros: ['logros'],
   repeticion: ['repeticion'],
+  colecciones: ['colecciones'],
   fotos: ['fotos'],
   // Prefijo de los años disponibles y de cada época: invalidarlo recalcula las entidades pisadas.
   historia: ['historia'],
@@ -48,6 +49,8 @@ export function usePedirEpocaPorAdelantado() {
 export const useEstadisticas = () => useQuery({ queryKey: CLAVES.estadisticas, queryFn: api.obtenerEstadisticas })
 
 export const useLogros = () => useQuery({ queryKey: CLAVES.logros, queryFn: api.obtenerLogros })
+
+export const useColecciones = () => useQuery({ queryKey: CLAVES.colecciones, queryFn: api.obtenerColecciones })
 
 export const useRepeticion = () => useQuery({ queryKey: CLAVES.repeticion, queryFn: api.obtenerRepeticion })
 

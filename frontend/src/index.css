@@ -993,6 +993,28 @@ textarea {
   margin-right: 8px;
 }
 
+/* Quién pasó por la región: su nombre y, debajo, la misma línea de años que la historia. */
+.personaje + .personaje {
+  margin-top: 16px;
+}
+
+.personaje-nombre {
+  margin: 0;
+}
+
+/* Los años de un hecho son cuatro cifras, a lo sumo dos veces: dejan más lugar para lo que se cuenta. */
+.personaje .linea-historica li {
+  grid-template-columns: 5.75em 1fr;
+}
+
+.personaje-lugar {
+  display: block;
+}
+
+.personaje a {
+  color: inherit;
+}
+
 /* --- Banderas: traen sus propios colores, así que cada tema las filtra (forma.filtroBandera) --- */
 
 .con-bandera .bandera {

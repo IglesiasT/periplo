@@ -1,0 +1,452 @@
+{
+  "nombre": "Escritores",
+  "personas": {
+    "borges": {
+      "nombre": "Jorge Luis Borges"
+    },
+    "camus": {
+      "nombre": "Albert Camus"
+    },
+    "kafka": {
+      "nombre": "Franz Kafka"
+    },
+    "dostoievski": {
+      "nombre": "Fiódor Dostoievski"
+    }
+  },
+  "hechos": [
+    {
+      "persona": "borges",
+      "tipo": "nacimiento",
+      "desde": 1899,
+      "lugar": "Tucumán 840, Buenos Aires",
+      "lat": -34.6,
+      "lon": -58.378,
+      "texto": "En esta cuadra nació Borges, en una casa con patio y aljibe.",
+      "fuente": "https://es.wikipedia.org/wiki/Jorge_Luis_Borges",
+      "region": "AR-02007"
+    },
+    {
+      "persona": "borges",
+      "tipo": "curiosidad",
+      "desde": 1901,
+      "hasta": 1914,
+      "lugar": "Palermo, Buenos Aires",
+      "lat": -34.587,
+      "lon": -58.427,
+      "texto": "Se crió en la calle Serrano, que hoy se llama Borges. Los compadritos del barrio terminaron en sus cuentos.",
+      "fuente": "https://es.wikipedia.org/wiki/Jorge_Luis_Borges",
+      "region": "AR-02098"
+    },
+    {
+      "persona": "borges",
+      "tipo": "estudio",
+      "desde": 1914,
+      "hasta": 1919,
+      "lugar": "Ginebra",
+      "lat": 46.201,
+      "lon": 6.151,
+      "texto": "Su familia se refugió acá de la Primera Guerra Mundial, y él hizo el bachillerato en el Collège Calvin.",
+      "fuente": "https://es.wikipedia.org/wiki/Jorge_Luis_Borges",
+      "region": "CH-GE"
+    },
+    {
+      "persona": "borges",
+      "tipo": "vivio",
+      "desde": 1919,
+      "hasta": 1921,
+      "lugar": "Palma de Mallorca",
+      "lat": 39.57,
+      "lon": 2.65,
+      "texto": "Fue una de las paradas de su familia en España, después de Barcelona.",
+      "fuente": "https://es.wikipedia.org/wiki/Jorge_Luis_Borges",
+      "region": "ES-PM"
+    },
+    {
+      "persona": "borges",
+      "tipo": "obra",
+      "desde": 1923,
+      "lugar": "Buenos Aires",
+      "lat": -34.608,
+      "lon": -58.371,
+      "texto": "Publicó su primer libro de poemas, Fervor de Buenos Aires.",
+      "fuente": "https://es.wikipedia.org/wiki/Jorge_Luis_Borges",
+      "region": "AR-02007"
+    },
+    {
+      "persona": "borges",
+      "tipo": "trabajo",
+      "desde": 1938,
+      "hasta": 1946,
+      "lugar": "Biblioteca Miguel Cané, Buenos Aires",
+      "lat": -34.625,
+      "lon": -58.426,
+      "texto": "Trabajó en esta biblioteca de Boedo hasta que el gobierno de Perón lo «ascendió» a inspector de gallinas y conejos.",
+      "fuente": "https://es.wikipedia.org/wiki/Jorge_Luis_Borges",
+      "region": "AR-02035"
+    },
+    {
+      "persona": "borges",
+      "tipo": "trabajo",
+      "desde": 1955,
+      "hasta": 1973,
+      "lugar": "Biblioteca Nacional, Buenos Aires",
+      "lat": -34.616,
+      "lon": -58.371,
+      "texto": "Dirigió la Biblioteca Nacional durante 18 años, mientras se iba quedando ciego.",
+      "fuente": "https://es.wikipedia.org/wiki/Jorge_Luis_Borges",
+      "region": "AR-02007"
+    },
+    {
+      "persona": "borges",
+      "tipo": "muerte",
+      "desde": 1986,
+      "lugar": "Ginebra",
+      "lat": 46.201,
+      "lon": 6.151,
+      "texto": "Acá murió Borges. A esta ciudad le había dedicado su último libro, Los conjurados.",
+      "fuente": "https://es.wikipedia.org/wiki/Jorge_Luis_Borges",
+      "region": "CH-GE"
+    },
+    {
+      "persona": "borges",
+      "tipo": "tumba",
+      "desde": 1986,
+      "lugar": "Cementerio de los Reyes, Ginebra",
+      "lat": 46.202,
+      "lon": 6.136,
+      "texto": "En su lápida dice «And ne forhtedon na»: «Y que no temieran», en anglosajón.",
+      "fuente": "https://es.wikipedia.org/wiki/Jorge_Luis_Borges",
+      "region": "CH-GE"
+    },
+    {
+      "persona": "camus",
+      "tipo": "nacimiento",
+      "desde": 1913,
+      "lugar": "Mondovi, hoy Dréan",
+      "lat": 36.685,
+      "lon": 7.751,
+      "texto": "Acá nació Camus. Su padre trabajaba en una finca de viñedos cerca del pueblo.",
+      "fuente": "https://es.wikipedia.org/wiki/Albert_Camus",
+      "region": "DZ-36"
+    },
+    {
+      "persona": "camus",
+      "tipo": "vivio",
+      "desde": 1914,
+      "hasta": 1940,
+      "lugar": "Argel",
+      "lat": 36.764,
+      "lon": 3.051,
+      "texto": "Se crió en uno de los barrios más pobres de la ciudad, en la casa de su abuela materna.",
+      "fuente": "https://es.wikipedia.org/wiki/Albert_Camus",
+      "region": "DZ-16"
+    },
+    {
+      "persona": "camus",
+      "tipo": "curiosidad",
+      "desde": 1928,
+      "hasta": 1930,
+      "lugar": "Argel",
+      "lat": 36.764,
+      "lon": 3.051,
+      "texto": "Fue arquero en el equipo juvenil del Racing Universitaire d’Alger.",
+      "fuente": "https://es.wikipedia.org/wiki/Albert_Camus",
+      "region": "DZ-16"
+    },
+    {
+      "persona": "camus",
+      "tipo": "trabajo",
+      "desde": 1943,
+      "lugar": "París",
+      "lat": 48.857,
+      "lon": 2.352,
+      "texto": "Tomó la dirección de Combat, el diario de la resistencia francesa.",
+      "fuente": "https://es.wikipedia.org/wiki/Albert_Camus",
+      "region": "FR-75"
+    },
+    {
+      "persona": "camus",
+      "tipo": "obra",
+      "desde": 1947,
+      "lugar": "Orán",
+      "lat": 35.697,
+      "lon": -0.633,
+      "texto": "En esta ciudad transcurre La peste, su segunda novela.",
+      "fuente": "https://es.wikipedia.org/wiki/Albert_Camus",
+      "region": "DZ-31"
+    },
+    {
+      "persona": "camus",
+      "tipo": "curiosidad",
+      "desde": 1957,
+      "lugar": "Estocolmo",
+      "lat": 59.329,
+      "lon": 18.069,
+      "texto": "Recibió el Nobel de Literatura a los 44 años y le dedicó el discurso a Louis Germain, su maestro de la primaria.",
+      "fuente": "https://es.wikipedia.org/wiki/Albert_Camus",
+      "region": "SE-AB"
+    },
+    {
+      "persona": "camus",
+      "tipo": "muerte",
+      "desde": 1960,
+      "lugar": "Villeblevin",
+      "lat": 48.325,
+      "lon": 3.083,
+      "texto": "Murió en un choque en la ruta, cuando volvía a París en el auto de su editor.",
+      "fuente": "https://es.wikipedia.org/wiki/Albert_Camus",
+      "region": "FR-89"
+    },
+    {
+      "persona": "camus",
+      "tipo": "tumba",
+      "desde": 1960,
+      "lugar": "Lourmarin",
+      "lat": 43.764,
+      "lon": 5.363,
+      "texto": "Está enterrado en este pueblo, donde tenía una casa.",
+      "fuente": "https://es.wikipedia.org/wiki/Albert_Camus",
+      "region": "FR-84"
+    },
+    {
+      "persona": "kafka",
+      "tipo": "nacimiento",
+      "desde": 1883,
+      "lugar": "Praga",
+      "lat": 50.088,
+      "lon": 14.421,
+      "texto": "Acá nació Kafka, y acá pasó la mayor parte de su vida.",
+      "fuente": "https://es.wikipedia.org/wiki/Franz_Kafka",
+      "region": "CZ-PR"
+    },
+    {
+      "persona": "kafka",
+      "tipo": "estudio",
+      "desde": 1901,
+      "hasta": 1906,
+      "lugar": "Praga",
+      "lat": 50.088,
+      "lon": 14.421,
+      "texto": "Probó dos semanas de química y terminó Derecho, obligado por su padre.",
+      "fuente": "https://es.wikipedia.org/wiki/Franz_Kafka",
+      "region": "CZ-PR"
+    },
+    {
+      "persona": "kafka",
+      "tipo": "trabajo",
+      "desde": 1908,
+      "hasta": 1922,
+      "lugar": "Praga",
+      "lat": 50.088,
+      "lon": 14.421,
+      "texto": "Evaluaba compensaciones por accidentes de trabajo en una compañía de seguros.",
+      "fuente": "https://es.wikipedia.org/wiki/Franz_Kafka",
+      "region": "CZ-PR"
+    },
+    {
+      "persona": "kafka",
+      "tipo": "obra",
+      "desde": 1912,
+      "lugar": "Praga",
+      "lat": 50.088,
+      "lon": 14.421,
+      "texto": "Escribió La condena en ocho horas. A fines de ese año empezó La metamorfosis.",
+      "fuente": "https://es.wikipedia.org/wiki/Franz_Kafka",
+      "region": "CZ-PR"
+    },
+    {
+      "persona": "kafka",
+      "tipo": "curiosidad",
+      "desde": 1923,
+      "lugar": "Graal-Müritz",
+      "lat": 54.254,
+      "lon": 12.242,
+      "texto": "En una colonia de vacaciones sobre el Báltico conoció a Dora Diamant, su última compañera.",
+      "fuente": "https://es.wikipedia.org/wiki/Franz_Kafka",
+      "region": "DE-MV"
+    },
+    {
+      "persona": "kafka",
+      "tipo": "vivio",
+      "desde": 1923,
+      "hasta": 1924,
+      "lugar": "Berlín",
+      "lat": 52.517,
+      "lon": 13.389,
+      "texto": "Vivió con Dora Diamant, lejos de su familia, y estudió hebreo.",
+      "fuente": "https://es.wikipedia.org/wiki/Franz_Kafka",
+      "region": "DE-BE"
+    },
+    {
+      "persona": "kafka",
+      "tipo": "muerte",
+      "desde": 1924,
+      "lugar": "Kierling",
+      "lat": 48.308,
+      "lon": 16.274,
+      "texto": "Murió de tuberculosis en un sanatorio de este pueblo.",
+      "fuente": "https://es.wikipedia.org/wiki/Franz_Kafka",
+      "region": "AT-3"
+    },
+    {
+      "persona": "kafka",
+      "tipo": "tumba",
+      "desde": 1924,
+      "lugar": "Nuevo Cementerio Judío, Praga",
+      "lat": 50.08,
+      "lon": 14.478,
+      "texto": "Está enterrado en este cementerio.",
+      "fuente": "https://es.wikipedia.org/wiki/Franz_Kafka",
+      "region": "CZ-PR"
+    },
+    {
+      "persona": "dostoievski",
+      "tipo": "nacimiento",
+      "desde": 1821,
+      "lugar": "Moscú",
+      "lat": 55.784,
+      "lon": 37.612,
+      "texto": "Acá nació Dostoievski.",
+      "fuente": "https://es.wikipedia.org/wiki/Fi%C3%B3dor_Dostoyevski",
+      "region": "RU-MOS"
+    },
+    {
+      "persona": "dostoievski",
+      "tipo": "estudio",
+      "desde": 1838,
+      "hasta": 1843,
+      "lugar": "San Petersburgo",
+      "lat": 59.94,
+      "lon": 30.314,
+      "texto": "Estudió en la Escuela de Ingenieros Militares, donde empezó a interesarse por la literatura.",
+      "fuente": "https://es.wikipedia.org/wiki/Fi%C3%B3dor_Dostoyevski",
+      "region": "RU-SPE"
+    },
+    {
+      "persona": "dostoievski",
+      "tipo": "curiosidad",
+      "desde": 1849,
+      "lugar": "San Petersburgo",
+      "lat": 59.94,
+      "lon": 30.314,
+      "texto": "El 22 de diciembre lo pusieron frente al pelotón de fusilamiento. Le conmutaron la pena en el último momento.",
+      "fuente": "https://es.wikipedia.org/wiki/Fi%C3%B3dor_Dostoyevski",
+      "region": "RU-SPE"
+    },
+    {
+      "persona": "dostoievski",
+      "tipo": "vivio",
+      "desde": 1850,
+      "hasta": 1854,
+      "lugar": "Omsk",
+      "lat": 54.984,
+      "lon": 73.368,
+      "texto": "Cumplió su condena a trabajos forzados en esta ciudad de Siberia.",
+      "fuente": "https://es.wikipedia.org/wiki/Fi%C3%B3dor_Dostoyevski",
+      "region": "RU-OMS"
+    },
+    {
+      "persona": "dostoievski",
+      "tipo": "vivio",
+      "desde": 1854,
+      "hasta": 1859,
+      "lugar": "Semipalátinsk, hoy Semey",
+      "lat": 50.411,
+      "lon": 80.228,
+      "texto": "Sirvió como soldado raso, la segunda parte de su condena.",
+      "fuente": "https://es.wikipedia.org/wiki/Fi%C3%B3dor_Dostoyevski",
+      "region": "KZ-VOS"
+    },
+    {
+      "persona": "dostoievski",
+      "tipo": "vivio",
+      "desde": 1859,
+      "lugar": "Tver",
+      "lat": 56.858,
+      "lon": 35.922,
+      "texto": "Vivió acá unos meses, porque todavía tenía prohibido volver a San Petersburgo y a Moscú.",
+      "fuente": "https://es.wikipedia.org/wiki/Fi%C3%B3dor_Dostoyevski",
+      "region": "RU-TVE"
+    },
+    {
+      "persona": "dostoievski",
+      "tipo": "obra",
+      "desde": 1865,
+      "hasta": 1866,
+      "lugar": "San Petersburgo",
+      "lat": 59.94,
+      "lon": 30.314,
+      "texto": "Escribió Crimen y castigo.",
+      "fuente": "https://es.wikipedia.org/wiki/Fi%C3%B3dor_Dostoyevski",
+      "region": "RU-SPE"
+    },
+    {
+      "persona": "dostoievski",
+      "tipo": "obra",
+      "desde": 1867,
+      "lugar": "Ginebra",
+      "lat": 46.201,
+      "lon": 6.151,
+      "texto": "Empezó a preparar El idiota.",
+      "fuente": "https://es.wikipedia.org/wiki/Fi%C3%B3dor_Dostoyevski",
+      "region": "CH-GE"
+    },
+    {
+      "persona": "dostoievski",
+      "tipo": "vivio",
+      "desde": 1869,
+      "lugar": "Dresde",
+      "lat": 51.05,
+      "lon": 13.738,
+      "texto": "En esta ciudad nació su segunda hija, Liubov.",
+      "fuente": "https://es.wikipedia.org/wiki/Fi%C3%B3dor_Dostoyevski",
+      "region": "DE-SN"
+    },
+    {
+      "persona": "dostoievski",
+      "tipo": "vivio",
+      "desde": 1872,
+      "hasta": 1875,
+      "lugar": "Stáraya Rusa",
+      "lat": 57.991,
+      "lon": 31.355,
+      "texto": "Vivió en este pueblo con su familia.",
+      "fuente": "https://es.wikipedia.org/wiki/Fi%C3%B3dor_Dostoyevski",
+      "region": "RU-NGR"
+    },
+    {
+      "persona": "dostoievski",
+      "tipo": "obra",
+      "desde": 1880,
+      "lugar": "San Petersburgo",
+      "lat": 59.94,
+      "lon": 30.314,
+      "texto": "El 8 de noviembre terminó Los hermanos Karamázov.",
+      "fuente": "https://es.wikipedia.org/wiki/Fi%C3%B3dor_Dostoyevski",
+      "region": "RU-SPE"
+    },
+    {
+      "persona": "dostoievski",
+      "tipo": "muerte",
+      "desde": 1881,
+      "lugar": "San Petersburgo",
+      "lat": 59.94,
+      "lon": 30.314,
+      "texto": "Murió en su casa.",
+      "fuente": "https://es.wikipedia.org/wiki/Fi%C3%B3dor_Dostoyevski",
+      "region": "RU-SPE"
+    },
+    {
+      "persona": "dostoievski",
+      "tipo": "tumba",
+      "desde": 1881,
+      "lugar": "Cementerio Tijvin, San Petersburgo",
+      "lat": 59.923,
+      "lon": 30.386,
+      "texto": "Está enterrado en el monasterio de Alejandro Nevski.",
+      "fuente": "https://es.wikipedia.org/wiki/Fi%C3%B3dor_Dostoyevski",
+      "region": "RU-SPE"
+    }
+  ]
+}

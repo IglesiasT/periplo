@@ -1,6 +1,6 @@
 import type {
-  DatosViaje, DatosVisita, Epoca, EstadoMarca, Estadisticas, EstadosRegiones, Ficha, FichaResumen, Foto, Logro, Marca,
-  MarcaResumen, RegionDetalle, Repeticion, Viaje, Visita,
+  Coleccion, DatosViaje, DatosVisita, Epoca, EstadoMarca, Estadisticas, EstadosRegiones, Ficha, FichaResumen, Foto,
+  Logro, Marca, MarcaResumen, RegionDetalle, Repeticion, Viaje, Visita,
 } from './types'
 import { RESPUESTA_ILEGIBLE, SERVIDOR_FALLO, SIN_SERVIDOR } from './fallos'
 
@@ -57,6 +57,7 @@ export async function pedir<T>(metodo: string, url: string, cuerpo?: unknown): P
 export const obtenerEstados = () => pedir<EstadosRegiones>('GET', '/api/estados/')
 export const obtenerEstadisticas = () => pedir<Estadisticas>('GET', '/api/estadisticas/')
 export const obtenerLogros = () => pedir<Logro[]>('GET', '/api/logros/')
+export const obtenerColecciones = () => pedir<Coleccion[]>('GET', '/api/colecciones/')
 export const obtenerRepeticion = () => pedir<Repeticion>('GET', '/api/repeticion/')
 export const obtenerAniosHistoricos = () => pedir<number[]>('GET', '/api/historia/')
 export const obtenerEpoca = (anio: number) => pedir<Epoca>('GET', `/api/historia/${anio}/`)

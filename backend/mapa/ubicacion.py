@@ -12,6 +12,7 @@ import unicodedata
 import urllib.parse
 import urllib.request
 from dataclasses import dataclass
+from pathlib import Path
 
 import geopandas as gpd
 from shapely.geometry import Point
@@ -56,14 +57,16 @@ class SinDatosGeograficos(Exception):
 
 
 class Localizador:
-    """Point-in-polygon sobre países, provincias y departamentos. Carga los GeoJSON la primera vez que se usa."""
+    """Point-in-polygon sobre países, provincias y departamentos. Carga los GeoJSON la primera vez que se usa.
+    Por defecto los completos; con GEO_DIR, los simplificados que están en el repo."""
 
-    def __init__(self):
+    def __init__(self, carpeta: Path | None = None):
+        self.carpeta = carpeta or RAW_DIR
         self._capas: dict[str, gpd.GeoDataFrame] = {}
 
     def _capa(self, nombre: str) -> gpd.GeoDataFrame:
         if nombre not in self._capas:
-            ruta = RAW_DIR / f'{nombre}.geojson'
+            ruta = self.carpeta / f'{nombre}.geojson'
             if not ruta.exists():
                 raise SinDatosGeograficos(ruta)
             gdf = gpd.read_file(ruta, columns=['codigo'])
@@ -79,6 +82,14 @@ class Localizador:
             return gdf['codigo'].iloc[dentro[0]]
         _, cercanos = gdf.sindex.nearest(punto, max_distance=DISTANCIA_MAXIMA_GRADOS)
         return gdf['codigo'].iloc[cercanos[0]] if len(cercanos) else None
+
+
+def region_mas_chica(localizador: Localizador, lat: float, lon: float) -> str | None:
+    """El departamento donde cae el punto si es de Argentina, que es donde los hay; si no, su provincia."""
+    codigo = localizador.region_en(lat, lon)
+    if codigo and codigo.startswith('AR-'):
+        return localizador.region_en(lat, lon, capa='departamentos') or codigo
+    return codigo
 
 
 class Nominatim:

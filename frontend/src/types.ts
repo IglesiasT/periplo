@@ -195,3 +195,35 @@ export interface Repeticion {
     fecha_fin: string | null
   })[]
 }
+
+export type TipoHecho =
+  'nacimiento' | 'muerte' | 'tumba' | 'vivio' | 'estudio' | 'trabajo' | 'obra' | 'curiosidad'
+
+/** Algo que pasó en un lugar, casi siempre a alguien. */
+export interface Hecho {
+  persona: string | null
+  tipo: TipoHecho
+  /** Los a. C. van en negativo. */
+  desde: number
+  hasta: number | null
+  lugar: string
+  lat: number
+  lon: number
+  texto: string
+  /** Su artículo de Wikipedia. */
+  fuente: string
+  region: string
+  /** El nombre de su provincia. */
+  region_nombre: string
+  /** Códigos de las regiones que la contienen, de la más chica a la más grande. */
+  ancestros: string[]
+  /** Si estuve en su provincia: el mapa no sabe si fue en la misma ciudad. */
+  visitada: boolean
+}
+
+/** Un elemento de /api/colecciones/: los hechos de un tema, del más viejo al más nuevo. */
+export interface Coleccion {
+  id: string
+  nombre: string
+  hechos: Hecho[]
+}

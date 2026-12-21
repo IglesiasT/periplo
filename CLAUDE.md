@@ -172,6 +172,10 @@ Lo que se pinta sale de dos fuentes que pueden no coincidir: las **visitas** (de
    - `descargar_banderas` trae de Wikidata las banderas de cada ítem con sus fechas y las imágenes de Commons, y las deja en `backend/banderas/` (fuera del repo y del respaldo: se pueden volver a bajar). Un SVG chico queda tal cual; lo demás pasa a WebP de 64 px de alto. Lo ya bajado no se baja de nuevo. Al final lista las entidades que se quedan sin bandera en algún año.
    - Las que faltan se cargan a mano en `backend/data/banderas_manuales/` (sí va al repo; ver su `LEEME.md`) y se aplican con `descargar_banderas --solo-manuales`. En los años que cubre, una bandera a mano gana.
    - Django las sirve en `/banderas-historicas/` (no `/banderas/`, que son las de hoy y las sirve Vite).
+7. Personajes (`mapa/colecciones.py`): quién nació, vivió o escribió en cada lugar, en la ficha de la región ("Quién pasó por acá"; la de un país reúne lo de sus provincias).
+   - La única fuente son los JSON de `backend/data/colecciones/`, uno por tema, escritos a mano (ver su `LEEME.md`). **Sin tablas y sin servicios externos**: no traer estos datos de Wikidata ni de ninguna API. Cada hecho cita su artículo de Wikipedia, que la app no abre.
+   - Cada hecho es un lugar concreto con año y una frase; la persona es opcional. `revisar_colecciones` valida los archivos y completa la región desde las coordenadas con los GeoJSON del repo. Un archivo con errores se saltea y los demás siguen.
+   - "Estuviste" cuenta la provincia y así se dice, porque el mapa no sabe en qué ciudad: haber ido solo al país no alcanza.
 
 **Ojo:** las fronteras de historical-basemaps son aproximadas y no cubren todos los años. Sirven para un diario personal, no como fuente académica.
 
