@@ -12,13 +12,16 @@ API = 'https://api.notion.com/v1'
 VERSION = '2022-06-28'
 TIEMPO_MAXIMO_RED = 60  # segundos
 
-# Status de Destinations -> Viaje.Estado
+# Status de Destinations -> Viaje.Estado. Si se renombra uno en Notion, hay que cambiarlo acá.
 ESTADOS_DESTINO = {
     'Not started': 'deseo',
     'Investigando': 'investigando',
     'In progress': 'en_curso',
     'Done!': 'hecho',
 }
+
+# Estado de Lugares -> si ya se visitó.
+ESTADOS_LUGAR = {'Visitado': True, 'Planeado': False}
 
 
 class ErrorNotion(Exception):
@@ -39,6 +42,7 @@ class Destino:
     estado: str                     # valor de Viaje.Estado
     place: Place | None
     lugares_ids: list[str] = field(default_factory=list)
+    estado_desconocido: str | None = None   # un Status que no está en ESTADOS_DESTINO: el sync frena
 
 
 @dataclass
@@ -48,6 +52,7 @@ class Lugar:
     visitado: bool | None           # None si el Estado está vacío
     place: Place | None
     viajes_ids: list[str] = field(default_factory=list)
+    estado_desconocido: str | None = None
 
 
 class ClienteNotion:
@@ -118,12 +123,14 @@ def ids_relacion(prop: dict) -> list[str]:
 
 def parsear_destino(pagina: dict) -> Destino:
     p = pagina['properties']
+    estado = nombre_opcion(p['Status'])
     return Destino(
         notion_id=pagina['id'],
         nombre=texto_titulo(p['Name']),
-        estado=ESTADOS_DESTINO.get(nombre_opcion(p['Status']), 'deseo'),
+        estado=ESTADOS_DESTINO.get(estado, 'deseo'),
         place=place(p.get('Place')),
         lugares_ids=ids_relacion(p['Lugares']),
+        estado_desconocido=None if estado is None or estado in ESTADOS_DESTINO else estado,
     )
 
 
@@ -133,7 +140,8 @@ def parsear_lugar(pagina: dict) -> Lugar:
     return Lugar(
         notion_id=pagina['id'],
         nombre=texto_titulo(p['Lugar']),
-        visitado=None if estado is None else estado == 'Visitado',
+        visitado=ESTADOS_LUGAR.get(estado),
         place=place(p.get('Place')),
         viajes_ids=ids_relacion(p['Viaje']),
+        estado_desconocido=None if estado is None or estado in ESTADOS_LUGAR else estado,
     )

@@ -41,7 +41,7 @@ Están en `CLAUDE.md` ("Visitas y marcas", el sync de Notion, "Lo escrito a mano
 
 ## Límites
 
-- **Nunca** corras un comando que escriba contra la base real: nada de `manage.py` con `sincronizar_notion`, `cargar_regiones`, `loaddata`, `flush`, `migrate`, `cruzar_historia` ni `descargar_*` fuera de `manage.py test`. Tampoco con `--dry-run`: pide a Notion con el token de verdad.
+- **Nunca** corras un comando que escriba contra la base real: nada de `manage.py` con `sincronizar_notion`, `cargar_regiones`, `restaurar`, `cargar_ejemplo`, `loaddata`, `flush`, `migrate`, `cruzar_historia` ni `descargar_*` fuera de `manage.py test`. Tampoco con `--dry-run`: pide a Notion con el token de verdad.
 - No abras `db.sqlite3` para escribir, no toques `media/` ni `respaldos/`, no leas ni muestres `backend/.env`.
 - No edites archivos del repo, no commitees y no pushees. Write es solo para archivos temporales.
 - No reportes sospechas como pérdidas.

@@ -128,7 +128,8 @@ class Foto(models.Model):
     lon = models.FloatField(null=True, blank=True)
     tomada_en = models.DateTimeField(null=True, blank=True)
     # Región donde cae (lat, lon), calculada al subirla.
-    region = models.ForeignKey(Region, null=True, blank=True, on_delete=models.SET_NULL, related_name='fotos')
+    # PROTECT, como todo lo escrito a mano: borrar la región la dejaría sin el lugar donde se sacó.
+    region = models.ForeignKey(Region, null=True, blank=True, on_delete=models.PROTECT, related_name='fotos')
     descripcion = models.TextField(blank=True)
 
     class Meta:

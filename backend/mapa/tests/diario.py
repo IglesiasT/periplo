@@ -36,6 +36,8 @@ RUTAS_FIJAS = {
 class DiarioDePrueba(TransactionTestCase):
     """TransactionTestCase y no TestCase: así un rollback o un on_commit pasan de verdad."""
 
+    reset_sequences = True  # los ids arrancan en 1, como en la base de verdad: si no, un choque de ids pasa en falso
+
     def setUp(self):
         carpeta = tempfile.TemporaryDirectory()
         self.addCleanup(carpeta.cleanup)
@@ -71,11 +73,14 @@ class DiarioDePrueba(TransactionTestCase):
         norte = Viaje.objects.create(nombre='Norte', notas='Llevar abrigo', fecha_inicio='2024-01-10')
         Visita.objects.create(viaje=norte, region=jujuy)
         Visita.objects.create(region=salta)  # sin viaje
+        Visita.objects.create(region=tilcara, desde_notion=True)  # un Lugar de Notion sin destino
         foto = Foto(viaje=norte, region=tilcara, lat=-23.57, lon=-65.39, descripcion='La garganta')
         foto.miniatura.save('tilcara.jpg', ContentFile(b'miniatura'), save=False)
         foto.archivo.save('tilcara.jpg', ContentFile(b'la foto'))
         FichaRegion.objects.create(region=jujuy, texto='Humahuaca')
         Marca.objects.create(region=salta, estado=Marca.Estado.HOGAR)
+        Marca.objects.create(region=argentina, estado=Marca.Estado.NINGUNO)
+        wikidata.escribir({'Inca Empire': 'Q28573', 'Zulu': [{'qid': 'Q1', 'desde': 1500}]})
 
         de_notion = Viaje.objects.create(nombre='Lima', notion_id='lima', notas='El ceviche', fecha_inicio='2023-05-01')
         Visita.objects.create(viaje=de_notion, region=peru, desde_notion=True)
@@ -94,6 +99,8 @@ class DiarioDePrueba(TransactionTestCase):
         for f in Foto.objects.select_related('viaje', 'region'):
             diario[f'foto {f.archivo.name}'] = (
                 str(f.viaje), f.region and f.region.codigo, f.lat, f.lon, str(f.tomada_en), f.descripcion)
+        for entidad, valor in wikidata.leer().items():  # se edita a mano, aunque la primera vez la busque un comando
+            diario[f'wikidata {entidad}'] = (valor,)
         media = Path(settings.MEDIA_ROOT)
         for archivo in media.rglob('*'):
             if archivo.is_file():

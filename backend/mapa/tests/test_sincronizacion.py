@@ -208,11 +208,17 @@ class SincronizarNotionTests(TestCase):
         self.sincronizar([Destino('d0', 'Tucuman', 'hecho', None)], forzar=True)
         self.assertEqual(Viaje.objects.get(notion_id='d0').nombre, 'Tucuman')
 
-    def test_si_se_pierden_las_visitas_tambien_frena(self):
+    def test_un_destino_que_no_se_puede_ubicar_conserva_sus_visitas(self):
         self.sincronizar([Destino(f'd{i}', 'Peru', 'hecho', None) for i in range(6)])
-        with self.assertRaisesMessage(CommandError, 'quedarían 0 visitas de 6'):
-            self.sincronizar([Destino(f'd{i}', 'Migrate', 'hecho', None) for i in range(6)])
-        self.assertEqual(Visita.objects.count(), 6)
+        salida = self.sincronizar([Destino(f'd{i}', 'Migrate', 'hecho', None) for i in range(6)])
+        self.assertEqual(Visita.objects.filter(region=self.peru, realizada=True).count(), 6)
+        self.assertIn('Sin ubicar (6)', salida)
+
+    def test_si_se_pierde_lo_visitado_frena(self):
+        self.sincronizar([Destino(f'd{i}', 'Peru', 'hecho', None) for i in range(6)])
+        with self.assertRaisesMessage(CommandError, 'quedarían 0 lugares visitados de 6'):
+            self.sincronizar([Destino(f'd{i}', 'Peru', 'deseo', None) for i in range(6)])
+        self.assertEqual(Visita.objects.filter(realizada=True).count(), 6)
 
     def test_hace_un_respaldo_antes_de_escribir(self):
         self.sincronizar([Destino('d1', 'Peru', 'hecho', None)])
