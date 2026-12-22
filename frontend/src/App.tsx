@@ -68,7 +68,7 @@ export default function App() {
   const cerrarCartel = useCallback(() => setCelebrado(null), [])
 
   const viaje = viajeElegido(seleccion, viajes.data)
-  const alClickearRegion = useMarcarRegion(viaje, setAviso)
+  const alClickearRegion = useMarcarRegion(viaje, marcando, setAviso)
   const respuestaFichas = useFichas().data
   const fichas = useMemo(() => new Set(respuestaFichas?.map((f) => f.codigo)), [respuestaFichas])
   const resaltadasSeleccion = useMemo(

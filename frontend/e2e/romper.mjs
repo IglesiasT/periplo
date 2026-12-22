@@ -216,6 +216,21 @@ const ESCENARIOS = {
     },
     esperar: "document.querySelector('.formulario input').value === '' && !document.getElementById('root').textContent.includes('REPETIDO')",
   },
+  marcarPreguntaAntesDePerder: {
+    url: '/?viaje=1#1.5/10/-20',
+    responder: ({ ruta }) => (ruta === '/api/viajes/' ? json([{ ...VIAJE, id: 1, visitas: [{ ...VISITA, region: 'ARG', region_nombre: 'Argentina', region_nivel: 'pais', region_ancestros: [] }] }]) : undefined),
+    hacer: async ({ boton, hasta, evaluar }) => {
+      await hasta("document.querySelector('.cargando.listo')")
+      await boton('Marcar en el mapa')
+      await espera(1500)
+      await evaluar(`(() => {
+        const mapa = window.__mapaPeriplo
+        const lngLat = mapa.getCenter().constructor.convert([-65, -34])
+        mapa.fire('click', { point: mapa.project(lngLat), lngLat })
+      })()`)
+    },
+    esperar: "document.querySelector('.confirmacion[open]')?.textContent.includes('Se pierde que fuiste')",
+  },
   fechaImposible: {
     url: '/?viaje=nuevo', responder: ({ metodo, ruta }) => (metodo === 'POST' && ruta === '/api/viajes/' ? json(VIAJE, 201) : undefined),
     hacer: async ({ evaluar, escribir }) => {

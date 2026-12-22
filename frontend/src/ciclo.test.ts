@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { siguientePaso } from './ciclo'
+import { avisoDePaso, siguientePaso } from './ciclo'
 import type { Visita } from './types'
 
 const VIAJE = 7
@@ -35,5 +35,24 @@ describe('siguientePaso', () => {
 
   it('solo mira la región clickeada', () => {
     expect(siguientePaso(VIAJE, [visita()], 'AR-A').tipo).toBe('crear')
+  })
+})
+
+describe('avisoDePaso', () => {
+  const avisar = (visitas: Visita[], recien = false) =>
+    avisoDePaso('NOA', visitas, siguientePaso(VIAJE, visitas, REGION), recien)
+
+  it('bajar a deseo un lugar visitado pregunta, y dice de qué viaje', () => {
+    expect(avisar([visita()])?.titulo).toContain('Jujuy')
+    expect(avisar([visita()])?.mensaje).toContain('"NOA"')
+  })
+
+  it('lo marcado recién no pregunta: para dejar un deseo hay que pasar por visitada', () => {
+    expect(avisar([visita()], true)).toBeNull()
+  })
+
+  it('sumar una región o sacar un deseo no pregunta', () => {
+    expect(avisar([])).toBeNull()
+    expect(avisar([visita(false)])).toBeNull()
   })
 })

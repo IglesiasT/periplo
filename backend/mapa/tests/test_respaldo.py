@@ -100,4 +100,21 @@ class RespaldoAutomaticoTests(TestCase):
     def test_un_respaldo_que_falla_no_tira_abajo_el_arranque(self):
         with mock.patch('mapa.respaldos.respaldar_si_hace_falta', side_effect=OSError('disco lleno')), \
                 self.assertLogs('mapa.respaldos', 'ERROR'):
-            respaldos.al_arrancar()
+            respaldos.intentar()
+
+    def test_prendido_por_semanas_sigue_mirando_aunque_uno_falle(self):
+        class Parar:
+            """Deja pasar dos esperas y corta en la tercera."""
+            esperas = []
+
+            def wait(self, segundos):
+                self.esperas.append(segundos)
+                return len(self.esperas) == 3
+
+        parar = Parar()
+        resultados = [None, OSError('disco'), None]
+        with mock.patch('mapa.respaldos.respaldar_si_hace_falta', side_effect=resultados) as mirar, \
+                self.assertLogs('mapa.respaldos', 'ERROR'):
+            respaldos.vigilar(parar)
+        self.assertEqual(mirar.call_count, 3)
+        self.assertLessEqual(max(parar.esperas), 86400)
