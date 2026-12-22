@@ -1,4 +1,5 @@
 import { useRef, useState } from 'react'
+import { avisar } from '../avisos'
 import { formatearFecha } from '../etiquetas'
 import { useBorrarFoto, useCrearVisita, useSubirFoto } from '../hooks/consultas'
 import type { Foto, Viaje } from '../types'
@@ -6,7 +7,8 @@ import { useConfirmar } from '../hooks/useConfirmar'
 
 interface Props {
   viaje: Viaje
-  fotos: Foto[]
+  /** undefined si todavía no se sabe: no cargaron, o el pedido falló. */
+  fotos: Foto[] | undefined
   onAviso: (aviso: string | null) => void
 }
 
@@ -18,13 +20,15 @@ export default function FotosLista({ viaje, fotos, onAviso }: Props) {
   const selector = useRef<HTMLInputElement>(null)
   const [progreso, setProgreso] = useState<string | null>(null)
 
-  const subirTodas = async (archivos: FileList | null) => {
-    if (!archivos?.length) return
+  const subirTodas = async (elegidos: FileList | null) => {
+    // Una copia: la lista del campo se vacía al limpiarlo, y la cuenta del final daría mal.
+    const archivos = [...(elegidos ?? [])]
+    if (!archivos.length) return
     onAviso(null)
     const errores: string[] = []
     let sinGps = 0
     // De a una: cada foto se procesa en el backend (EXIF, miniatura, región).
-    for (const [i, archivo] of [...archivos].entries()) {
+    for (const [i, archivo] of archivos.entries()) {
       setProgreso(`Subiendo ${i + 1}/${archivos.length}…`)
       try {
         const foto = await subir.mutateAsync({ viaje: viaje.id, archivo })
@@ -36,7 +40,9 @@ export default function FotosLista({ viaje, fotos, onAviso }: Props) {
     setProgreso(null)
     if (selector.current) selector.current.value = ''
     const subidas = archivos.length - errores.length
-    onAviso([
+    // Con errores va al aviso flotante: puede tardar, y para entonces se puede estar mirando otra cosa.
+    const decir = errores.length ? avisar : onAviso
+    decir([
       `${subidas} ${subidas === 1 ? 'foto subida' : 'fotos subidas'}`
         + (sinGps ? ` (${sinGps} sin GPS: no aparecen en el mapa).` : '.'),
       ...errores,
@@ -60,7 +66,7 @@ export default function FotosLista({ viaje, fotos, onAviso }: Props) {
                onChange={(e) => subirTodas(e.target.files)} />
       </div>
 
-      {fotos.length ? (
+      {fotos === undefined ? <p className="vacio">Las fotos de este viaje no se cargaron.</p> : fotos.length ? (
         <ul className="fotos">
           {fotos.map((foto) => (
             <li key={foto.id}>

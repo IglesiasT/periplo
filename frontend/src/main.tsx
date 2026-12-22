@@ -1,10 +1,11 @@
 import { StrictMode } from 'react'
 import { createRoot } from 'react-dom/client'
-import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
+import { MutationCache, QueryClient, QueryClientProvider } from '@tanstack/react-query'
 // La hoja de MapLibre va antes que la nuestra: si no, sus reglas pisan las del tema en la escala y los créditos.
 import 'maplibre-gl/dist/maplibre-gl.css'
 import './index.css'
-import { reintentar } from './api'
+import { ErrorApi, reintentar } from './api'
+import { avisar } from './avisos'
 import App from './App.tsx'
 import BarreraDeErrores from './components/BarreraDeErrores'
 import { ProveedorConfirmacion } from './components/Confirmacion'
@@ -12,6 +13,15 @@ import { ProveedorTema } from './tema/ProveedorTema'
 
 // Caché compartida de las respuestas de la API (ver hooks/consultas.ts).
 const clienteConsultas = new QueryClient({
+  // Un guardado que falla se avisa siempre, aunque ya se esté mirando otra cosa. Lo que el servidor rechaza por cómo
+  // está escrito (400) o porque cambió en otro lado (409) lo cuenta el formulario, que es donde se arregla.
+  mutationCache: new MutationCache({
+    onError: (error, _variables, _resultado, mutacion) => {
+      const que = mutacion.options.meta?.que
+      if (!que || (error instanceof ErrorApi && [400, 409].includes(error.status))) return
+      avisar(`${String(que)}. ${error.message}`)
+    },
+  }),
   defaultOptions: { queries: { refetchOnWindowFocus: false, retry: reintentar } },
 })
 

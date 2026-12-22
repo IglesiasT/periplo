@@ -1,5 +1,7 @@
-import { useRef, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { enmascarar, isoATexto, textoAIso } from '../fechas'
+
+const FECHA_INVALIDA = 'Esa fecha no existe o está incompleta.'
 
 interface Props {
   /** ISO ('2026-01-15') o null. */
@@ -16,6 +18,11 @@ export default function CampoFecha({ valor, onCambio }: Props) {
   const [texto, setTexto] = useState(isoATexto(valor))
   const [previo, setPrevio] = useState(valor)
   const calendario = useRef<HTMLInputElement>(null)
+  const campo = useRef<HTMLInputElement>(null)
+  const [salio, setSalio] = useState(false)
+  // A medio escribir o imposible (31/02), el formulario no se guarda: si no, se guardaría sin esa fecha y sin decirlo.
+  const invalida = texto !== '' && textoAIso(texto) === null
+  useEffect(() => campo.current?.setCustomValidity(invalida ? FECHA_INVALIDA : ''), [invalida])
 
   // Si la fecha cambia desde afuera (el calendario, descartar cambios), el texto la sigue.
   if (valor !== previo) {
@@ -31,16 +38,24 @@ export default function CampoFecha({ valor, onCambio }: Props) {
     else if (textoAIso(enmascarado)) onCambio(textoAIso(enmascarado))
   }
 
+  // El calendario puede devolver la fecha que ya estaba: el texto a medio escribir la sigue igual.
+  const elegir = (iso: string) => {
+    setTexto(isoATexto(iso || null))
+    onCambio(iso || null)
+  }
+
   return (
+    <>
     <span className="campo-fecha">
       <input
+        ref={campo}
         value={texto}
         placeholder="dd/mm/aaaa"
         inputMode="numeric"
-        aria-invalid={texto !== '' && textoAIso(texto) === null}
+        aria-invalid={invalida}
         onChange={(e) => escribir(e.target.value)}
-        // Al salir con una fecha a medio escribir o imposible, vuelve a la última válida.
-        onBlur={() => { if (texto !== '' && !textoAIso(texto)) setTexto(isoATexto(valor)) }}
+        onFocus={() => setSalio(false)}
+        onBlur={() => setSalio(true)}
       />
       <button type="button" className="campo-fecha-calendario" aria-label="Elegir en el calendario"
               onClick={() => calendario.current?.showPicker()}>
@@ -50,7 +65,9 @@ export default function CampoFecha({ valor, onCambio }: Props) {
         </svg>
       </button>
       <input ref={calendario} type="date" className="campo-fecha-nativo" tabIndex={-1} aria-hidden="true"
-             value={valor ?? ''} onChange={(e) => onCambio(e.target.value || null)} />
+             value={valor ?? ''} onChange={(e) => elegir(e.target.value)} />
     </span>
+    {invalida && salio && <span className="error">{FECHA_INVALIDA}</span>}
+    </>
   )
 }

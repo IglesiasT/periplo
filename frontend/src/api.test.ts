@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { ErrorApi, pedir, reintentar } from './api'
-import { RESPUESTA_ILEGIBLE, SERVIDOR_FALLO, SIN_SERVIDOR } from './fallos'
+import { RESPUESTA_ILEGIBLE, SERVIDOR_FALLO, SIN_SERVIDOR, YA_NO_EXISTE } from './fallos'
 
 describe('reintentar', () => {
   it('no insiste con lo que el servidor rechazó: una región que no existe no va a aparecer', () => {
@@ -54,6 +54,11 @@ describe('lo que dice pedir cuando falla', () => {
   it('con la página de error de Django, que falló el servidor', async () => {
     responder(async () => new Response('<h1>Error</h1>', { status: 500, headers: { 'Content-Type': 'text/html' } }))
     await expect(pedir('GET', '/api/estados/')).rejects.toMatchObject({ status: 500, message: SERVIDOR_FALLO })
+  })
+
+  it('con algo que ya no está, no repite el inglés de Django', async () => {
+    responder(async () => Response.json({ detail: 'No Viaje matches the given query.' }, { status: 404 }))
+    await expect(pedir('GET', '/api/viajes/9/')).rejects.toMatchObject({ status: 404, message: YA_NO_EXISTE })
   })
 
   it('con una respuesta que no es JSON, que no se entiende', async () => {

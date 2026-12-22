@@ -2,7 +2,7 @@ import type {
   Coleccion, DatosViaje, DatosVisita, Epoca, EstadoMarca, Estadisticas, EstadosRegiones, Ficha, FichaResumen, Foto,
   Logro, Marca, MarcaResumen, RegionDetalle, Repeticion, Viaje, Visita,
 } from './types'
-import { RESPUESTA_ILEGIBLE, SERVIDOR_FALLO, SIN_SERVIDOR } from './fallos'
+import { RESPUESTA_ILEGIBLE, SERVIDOR_FALLO, SIN_SERVIDOR, YA_NO_EXISTE } from './fallos'
 
 /** Error de la API. DRF devuelve los errores de validación como { campo: ["mensaje"] }. */
 export class ErrorApi extends Error {
@@ -22,6 +22,9 @@ export class ErrorApi extends Error {
   }
 }
 
+/** Lo que se iba a pisar cambió en otro lado (otra pestaña, el sync) desde que se empezó a escribir. */
+export const cambioEnOtroLado = (error: unknown): error is ErrorApi => error instanceof ErrorApi && error.status === 409
+
 /** Reintentar sirve con la red y el servidor; lo que el servidor rechazó (un 404, un 400) va a volver a fallar. */
 export function reintentar(fallos: number, error: Error): boolean {
   return fallos < 3 && !(error instanceof ErrorApi && error.status < 500)
@@ -31,6 +34,8 @@ export function reintentar(fallos: number, error: Error): boolean {
  *  contesta un 500 vacío; con Django roto, el 500 trae su página de error en HTML. */
 async function cuerpoDeError(respuesta: Response): Promise<unknown> {
   const cuerpo: unknown = await respuesta.json().catch(() => null)
+  // Django lo dice en inglés: "No Viaje matches the given query."
+  if (respuesta.status === 404 && /matches the given query/.test(JSON.stringify(cuerpo))) return { detail: YA_NO_EXISTE }
   if (cuerpo !== null || respuesta.status < 500) return cuerpo
   return { detail: respuesta.headers.get('Content-Type')?.includes('text/html') ? SERVIDOR_FALLO : SIN_SERVIDOR }
 }
@@ -66,8 +71,9 @@ export const obtenerEpoca = (anio: number) => pedir<Epoca>('GET', `/api/historia
 const urlRegion = (codigo: string) => `/api/regiones/${encodeURIComponent(codigo)}/`
 export const obtenerRegion = (codigo: string) => pedir<RegionDetalle>('GET', urlRegion(codigo))
 /** Un texto vacío borra la ficha (204, sin respuesta). */
-export const guardarFicha = (codigo: string, texto: string) =>
-  pedir<Ficha | undefined>('PUT', `${urlRegion(codigo)}ficha/`, { texto })
+// `antes` es lo que decía al empezar a escribir: si ya no dice eso, la API contesta 409 en vez de pisarlo. Sin `antes`, pisa.
+export const guardarFicha = (codigo: string, texto: string, antes?: string) =>
+  pedir<Ficha | undefined>('PUT', `${urlRegion(codigo)}ficha/`, { texto, antes })
 /** Sacar la marca (DELETE) vuelve a mostrar lo que dicen las visitas. */
 export const guardarMarca = (codigo: string, estado: EstadoMarca) =>
   pedir<Marca>('PUT', `${urlRegion(codigo)}marca/`, { estado })
@@ -82,8 +88,9 @@ export const obtenerEncuadre = (codigos: string[]) =>
 
 export const listarViajes = () => pedir<Viaje[]>('GET', '/api/viajes/')
 export const crearViaje = (datos: DatosViaje) => pedir<Viaje>('POST', '/api/viajes/', datos)
-export const actualizarViaje = (id: number, datos: Partial<DatosViaje>) =>
-  pedir<Viaje>('PATCH', `/api/viajes/${id}/`, datos)
+/** Solo los campos que cambiaron. `antes`, igual que en guardarFicha. */
+export const actualizarViaje = (id: number, datos: Partial<DatosViaje>, antes?: Partial<DatosViaje>) =>
+  pedir<Viaje>('PATCH', `/api/viajes/${id}/`, { ...datos, antes })
 export const borrarViaje = (id: number) => pedir<void>('DELETE', `/api/viajes/${id}/`)
 
 export const listarVisitasSueltas = () => pedir<Visita[]>('GET', '/api/visitas/?viaje=ninguno')
