@@ -27,15 +27,22 @@ const CHROMES = [
 const espera = (ms) => new Promise((r) => setTimeout(r, ms))
 
 const json = (cuerpo, status = 200) => ({ status, tipo: 'application/json', cuerpo: JSON.stringify(cuerpo) })
+// Lo que contesta Vite con Django apagado.
+const CAIDO = { status: 500, tipo: 'text/plain', cuerpo: '' }
+const FICHA = json({ texto: 'uno', actualizada: '2026-01-01T00:00:00Z' })
+const VIAJE = {
+  id: 999999, nombre: 'x', estado: 'hecho', fecha_inicio: null, fecha_fin: null, notas: '', notion_id: null, visitas: [],
+}
 const momento = (regiones) => ({ regiones, paises: 1, provincias: 0 })
 
 /**
  * Un escenario:
  * - url: qué se abre (por defecto '/').
  * - guardado: lo que ya había en localStorage, { clave: texto }.
- * - responder({ ruta, metodo, vez }): 'cortar', una respuesta { status, tipo, cuerpo } o undefined para dejarlo pasar.
+ * - responder({ ruta, metodo, vez }): 'cortar', una respuesta { status, tipo, cuerpo, demora? (ms) } o undefined para
+ *   dejarlo pasar.
  *   `vez` cuenta los pedidos a esa ruta con ese método, desde 0.
- * - hacer({ evaluar, hasta, click }): lo que se toca después de cargar.
+ * - hacer({ evaluar, hasta, click, boton, escribir }): lo que se toca después de cargar. `boton` clickea por su texto.
  * - esperar: expresión que tiene que cumplirse en la página; si no, es una falla.
  * - sinWebgl: true para abrirlo en un Chrome sin WebGL.
  * - appEntera: true si lo esperado es la pantalla de la app entera ("Perdimos el rumbo").
@@ -92,23 +99,90 @@ const ESCENARIOS = {
         return json({ inicio: momento({ ARG: 'visitada' }), pasos: vez === 0 ? pasos : [] })
       }
       if (ruta === '/api/viajes/' && metodo === 'POST') {
-        return json({ id: 999999, nombre: 'x', estado: 'hecho', fecha_inicio: null, fecha_fin: null, notas: '', notion_id: null, visitas: [] }, 201)
+        return json(VIAJE, 201)
       }
     },
-    hacer: async ({ evaluar, hasta, click }) => {
+    hacer: async ({ hasta, click, escribir }) => {
       await click('.repeticion button')
       await click('.repeticion [aria-label="Pausar"]')
       for (let i = 0; i < 3; i++) await click('.repeticion [aria-label="Viaje siguiente"]')
-      // React solo se entera de lo escrito si el valor se pone con el setter del navegador.
-      await evaluar(`(() => {
-        const campo = document.querySelector('.formulario input')
-        Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value').set.call(campo, 'x')
-        campo.dispatchEvent(new Event('input', { bubbles: true }))
-      })()`)
+      await escribir('.formulario input', 'x')
       await click('.formulario button[type="submit"]')
       await hasta("!document.querySelector('.formulario')")
     },
     esperar: "document.querySelector('.panel') && !document.querySelector('.formulario')",
+  },
+  // Guardar tarda, y mientras tanto se sigue usando la app.
+  fichaSeSigueEscribiendo: {
+    url: '/?region=ARG', responder: ({ metodo }) => (metodo === 'PUT' ? { ...FICHA, demora: 1000 } : undefined),
+    hacer: async ({ boton, escribir }) => {
+      await boton('Escribir')
+      await escribir('.formulario textarea', 'uno')
+      await boton('Guardar')
+      await escribir('.formulario textarea', 'uno y dos')
+      await espera(2500)
+    },
+    esperar: "document.querySelector('.formulario textarea')?.value === 'uno y dos' && localStorage.getItem('periplo.borrador.ficha.ARG').includes('uno y dos')",
+  },
+  fichaCambioEnOtroLado: {
+    url: '/?region=ARG',
+    responder: ({ metodo, vez }) => (metodo !== 'PUT' ? undefined : vez === 0 ? json({ detail: 'La ficha ahora dice "otra cosa".' }, 409) : FICHA),
+    hacer: async ({ boton, escribir, click }) => {
+      await boton('Escribir')
+      await escribir('.formulario textarea', 'uno')
+      await boton('Guardar')
+      await click('.confirmacion[open] .peligro')
+    },
+    esperar: "!document.querySelector('.formulario') && localStorage.getItem('periplo.borrador.ficha.ARG') === null",
+  },
+  fichaCancelarPregunta: {
+    url: '/?region=ARG',
+    hacer: async ({ boton, escribir }) => {
+      await boton('Escribir')
+      await escribir('.formulario textarea', 'una hora de texto')
+      await boton('Cancelar')
+    },
+    esperar: "document.querySelector('.confirmacion[open]') && document.querySelector('.formulario textarea').value === 'una hora de texto'",
+  },
+  fallaDespuesDeSalir: {
+    url: '/?region=ARG', responder: ({ metodo }) => (metodo === 'PUT' ? { ...CAIDO, demora: 800 } : undefined),
+    hacer: async ({ boton, click }) => {
+      await boton('Viví acá')
+      await click('.volver')
+    },
+    esperar: "document.querySelector('.aviso-flotante')?.textContent.includes('no responde')",
+  },
+  viajeNuevoUnaSolaVez: {
+    url: '/?viaje=nuevo',
+    responder: ({ metodo, ruta, vez }) => (metodo !== 'POST' || ruta !== '/api/viajes/' ? undefined
+      : vez === 0 ? { ...json({ ...VIAJE, nombre: 'Japón' }, 201), demora: 1200 } : json({ detail: 'REPETIDO' }, 500)),
+    hacer: async ({ boton, escribir, click, hasta }) => {
+      await escribir('.formulario input', 'Japón')
+      await boton('Crear viaje')
+      if (!await hasta("document.querySelector('.formulario fieldset:disabled')", 500)) throw new Error('el formulario no se bloqueó')
+      // Irse y volver a abrirlo mientras se guarda: después tiene que quedar vacío.
+      await click('.volver')
+      await boton('+ Viaje')
+      await click('.formulario [type="submit"]')
+      await hasta("document.querySelector('.formulario fieldset:not(:disabled)')")
+    },
+    esperar: "document.querySelector('.formulario input').value === '' && !document.getElementById('root').textContent.includes('REPETIDO')",
+  },
+  fechaImposible: {
+    url: '/?viaje=nuevo', responder: ({ metodo, ruta }) => (metodo === 'POST' && ruta === '/api/viajes/' ? json(VIAJE, 201) : undefined),
+    hacer: async ({ evaluar, escribir }) => {
+      await escribir('.formulario input', 'Japón')
+      await escribir('.campo-fecha input', '31/02/2024')
+      await evaluar("document.querySelector('.formulario').requestSubmit()")
+      await espera(800)
+    },
+    esperar: "document.querySelector('.campo-fecha input')?.value === '31/02/2024'",
+  },
+  fotosCaidasAlBorrarViaje: {
+    url: '/?viaje=1',
+    responder: ({ ruta }) => (ruta === '/api/fotos/' ? CAIDO : ruta === '/api/viajes/' ? json([{ ...VIAJE, id: 1 }]) : undefined),
+    hacer: ({ boton }) => boton('Borrar'),
+    esperar: "/foto/.test(document.querySelector('.confirmacion[open]')?.textContent) && !document.querySelector('.panel').textContent.includes('Sin fotos')",
   },
 }
 
@@ -183,6 +257,23 @@ async function correr({ cdp, oyentes }, nombre, escenario, capturas) {
     await espera(100)
   }
 
+  const boton = async (texto) => {
+    const donde = `[...document.querySelectorAll('button')].find((b) => b.textContent.trim() === ${JSON.stringify(texto)})`
+    if (!await hasta(donde)) throw new Error(`no apareció el botón "${texto}"`)
+    await evaluar(`${donde}.click()`)
+    await espera(100)
+  }
+  // React solo se entera de lo escrito si el valor se pone con el setter del navegador.
+  const escribir = async (selector, texto) => {
+    const donde = `document.querySelector(${JSON.stringify(selector)})`
+    if (!await hasta(donde)) throw new Error(`no apareció ${selector}`)
+    await evaluar(`(() => {
+      const campo = ${donde}
+      Object.getOwnPropertyDescriptor(Object.getPrototypeOf(campo), 'value').set.call(campo, ${JSON.stringify(texto)})
+      campo.dispatchEvent(new Event('input', { bubbles: true }))
+    })()`)
+  }
+
   const excepciones = []
   const veces = new Map()
   oyentes['Runtime.exceptionThrown'] = ({ exceptionDetails: d }) => excepciones.push(d.exception?.description ?? d.text)
@@ -196,10 +287,10 @@ async function correr({ cdp, oyentes }, nombre, escenario, capturas) {
     const respuesta = responder({ ruta, metodo, vez }) ?? (escribe ? json({ detail: 'Simulado: no se guarda.' }, 403) : undefined)
     if (respuesta === undefined) return void cdp('Fetch.continueRequest', { requestId })
     if (respuesta === 'cortar') return void cdp('Fetch.failRequest', { requestId, errorReason: 'ConnectionRefused' })
-    void cdp('Fetch.fulfillRequest', {
+    void espera(respuesta.demora ?? 0).then(() => cdp('Fetch.fulfillRequest', {
       requestId, responseCode: respuesta.status, body: Buffer.from(respuesta.cuerpo).toString('base64'),
       responseHeaders: [{ name: 'Content-Type', value: respuesta.tipo }],
-    })
+    }))
   }
 
   await cdp('Page.navigate', { url: 'about:blank' })
@@ -213,7 +304,7 @@ async function correr({ cdp, oyentes }, nombre, escenario, capturas) {
   try {
     await cdp('Page.navigate', { url: BASE + url })
     if (!await hasta("document.querySelector('#root > *')")) problemas.push('la página quedó en blanco')
-    if (hacer) await hacer({ evaluar, hasta, click })
+    if (hacer) await hacer({ evaluar, hasta, click, boton, escribir })
     if (esperar && !await hasta(esperar)) problemas.push(`no se cumplió: ${esperar}`)
     if (appEntera && !await hasta("document.querySelector('.fallo-pagina')")) problemas.push('no apareció la pantalla de la app entera')
     await espera(1500) // que se vea si algo se rompe un poco después
@@ -265,13 +356,15 @@ if (values.capturas) mkdirSync(values.capturas, { recursive: true })
 
 const elegidos = (positionals.length ? positionals : Object.keys(todos)).map((nombre) => [nombre, todos[nombre]])
 let fallas = 0
-/** Los dos Chrome, con y sin WebGL, van a la vez. */
-await Promise.all([[false, 9336], [true, 9337]].map(async ([sinWebgl, puerto]) => {
-  const suyos = elegidos.filter(([, escenario]) => Boolean(escenario.sinWebgl) === sinWebgl)
-  if (!suyos.length) return
+// Tres Chrome con WebGL y uno sin, a la vez: cada uno toma el siguiente de su fila cuando termina.
+const filas = [true, false].map((sinWebgl) => elegidos.filter(([, escenario]) => Boolean(escenario.sinWebgl) === sinWebgl))
+await Promise.all([[true, 9336], [false, 9337], [false, 9338], [false, 9339]].map(async ([sinWebgl, puerto], i) => {
+  const suyos = filas[sinWebgl ? 0 : 1]
+  if (i > 1 ? suyos.length < i : !suyos.length) return
   const navegador = await abrirChrome(chrome, sinWebgl, puerto)
   try {
-    for (const [nombre, escenario] of suyos) {
+    while (suyos.length) {
+      const [nombre, escenario] = suyos.shift()
       const problemas = await correr(navegador, nombre, escenario, values.capturas)
       console.log(`${problemas.length ? 'FALLA' : 'ok   '}  ${nombre}`)
       for (const problema of problemas) console.log(`         ${problema}`)

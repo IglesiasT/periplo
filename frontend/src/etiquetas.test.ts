@@ -32,6 +32,10 @@ describe('mensajeBorrarViaje', () => {
     expect(mensaje).not.toContain('foto')
   })
 
+  it('si no se sabe si tiene fotos, lo dice en vez de callarlas', () => {
+    expect(mensajeBorrarViaje('NOA', 3, null)).toMatch(/No se pudo ver si tiene fotos.*del disco/)
+  })
+
   it('sin nada adentro, solo el viaje', () => {
     expect(mensajeBorrarViaje('NOA', 0, 0)).toBe('¿Borrar "NOA"?')
   })

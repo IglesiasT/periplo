@@ -14,13 +14,13 @@ interface Props {
 }
 
 export default function ViajeDetalle({ viaje, fotos, onVolver, marcando, onCambiarMarcando, aviso, onAviso }: Props) {
-  const fotosDelViaje = fotos?.filter((f) => f.viaje === viaje.id) ?? []
+  const fotosDelViaje = fotos?.filter((f) => f.viaje === viaje.id)
   return (
     <>
       <button className="volver" onClick={onVolver}>← Viajes</button>
       <h2>{viaje.nombre}</h2>
       {/* key: si cambia el viaje elegido, el formulario se vuelve a montar con sus datos. */}
-      <ViajeForm key={viaje.id} viaje={viaje} cantidadFotos={fotosDelViaje.length} onBorrado={onVolver} />
+      <ViajeForm key={viaje.id} viaje={viaje} cantidadFotos={fotosDelViaje?.length ?? null} onBorrado={onVolver} />
       {aviso && <p className="aviso-accion">{aviso}</p>}
 
       <div className="encabezado-seccion">

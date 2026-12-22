@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import { esBorradorDeViaje, escribirBorrador, esTexto, leerBorrador } from './useBorrador'
+import { esBorradorDeFicha, esBorradorDeViaje, escribirBorrador, esTexto, leerBorrador, soltarBorrador } from './useBorrador'
 
 function almacenamientoFalso() {
   const datos = new Map<string, string>()
@@ -61,5 +61,32 @@ describe('esBorradorDeViaje', () => {
     for (const malo of [null, 'NOA', [], { fecha_inicio: 20240101 }, { nombre: null }, { estado: 'volando' }]) {
       expect(esBorradorDeViaje(malo)).toBe(false)
     }
+  })
+})
+
+describe('esBorradorDeFicha', () => {
+  it('acepta el de ahora y el texto suelto de versiones anteriores, que no se puede perder', () => {
+    expect(esBorradorDeFicha({ texto: 'Tilcara', antes: '' })).toBe(true)
+    expect(esBorradorDeFicha('Tilcara')).toBe(true)
+    expect(esBorradorDeFicha({ texto: 'Tilcara' })).toBe(false)
+  })
+})
+
+describe('soltarBorrador', () => {
+  afterEach(() => vi.unstubAllGlobals())
+  const seguir = (texto: string) => `${texto} (sigue)`
+
+  it('lo que se guardó tal cual se va', () => {
+    vi.stubGlobal('localStorage', almacenamientoFalso())
+    escribirBorrador('ficha.AR-Y', 'Uno.')
+    expect(soltarBorrador('ficha.AR-Y', 'Uno.', seguir)).toBe(true)
+    expect(leerBorrador('ficha.AR-Y', esTexto)).toBeNull()
+  })
+
+  it('lo escrito mientras se guardaba queda', () => {
+    vi.stubGlobal('localStorage', almacenamientoFalso())
+    escribirBorrador('ficha.AR-Y', 'Uno. Dos.')
+    expect(soltarBorrador('ficha.AR-Y', 'Uno.', seguir)).toBe(false)
+    expect(leerBorrador('ficha.AR-Y', esTexto)).toBe('Uno. Dos. (sigue)')
   })
 })

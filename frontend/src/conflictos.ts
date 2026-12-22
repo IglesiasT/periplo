@@ -64,6 +64,8 @@ function deDonde(region: RegionDetalle): string {
   return partes.length > 1 ? `${partes.slice(0, -1).join(', ')} y ${partes.at(-1)}` : partes[0]
 }
 
+const PIERDE_HOGAR = ' Se pierde que viviste acá.'
+
 export interface Aviso {
   titulo: string
   mensaje: string
@@ -81,11 +83,18 @@ export function avisoMarca(region: RegionDetalle, nueva: EstadoMarca | null): Av
 
   if (nueva !== null) {
     // Ya estaba pisando lo mismo con otra marca que también pisa: no hace falta volver a preguntar.
-    if (!pisa(nueva, visitas) || (actual !== null && pisa(actual, visitas))) return null
+    if (!pisa(nueva, visitas) || (actual !== null && pisa(actual, visitas))) {
+      if (actual !== 'hogar') return null
+      return {
+        titulo: `¿Cambiar la marca de ${region.nombre}?`,
+        mensaje: `Ahora está marcada "${ETIQUETAS_MARCA.hogar}". Si la pasás a "${ETIQUETAS_MARCA[nueva]}", se pierde que viviste acá.`,
+        aceptar: 'Cambiar',
+      }
+    }
     return {
       titulo: `¿Corregir ${region.nombre}?`,
       mensaje: `Las visitas la tienen como ${deDonde(region)}. Si la marcás "${ETIQUETAS_MARCA[nueva]}", el mapa `
-        + `muestra ${nombreEstado(pintaMarca(nueva))}. Los viajes no cambian: si sacás la marca, vuelve a verse.`,
+        + `muestra ${nombreEstado(pintaMarca(nueva))}. Los viajes no cambian: si sacás la marca, vuelve a verse.${actual === 'hogar' ? PIERDE_HOGAR : ''}`,
       aceptar: 'Marcar igual',
     }
   }
@@ -93,7 +102,7 @@ export function avisoMarca(region: RegionDetalle, nueva: EstadoMarca | null): Av
   // Sacar una marca: si coincidía con las visitas, no cambia nada de lo que se ve.
   if (actual === null || pintaMarca(actual) === visitas) return null
   const queda = visitas ? `como ${deDonde(region)}, lo que dicen las visitas` : 'sin visitar: ninguna visita la toca'
-  const pierde = actual === 'hogar' ? ' Se pierde que viviste acá.' : ''
+  const pierde = actual === 'hogar' ? PIERDE_HOGAR : ''
   return {
     titulo: `¿Sacar la marca de ${region.nombre}?`,
     mensaje: `Ahora está marcada "${ETIQUETAS_MARCA[actual]}". Sin la marca queda ${queda}.${pierde}`,

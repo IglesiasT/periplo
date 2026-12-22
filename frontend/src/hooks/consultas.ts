@@ -1,4 +1,4 @@
-import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
+import { keepPreviousData, useIsMutating, useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import * as api from '../api'
 import type { DatosViaje, DatosVisita, EstadoMarca } from '../types'
 
@@ -81,10 +81,12 @@ export const useEncuadre = (codigos: string[] | null) =>
 
 export const useFichas = () => useQuery({ queryKey: CLAVES.fichas, queryFn: api.listarFichas })
 
-export function useGuardarFicha() {
+// Cada guardado dice en `meta.que` qué era, para el aviso de que falló (ver main.tsx).
+export function useGuardarFicha(codigo: string) {
   const invalidar = useInvalidar()
   return useMutation({
-    mutationFn: ({ codigo, texto }: { codigo: string; texto: string }) => api.guardarFicha(codigo, texto),
+    mutationFn: ({ texto, antes }: { texto: string; antes?: string }) => api.guardarFicha(codigo, texto, antes),
+    meta: { que: 'No se guardó la ficha' },
     onSuccess: invalidar,
   })
 }
@@ -95,6 +97,7 @@ export function useMarcar() {
   return useMutation({
     mutationFn: ({ codigo, estado }: { codigo: string; estado: EstadoMarca | null }): Promise<unknown> =>
       estado === null ? api.borrarMarca(codigo) : api.guardarMarca(codigo, estado),
+    meta: { que: 'No se guardó la marca' },
     onSuccess: invalidar,
   })
 }
@@ -118,48 +121,59 @@ function useInvalidar() {
   return () => Promise.all(Object.values(CLAVES).map((queryKey) => cliente.invalidateQueries({ queryKey })))
 }
 
-export function useGuardarViaje() {
+/** `guardando` también cuenta un guardado que empezó antes de salir de la pantalla y volver: si no, un viaje nuevo se
+ *  podría crear dos veces. */
+export function useGuardarViaje(id?: number) {
   const invalidar = useInvalidar()
-  return useMutation({
-    // Al editar se manda solo lo que se puede cambiar (de un viaje de Notion, fechas y notas); al crear, todo.
-    mutationFn: ({ id, datos }: { id?: number; datos: Partial<DatosViaje> }) =>
-      id === undefined ? api.crearViaje(datos as DatosViaje) : api.actualizarViaje(id, datos),
+  const mutationKey = ['guardar-viaje', id ?? 'nuevo']
+  const guardando = useIsMutating({ mutationKey }) > 0
+  const guardar = useMutation({
+    mutationKey,
+    // Al editar se manda solo lo que cambió; al crear, todo.
+    mutationFn: ({ datos, antes }: { datos: Partial<DatosViaje>; antes?: Partial<DatosViaje> }) =>
+      id === undefined ? api.crearViaje(datos as DatosViaje) : api.actualizarViaje(id, datos, antes),
+    meta: { que: 'No se guardó el viaje' },
     onSuccess: invalidar,
   })
+  return { guardar, guardando }
 }
 
 export function useBorrarViaje() {
   const invalidar = useInvalidar()
-  return useMutation({ mutationFn: api.borrarViaje, onSuccess: invalidar })
+  return useMutation({ mutationFn: api.borrarViaje, meta: { que: 'No se borró el viaje' }, onSuccess: invalidar })
 }
 
 export function useCrearVisita() {
   const invalidar = useInvalidar()
-  return useMutation({ mutationFn: (datos: DatosVisita) => api.crearVisita(datos), onSuccess: invalidar })
+  return useMutation({
+    mutationFn: (datos: DatosVisita) => api.crearVisita(datos), meta: { que: 'No se marcó la región' }, onSuccess: invalidar,
+  })
 }
 
 export function useActualizarVisita() {
   const invalidar = useInvalidar()
   return useMutation({
     mutationFn: ({ id, datos }: { id: number; datos: Partial<DatosVisita> }) => api.actualizarVisita(id, datos),
+    meta: { que: 'No se guardó el cambio en la región' },
     onSuccess: invalidar,
   })
 }
 
 export function useBorrarVisita() {
   const invalidar = useInvalidar()
-  return useMutation({ mutationFn: api.borrarVisita, onSuccess: invalidar })
+  return useMutation({ mutationFn: api.borrarVisita, meta: { que: 'No se quitó la región' }, onSuccess: invalidar })
 }
 
 export function useSubirFoto() {
   const invalidar = useInvalidar()
   return useMutation({
     mutationFn: ({ viaje, archivo }: { viaje: number; archivo: File }) => api.subirFoto(viaje, archivo),
+    // Sin `que`: se suben de a varias y FotosLista avisa todo junto al final.
     onSuccess: invalidar,
   })
 }
 
 export function useBorrarFoto() {
   const invalidar = useInvalidar()
-  return useMutation({ mutationFn: api.borrarFoto, onSuccess: invalidar })
+  return useMutation({ mutationFn: api.borrarFoto, meta: { que: 'No se borró la foto' }, onSuccess: invalidar })
 }

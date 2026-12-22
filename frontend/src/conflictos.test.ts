@@ -51,6 +51,12 @@ describe('avisoMarca', () => {
     expect(avisoMarca(region([], 'hogar'), null)?.mensaje).toContain('Se pierde que viviste acá')
   })
 
+  it('cambiar un hogar por otra marca avisa lo mismo', () => {
+    expect(avisoMarca(region([], 'hogar'), 'deseo')?.mensaje).toContain('se pierde que viviste acá')
+    expect(avisoMarca(region([], 'hogar'), 'visitada')).not.toBeNull()
+    expect(avisoMarca(region([{}], 'hogar'), 'ninguno')?.mensaje).toContain('Se pierde que viviste acá')
+  })
+
   it('sacar una marca que coincide con las visitas no pregunta', () => {
     expect(avisoMarca(region([{}], 'visitada'), null)).toBeNull()
   })

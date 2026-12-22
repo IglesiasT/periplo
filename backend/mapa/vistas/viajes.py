@@ -7,6 +7,7 @@ from rest_framework.exceptions import PermissionDenied, ValidationError
 from rest_framework.parsers import JSONParser, MultiPartParser
 from rest_framework.response import Response
 
+from ..conflictos import comprobar
 from ..fotos import ErrorFoto, leer_foto
 from ..models import Foto, Region, Viaje, Visita
 from ..serializers import AVISO_NOTION, FotoSerializer, ViajeSerializer, VisitaSerializer
@@ -24,11 +25,21 @@ def id_de_viaje(valor: str) -> int:
 logger = logging.getLogger(__name__)
 
 
+NOMBRES_CAMPOS = {'nombre': 'el nombre', 'estado': 'el estado', 'fecha_inicio': 'la fecha de inicio',
+                  'fecha_fin': 'la fecha de fin', 'notas': 'las notas'}
+
+
 class ViajeViewSet(viewsets.ModelViewSet):
     """CRUD de viajes. Los de Notion no se borran (el sync los volvería a crear)."""
 
     serializer_class = ViajeSerializer
     queryset = Viaje.objects.prefetch_related('visitas__region__padre__padre')
+
+    def perform_update(self, serializer):
+        # Lo guardado y lo nuevo, en el mismo formato en que la app los lee y los manda.
+        comprobar(self.get_serializer(serializer.instance).data, self.request.data, self.request.data.get('antes'),
+                  NOMBRES_CAMPOS)
+        serializer.save()
 
     def perform_destroy(self, viaje):
         if viaje.notion_id:
