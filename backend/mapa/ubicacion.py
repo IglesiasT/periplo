@@ -93,13 +93,17 @@ def region_mas_chica(localizador: Localizador, lat: float, lon: float) -> str | 
 
 
 class Nominatim:
-    """Geocodificador de OpenStreetMap. Política de uso: máximo 1 pedido por segundo y User-Agent propio."""
+    """Geocodificador de OpenStreetMap. Política de uso: máximo 1 pedido por segundo y User-Agent propio.
+    Con `solo_cache` no pide nada: usa lo que ya contestó otras veces."""
 
-    def __init__(self):
+    def __init__(self, solo_cache: bool = False):
+        self.solo_cache = solo_cache
         self.cache = json.loads(NOMINATIM_CACHE.read_text(encoding='utf-8')) if NOMINATIM_CACHE.exists() else {}
         self._ultimo_pedido = 0.0
 
     def buscar(self, nombre: str) -> dict | None:
+        if self.solo_cache:
+            return self.cache.get(nombre)
         if nombre not in self.cache:
             time.sleep(max(0.0, 1.1 - (time.monotonic() - self._ultimo_pedido)))
             parametros = urllib.parse.urlencode({'q': nombre, 'format': 'jsonv2', 'limit': 1})
@@ -116,7 +120,7 @@ class Nominatim:
 class Ubicador:
     def __init__(self, usar_nominatim: bool = True):
         self.localizador = Localizador()
-        self.nominatim = Nominatim() if usar_nominatim else None
+        self.nominatim = Nominatim(solo_cache=not usar_nominatim)
         # Provincias que tienen departamentos cargados (por ahora, las argentinas del IGN).
         self.provincias_con_departamentos = set(
             Region.objects.filter(nivel=Region.Nivel.DEPARTAMENTO).values_list('padre__codigo', flat=True)
@@ -147,8 +151,6 @@ class Ubicador:
         return None
 
     def _por_nominatim(self, nombre: str) -> Ubicacion | None:
-        if self.nominatim is None:
-            return None
         resultado = self.nominatim.buscar(nombre)
         if not resultado:
             return None

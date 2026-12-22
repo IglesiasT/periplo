@@ -8,6 +8,8 @@ sincronizar_notion hace otro antes de escribir. Esos llevan otro nombre y son lo
 un respaldo hecho a mano no se toca nunca.
 """
 import io
+import itertools
+import json
 import logging
 import os
 import time
@@ -17,7 +19,7 @@ from pathlib import Path
 
 from django.conf import settings
 from django.core.management import call_command
-from django.db import connection
+from django.db import connection, transaction
 from django.utils import timezone
 
 logger = logging.getLogger(__name__)
@@ -28,7 +30,7 @@ CARPETA_MEDIA = 'media'
 PREFIJO_MANUAL = 'periplo-'
 PREFIJO_AUTOMATICO = 'periplo-auto-'
 PREFIJO_NOTION = 'periplo-notion-'  # los que hace sincronizar_notion antes de escribir
-RESPALDOS_NOTION_A_CONSERVAR = 3
+DIAS_NOTION_A_CONSERVAR = 3
 SEGUNDOS_POR_DIA = 86400
 
 
@@ -37,8 +39,16 @@ def crear_respaldo(destino: Path, prefijo: str = PREFIJO_MANUAL, ahora: datetime
     destino.mkdir(parents=True, exist_ok=True)
     ruta = destino / f'{prefijo}{(ahora or timezone.localtime()):%Y%m%d-%H%M%S}.zip'
 
+    # Dos en el mismo segundo no se pisan.
+    for n in itertools.count(2):
+        if not ruta.exists():
+            break
+        ruta = ruta.with_stem(f'{ruta.stem.split("_")[0]}_{n}')
+
     datos = io.StringIO()
-    call_command('dumpdata', *MODELOS, natural_foreign=True, indent=1, stdout=datos)
+    # En una transacción: se copia modelo por modelo, y algo creado en el medio quedaría a medias (una foto sin viaje).
+    with transaction.atomic():
+        call_command('dumpdata', *MODELOS, natural_foreign=True, indent=1, stdout=datos)
 
     media = Path(settings.MEDIA_ROOT)
     archivos = [p for p in media.rglob('*') if p.is_file()] if media.exists() else []
@@ -58,13 +68,45 @@ def hace_falta(destino: Path, dias: int) -> bool:
     return not fechas or time.time() - max(fechas) > dias * SEGUNDOS_POR_DIA
 
 
-def podar(destino: Path, conservar: int, prefijo: str = PREFIJO_AUTOMATICO) -> list[Path]:
-    """Borra los automáticos más viejos, dejando `conservar`. Devuelve los que borró."""
-    automaticos = sorted(destino.glob(f'{prefijo}*.zip'), key=lambda p: p.stat().st_mtime, reverse=True)
-    sobrantes = automaticos[conservar:]
-    for archivo in sobrantes:
-        archivo.unlink()
-    return sobrantes
+def contenido(ruta: Path) -> tuple[int, int]:
+    """Cuántas cosas del diario y cuántos archivos de fotos lleva un respaldo; (0, 0) si no se puede leer."""
+    try:
+        with zipfile.ZipFile(ruta) as respaldo:
+            fotos = sum(nombre.startswith(f'{CARPETA_MEDIA}/') for nombre in respaldo.namelist())
+            return len(json.loads(respaldo.read(ARCHIVO_DATOS))), fotos
+    except (OSError, KeyError, ValueError, zipfile.BadZipFile):
+        return 0, 0
+
+
+def podar(destino: Path, conservar: int) -> list[Path]:
+    """Borra los automáticos más viejos, dejando `conservar`. Uno viejo que lleva más cosas que todos los que quedan no
+    se borra: si se perdieron las fotos y nadie lo notó, es el único que las tiene. Devuelve los que borró."""
+    automaticos = sorted(destino.glob(f'{PREFIJO_AUTOMATICO}*.zip'), key=lambda p: p.stat().st_mtime, reverse=True)
+    if len(automaticos) <= conservar:
+        return []
+    llevan = [contenido(ruta) for ruta in automaticos[:conservar]]
+    borrados = []
+    for ruta in automaticos[conservar:]:
+        lleva = contenido(ruta)
+        if any(lleva[i] > max((otro[i] for otro in llevan), default=0) for i in range(2)):
+            llevan.append(lleva)
+            continue
+        ruta.unlink()
+        borrados.append(ruta)
+    return borrados
+
+
+def podar_notion(destino: Path, dias: int = DIAS_NOTION_A_CONSERVAR):
+    """Deja el primero de cada uno de los últimos `dias` días con sync, y el último de todos. El primero del día es el
+    que importa: si un sync salió mal y se lo repite, los siguientes ya guardan el problema."""
+    # El nombre lleva la fecha: periplo-notion-20261221-1030.zip
+    por_dia: dict[str, list[Path]] = {}
+    for ruta in sorted(destino.glob(f'{PREFIJO_NOTION}*.zip')):
+        por_dia.setdefault(ruta.name[len(PREFIJO_NOTION):][:8], []).append(ruta)
+    ultimos = sorted(por_dia)[-dias:]
+    quedan = {por_dia[dia][0] for dia in ultimos} | {por_dia[dia][-1] for dia in ultimos[-1:]}
+    for ruta in {r for rutas in por_dia.values() for r in rutas} - quedan:
+        ruta.unlink()
 
 
 def respaldar_si_hace_falta() -> Path | None:
@@ -80,7 +122,7 @@ def respaldar_si_hace_falta() -> Path | None:
 def respaldar_antes_de_notion() -> Path:
     destino = Path(settings.RESPALDOS_DIR)
     ruta, _ = crear_respaldo(destino, PREFIJO_NOTION)
-    podar(destino, RESPALDOS_NOTION_A_CONSERVAR, PREFIJO_NOTION)
+    podar_notion(destino)
     return ruta
 
 

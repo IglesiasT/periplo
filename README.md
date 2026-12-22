@@ -102,7 +102,7 @@ Desde `backend/`:
 .venv\Scripts\python manage.py createsuperuser           # para cargar viajes desde /admin/
 ```
 
-Sin Notion, `loaddata viaje_ejemplo` carga un viaje de ejemplo (Salta, Jujuy y Tucumán).
+Sin Notion, `cargar_ejemplo` carga un viaje de ejemplo (Salta, Jujuy y Tucumán), solo si el diario está vacío.
 
 ## Sincronizar con Notion
 
@@ -122,9 +122,10 @@ cd backend
 
 - Cada destino es un `Viaje`, y sus Lugares se vuelven `Visita` en la región donde caen sus coordenadas. Si un Lugar está "Planeado", se pinta como deseo.
 - Los Lugares que no cuelgan de ningún destino se vuelven visitas sin viaje.
-- Los destinos sin Place ni Lugares se ubican por nombre: primero contra las regiones y después con Nominatim. Nominatim solo acepta países, provincias y ciudades, y sus respuestas se guardan en caché en `data/raw/nominatim_cache.json`. Con `--sin-nominatim` no se hacen consultas externas.
+- Los destinos sin Place ni Lugares se ubican por nombre: primero contra las regiones y después con Nominatim. Nominatim solo acepta países, provincias y ciudades, y sus respuestas se guardan en caché en `data/raw/nominatim_cache.json`. Con `--sin-nominatim` no se hacen consultas externas: usa solo esa caché.
 - El comando lista lo que no pudo ubicar ("Europa central", "Balcanes"…). Para esos casos, agregales `Place` en Notion o cargá la visita a mano en el admin.
-- Las visitas que crea el sync se regeneran en cada corrida y las que cargues a mano no se tocan. Nunca borra viajes.
+- Las visitas que crea el sync se regeneran en cada corrida y las que cargues a mano no se tocan. Nunca borra viajes, y si un destino no se puede ubicar conserva las visitas que tenía.
+- Si algo de lo que trae Notion parece un error, frena sin guardar: mucho menos que la última vez, la base Lugares vacía o un estado que no conoce. Si renombrás un estado en Notion, cambialo también en `backend/mapa/notion.py`. Con `--forzar` guarda igual.
 
 ## Levantarlo
 
@@ -149,7 +150,7 @@ Vite reenvía las llamadas a `/api` hacia Django (ver `frontend/vite.config.ts`)
 ## Respaldos
 
 Las fichas, las fotos, las marcas y las visitas cargadas a mano viven solo en `db.sqlite3` y `media/`, que no están en git.
-El servidor las guarda solo en un `.zip` al arrancar, si el último respaldo tiene más de 7 días, y conserva los últimos 8 automáticos (los hechos a mano no se borran nunca). Las regiones y la capa histórica no van: salen de los comandos de datos.
+El servidor las guarda solo en un `.zip` al arrancar, si el último respaldo tiene más de 7 días, y conserva los últimos 8 automáticos, más uno viejo si lleva algo que esos ya no tienen (los hechos a mano no se borran nunca). Las regiones y la capa histórica no van: salen de los comandos de datos.
 
 Por defecto quedan en `backend/respaldos/`, en el mismo disco. Para que sobrevivan a una rotura, apuntá `RESPALDOS_DIR` en `backend/.env` a otro disco o a una carpeta sincronizada.
 
@@ -160,8 +161,15 @@ python manage.py respaldar                       # queda en backend/respaldos/
 python manage.py respaldar --destino D:/respaldos # mejor: en otro disco o en una carpeta sincronizada
 ```
 
-Para restaurar, con las regiones ya cargadas: descomprimir el `.zip`, copiar su carpeta `media/` a `backend/media/`
-y correr `python manage.py loaddata <carpeta>/diario.json`.
+Para restaurar, con las regiones ya cargadas:
+
+```powershell
+python manage.py restaurar D:/respaldos/periplo-20261221-103000.zip
+```
+
+Deja el diario **exactamente como estaba en ese respaldo**: lo que hayas cargado después se va. Por eso, con el diario en
+uso pide `--reemplazar`, y antes respalda lo que haya. Sirve con respaldos de versiones anteriores de la app; si alguna
+región ya no existe, el resto entra igual y lo que quedó afuera se lista al final.
 
 Lo que estás escribiendo y todavía no guardaste (una ficha, un viaje) queda en el navegador hasta que lo guardes
 o lo descartes, pero no entra en estos respaldos.
