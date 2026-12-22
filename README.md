@@ -176,7 +176,7 @@ o lo descartes, pero no entra en estos respaldos.
 
 ## Tests
 
-Para correr todas las verificaciones de una vez (Ruff, migraciones, tests, TypeScript, Oxlint, build y un recorrido de la app en Chrome sin ventana, que solo mira y no guarda nada):
+Para correr todas las verificaciones de una vez (Ruff, migraciones, tests, el contrato entre la API y la app, TypeScript, Oxlint, build y un recorrido de la app en Chrome sin ventana, que solo mira y no guarda nada):
 
 ```powershell
 python verificar.py

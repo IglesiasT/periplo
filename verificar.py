@@ -27,6 +27,7 @@ PASOS = [
     ('Ruff', BACKEND, [PYTHON, '-m', 'ruff', 'check', '.']),
     ('Migraciones al día', BACKEND, [PYTHON, 'manage.py', 'makemigrations', '--check', '--dry-run']),
     ('Tests del backend', BACKEND, [PYTHON, 'manage.py', 'test', 'mapa']),
+    ('Contrato con la API', BACKEND, [PYTHON, 'manage.py', 'test', 'mapa.tests.contrato']),
     ('Tests del frontend', FRONTEND, [NPX, 'vitest', 'run']),
     ('TypeScript', FRONTEND, [NPX, 'tsc', '-b']),
     ('Oxlint', FRONTEND, [NPX, 'oxlint', '--deny-warnings', 'src']),
