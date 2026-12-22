@@ -1,11 +1,11 @@
 import { describe, expect, it } from 'vitest'
 import {
-  andaban, aniosDeHecho, contarCruces, crucesDe, fuenteComun, hechosDeRegion, hechosEnTramo, rotuloTramo, tramoDe,
+  andaban, aniosDeHecho, queHicieron, contarCruces, crucesDe, fuenteComun, hechosDeRegion, hechosEnTramo, rotuloTramo, tramoDe,
 } from './colecciones'
 import type { Coleccion, Hecho } from './types'
 
 const hecho = (parcial: Partial<Hecho>): Hecho => ({
-  persona: 'Gauss', tipo: 'vivio', desde: 1807, hasta: null, lugar: 'Gotinga', lat: 51.5, lon: 9.9, texto: '',
+  persona: 'Gauss', corto: 'Gauss', tipo: 'vivio', desde: 1807, hasta: null, lugar: 'Gotinga', lat: 51.5, lon: 9.9, texto: '',
   fuente: 'https://es.wikipedia.org/wiki/Gauss', region: 'DE-NI', region_nombre: 'Niedersachsen', ancestros: ['DEU'],
   visitada: false, ...parcial,
 })
@@ -98,4 +98,14 @@ it('andaban: cada persona con sus lugares, sin tumbas ni obras', () => {
     hecho({ desde: 1855, lugar: 'Cementerio', tipo: 'tumba' }), hecho({ desde: 1807 }), hecho({ desde: 1855, tipo: 'muerte' }),
     hecho({ desde: 1777, lugar: 'Brunswick', tipo: 'nacimiento' }), hecho({ persona: 'Camus', lugar: 'Orán', tipo: 'obra' }),
   ])).toEqual([{ persona: 'Gauss', lugares: ['Brunswick', 'Gotinga'] }])
+})
+
+it('queHicieron: cada persona con lo que hizo, primero la que más; una obra se nombra solo si no hay otra cosa', () => {
+  expect(queHicieron([
+    hecho({ persona: null, corto: null, tipo: 'curiosidad' }),
+    hecho({ persona: 'Albert Camus', corto: 'Camus', tipo: 'obra' }),
+    hecho({ tipo: 'muerte' }), hecho({ tipo: 'obra' }), hecho({ tipo: 'estudio' }),
+  ])).toEqual([
+    { nombre: 'Gauss', que: 'estudió y murió' }, { nombre: 'Camus', que: 'obra' }, { nombre: null, que: 'curiosidad' },
+  ])
 })

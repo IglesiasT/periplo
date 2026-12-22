@@ -91,6 +91,18 @@ class ValidarTests(SimpleTestCase):
                 self.assertTrue(colecciones.validar(datos))
 
 
+class NombreCortoTests(SimpleTestCase):
+    def test_el_apellido_salvo_que_se_diga_otro(self):
+        self.assertEqual(colecciones.nombre_corto({'nombre': 'Carl Friedrich Gauss'}), 'Gauss')
+        self.assertEqual(colecciones.nombre_corto({'nombre': 'Euclides'}), 'Euclides')
+        self.assertEqual(colecciones.nombre_corto({'nombre': 'Gabriel García Márquez', 'corto': 'García Márquez'}),
+                         'García Márquez')
+
+    def test_un_corto_vacio_es_un_error(self):
+        datos = {**coleccion(GOTINGA), 'personas': {'gauss': {'nombre': 'Gauss', 'corto': ' '}}}
+        self.assertEqual(colecciones.validar(datos), ['persona "gauss": "corto" tiene que ser un texto'])
+
+
 class RevisarColeccionesTests(CarpetaTemporal, SimpleTestCase):
     def revisar(self) -> str:
         salida = StringIO()
@@ -141,8 +153,9 @@ class ColeccionesApiTests(CarpetaTemporal, APITestCase):
         [datos] = self.pedir()
         self.assertEqual((datos['id'], datos['nombre']), ('matematicos', 'Matemáticos'))
         primero, segundo = datos['hechos']
-        self.assertEqual((primero['persona'], primero['ancestros'], primero['region_nombre']),
-                         (None, ['AR-C', 'ARG'], 'Buenos Aires'))
+        self.assertEqual((primero['persona'], primero['corto'], primero['ancestros'], primero['region_nombre']),
+                         (None, None, ['AR-C', 'ARG'], 'Buenos Aires'))
+        self.assertEqual(segundo['corto'], 'Gauss')
         self.assertEqual((segundo['persona'], segundo['region'], segundo['ancestros'], segundo['visitada']),
                          ('Gauss', 'DE-NI', ['DEU'], False))
 

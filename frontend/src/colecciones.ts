@@ -111,3 +111,17 @@ export function andaban(hechos: Hecho[]): { persona: string; lugares: string[] }
   }
   return [...porPersona].map(([persona, lugares]) => ({ persona, lugares: [...lugares] }))
 }
+
+/** Quiénes están en unos lugares y qué hicieron ahí, en pocas palabras: primero la persona de la que más se cuenta, y al
+ *  final lo que no es de nadie. Una obra o una curiosidad no dicen que haya estado, así que van solo si no hay más. */
+export function queHicieron(hechos: Hecho[]): { nombre: string | null; que: string }[] {
+  const grupos = new Map<string | null, Hecho[]>()
+  for (const hecho of hechos) grupos.set(hecho.persona, [...(grupos.get(hecho.persona) ?? []), hecho])
+  return [...grupos]
+    .sort(([a, suyosA], [b, suyosB]) => Number(a === null) - Number(b === null) || suyosB.length - suyosA.length)
+    .map(([, suyos]) => {
+      const tipos = new Set(suyos.map((h) => h.tipo))
+      const estuvo = (Object.keys(DONDE) as TipoHecho[]).filter((t) => tipos.has(t)).map((t) => DONDE[t]!)
+      return { nombre: suyos[0].corto, que: enumerar(estuvo.length ? estuvo : [...tipos].map((t) => ETIQUETAS_HECHO[t])) }
+    })
+}

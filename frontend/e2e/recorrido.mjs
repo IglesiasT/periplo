@@ -309,14 +309,16 @@ try {
   comprobar('y cuenta con quiénes me crucé', await evaluar("/Te cruzaste con \\d+ de \\d+/.test(document.querySelector('.personajes-tarjeta').textContent)"))
   await evaluar("document.querySelector('.personajes-chip').open = false; window.__mapaPeriplo.jumpTo({ center: [9.936, 51.534], zoom: 11 })")
   // El rombo, ahí donde se va a clickear: recién movido, el mapa todavía puede devolver los de la vista anterior.
-  await hasta("window.__mapaPeriplo.loaded() && window.__mapaPeriplo.queryRenderedFeatures(window.__mapaPeriplo.project([9.936, 51.534]), { layers: ['personajes'] }).some((f) => f.properties.lugar)", 10000)
+  await hasta("window.__mapaPeriplo.loaded() && window.__mapaPeriplo.queryRenderedFeatures(window.__mapaPeriplo.project([9.936, 51.534]), { layers: ['personajes'] }).some((f) => f.properties.abre === undefined)", 10000)
   const gotinga = await evaluar(`(() => {
     const { x, y } = window.__mapaPeriplo.project([9.936, 51.534])
     const caja = window.__mapaPeriplo.getCanvas().getBoundingClientRect()
     return { x: caja.left + x, y: caja.top + y }
   })()`)
-  for (const type of ['mouseMoved', 'mousePressed', 'mouseReleased']) {
-    await cdp('Input.dispatchMouseEvent', { type, ...gotinga, button: type === 'mouseMoved' ? 'none' : 'left', clickCount: type === 'mouseMoved' ? 0 : 1 })
+  await cdp('Input.dispatchMouseEvent', { type: 'mouseMoved', ...gotinga, button: 'none', clickCount: 0 })
+  comprobar('al pasar el mouse por un rombo dice quiénes son', await hasta("/Gotinga.*Gauss · estudió.*Click para leer más/.test(document.querySelector('.maplibregl-popup-content')?.textContent)", 5000))
+  for (const type of ['mousePressed', 'mouseReleased']) {
+    await cdp('Input.dispatchMouseEvent', { type, ...gotinga, button: 'left', clickCount: 1 })
   }
   comprobar('un click en un rombo cuenta quién estuvo', await hasta("document.querySelector('.popup-personajes')?.textContent.includes('Gauss')", 5000))
   await evaluar("document.querySelector('.popup-personajes .enlace')?.click()")
