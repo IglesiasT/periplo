@@ -43,11 +43,12 @@ export function etiquetaVisita({ realizada }: Pick<Visita, 'realizada'>): string
 const contar = (cantidad: number, singular: string, plural: string) => `${cantidad} ${cantidad === 1 ? singular : plural}`
 
 /** Borrar un viaje se lleva sus visitas y sus fotos: las fotos salen también del disco y no hay cómo recuperarlas. */
-export function mensajeBorrarViaje(nombre: string, regiones: number, fotos: number): string {
+export function mensajeBorrarViaje(nombre: string, regiones: number, fotos: number | null): string {
   const adentro = [
     ...(regiones ? [contar(regiones, 'región', 'regiones')] : []),
     ...(fotos ? [contar(fotos, 'foto', 'fotos')] : []),
   ]
   const pregunta = adentro.length ? `¿Borrar "${nombre}", con ${adentro.join(' y ')}?` : `¿Borrar "${nombre}"?`
+  if (fotos === null) return `${pregunta} No se pudo ver si tiene fotos: si tiene, también se borran del disco.`
   return fotos ? `${pregunta} Las fotos se borran del disco y no se pueden recuperar.` : pregunta
 }

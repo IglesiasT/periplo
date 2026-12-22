@@ -1,5 +1,6 @@
 import { lazy, Suspense, useCallback, useMemo, useState } from 'react'
 import type * as maplibregl from 'maplibre-gl'
+import AvisoFlotante from './components/AvisoFlotante'
 import BarreraDeErrores from './components/BarreraDeErrores'
 import CartelLogro from './components/CartelLogro'
 import { EntidadesPisadas, SelectorEpoca } from './components/Epoca'
@@ -126,6 +127,7 @@ export default function App() {
 
   return (
     <div className={panelPlegado ? 'app panel-plegado' : 'app'}>
+      <AvisoFlotante />
       <Panel
         viajes={viajes.data}
         fotos={fotos.data}

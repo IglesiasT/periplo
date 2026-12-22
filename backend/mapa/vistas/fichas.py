@@ -2,6 +2,7 @@ from django.shortcuts import get_object_or_404
 from rest_framework.decorators import api_view
 from rest_framework.response import Response
 
+from ..conflictos import comprobar
 from ..models import FichaRegion, Region
 
 
@@ -11,11 +12,15 @@ def datos_ficha(ficha: FichaRegion | None) -> dict | None:
 
 @api_view(['PUT'])
 def ficha(request, codigo):
-    """Guarda el texto de la ficha ({texto}) y la devuelve. Un texto vacío la borra (204)."""
+    """Guarda el texto de la ficha ({texto}) y la devuelve. Un texto vacío la borra (204).
+    Con `antes`, si la ficha ya no dice eso contesta 409 en vez de pisarla (ver conflictos.py)."""
     region = get_object_or_404(Region, codigo=codigo)
     texto = request.data.get('texto')
     if not isinstance(texto, str):
         return Response({'texto': ['Tiene que ser un texto.']}, status=400)
+    actual = FichaRegion.objects.filter(region=region).values_list('texto', flat=True).first() or ''
+    antes = {'texto': request.data['antes']} if 'antes' in request.data else None
+    comprobar({'texto': actual}, {'texto': texto}, antes, {'texto': 'la ficha'})
     if not texto.strip():
         FichaRegion.objects.filter(region=region).delete()
         return Response(status=204)

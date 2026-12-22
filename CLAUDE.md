@@ -70,7 +70,7 @@ Lo que se pinta sale de dos fuentes que pueden no coincidir: las **visitas** (de
 3. **Una marca nunca borra visitas**, y el sync de Notion no toca las marcas. Al sacar una marca vuelve a verse lo que dicen las visitas.
 4. **Agregar no pregunta; pisar o perder algo, sí**, con el modal del tema (`components/Confirmacion.tsx`, nunca `window.confirm`):
    - una marca que esconde lo que dicen las visitas (deseo o "no fui" sobre algo visitado);
-   - sacar una marca que cambia lo que se ve, o un hogar;
+   - sacar una marca que cambia lo que se ve, o sacar o cambiar un hogar;
    - quitar una visita realizada de un viaje, borrar un viaje, una foto o una ficha.
 5. **Las dos fuentes siempre se ven**: la ficha muestra qué dicen las visitas cuando no coinciden con la marca, y `sincronizar_notion` lista al final las marcas que contradicen lo que trajo.
 
@@ -140,7 +140,9 @@ Lo que se pinta sale de dos fuentes que pueden no coincidir: las **visitas** (de
    - Arranca con lo que no tiene fecha (hogares, visitas sueltas, viajes sin fecha) y termina en el mapa de hoy. Solo pinta lo visitado, con las marcas aplicadas. La cámara no se mueve.
    - Va junto al selector de Época y no se mezcla con él: arrancar una apaga la otra. No va a la URL.
 5. Lo escrito a mano no se pierde:
-   - Lo que no se guardó todavía (fichas, formularios de viaje) queda en el navegador: `hooks/useBorrador.ts`.
+   - Lo que no se guardó todavía (fichas, formularios de viaje) queda en el navegador: `hooks/useBorrador.ts`. Al guardar, el borrador se va solo si no se siguió escribiendo (`soltarBorrador`), y descartarlo pregunta.
+   - Lo que se guarda no pisa lo que no se vio: el formulario manda solo lo que cambió, con lo que decía al empezar (`antes`); si ya no dice eso, la API contesta 409 (`mapa/conflictos.py`) y la app pregunta.
+   - Un guardado que falla se avisa siempre, aunque ya se esté en otra pantalla: cada mutación dice en `meta.que` qué era (`main.tsx`, `avisos.ts`).
    - `manage.py respaldar` guarda viajes, visitas, marcas, fichas y fotos en un `.zip`. El servidor hace uno solo al arrancar si el último tiene más de 7 días (`mapa/respaldos.py`), en `RESPALDOS_DIR`.
    - Todo lo que borra o pisa se prueba en `mapa/tests/test_perdidas.py`, con la fuente vacía, cortada o fallando a la mitad. Un modelo o un campo nuevo que se escribe a mano se suma a `respaldos.MODELOS` y a `DiarioDePrueba` (`mapa/tests/diario.py`).
 5. Exportar el mapa como imagen, para compartirlo: el botón Exportar arma una "lámina" PNG (`components/Exportar.tsx`).

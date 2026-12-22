@@ -860,6 +860,11 @@ textarea {
   min-width: 0;
 }
 
+/* Mientras guarda, el formulario se bloquea entero; no cambia cómo se ve. */
+.formulario fieldset {
+  display: contents;
+}
+
 /* Fecha escrita dd/mm/aaaa con un botón al calendario del navegador (ver CampoFecha). */
 .campo-fecha {
   position: relative;
@@ -2063,6 +2068,12 @@ textarea {
   justify-content: space-between;
   gap: 12px;
   padding: 10px 16px;
+}
+
+/* Lo que no se pudo guardar: por encima de la vitrina y del cartel de un logro. */
+.aviso-flotante {
+  z-index: 3;
+  top: 72px;
 }
 
 .panel-plegado > .fallo-zona,

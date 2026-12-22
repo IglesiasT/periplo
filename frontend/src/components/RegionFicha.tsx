@@ -1,12 +1,13 @@
+import { useState } from 'react'
 import Markdown from 'react-markdown'
-import { ErrorApi } from '../api'
+import { cambioEnOtroLado, ErrorApi } from '../api'
 import { avisoMarca, estadoDeVisitas, pisa } from '../conflictos'
 import { ETIQUETAS_ESTADO, ETIQUETAS_MARCA, ETIQUETAS_NIVEL, etiquetaVisita, formatearFecha } from '../etiquetas'
 import { rangoMeses } from '../fechas'
 import { paisConBandera } from '../banderas'
 import { colorDeTono, formatearAnio } from '../historia'
 import { useGuardarFicha, useMarcar, useRegion } from '../hooks/consultas'
-import { esTexto, useBorrador } from '../hooks/useBorrador'
+import { type BorradorDeFicha, esBorradorDeFicha, soltarBorrador, useBorrador } from '../hooks/useBorrador'
 import type { EstadoMarca, RegionDetalle } from '../types'
 import { useConfirmar } from '../hooks/useConfirmar'
 import { useTema } from '../tema/contexto'
@@ -55,34 +56,65 @@ function capitalizar(texto: string): string {
   return texto.charAt(0).toUpperCase() + texto.slice(1)
 }
 
+const textoDe = (borrador: BorradorDeFicha) => (typeof borrador === 'string' ? borrador : borrador.texto)
+
 function Texto({ region }: { region: RegionDetalle }) {
-  const [borrador, setBorrador] = useBorrador(`ficha.${region.codigo}`, esTexto)
-  const guardar = useGuardarFicha()
+  const clave = `ficha.${region.codigo}`
+  const [borrador, setBorrador] = useBorrador(clave, esBorradorDeFicha)
+  // Abrir el editor no escribe un borrador: recién lo hace el primer cambio, para no pisar el de otra pestaña.
+  const [abierto, setAbierto] = useState(false)
+  const guardar = useGuardarFicha(region.codigo)
   const confirmar = useConfirmar()
   const { ficha } = region
-  const sinGuardar = borrador !== null && borrador !== (ficha?.texto ?? '')
+  const guardado = ficha?.texto ?? ''
+  const texto = borrador === null ? guardado : textoDe(borrador)
+  const antes = borrador === null || typeof borrador === 'string' ? guardado : borrador.antes
+  const editando = abierto || borrador !== null
+  const sinGuardar = texto !== guardado
+
+  const cerrar = () => {
+    if (borrador !== null) setBorrador(null)
+    setAbierto(false)
+    guardar.reset()
+  }
 
   const enviar = async () => {
-    const texto = borrador ?? ''
+    if (!sinGuardar) return cerrar()
     // Vaciar una ficha escrita la borra para siempre: que no pase por un descuido.
     if (ficha && !texto.trim() && !(await confirmar({
       titulo: `¿Borrar la ficha de ${region.nombre}?`, mensaje: 'Lo escrito no se puede recuperar.', aceptar: 'Borrar',
     }))) return
-    guardar.mutate({ codigo: region.codigo, texto }, { onSuccess: () => setBorrador(null) })
+    // Con la promesa y no con onSuccess, que no se llama si ya se salió de la ficha. El error se muestra abajo.
+    const mandar = (datos: { texto: string; antes?: string }) => guardar.mutateAsync(datos).then(() => {
+      // Mientras se guardaba se pudo seguir escribiendo: eso queda en el editor, apoyado en lo recién guardado.
+      if (soltarBorrador<BorradorDeFicha>(clave, borrador, (b) => ({ texto: textoDe(b), antes: texto }))) setAbierto(false)
+    })
+    try {
+      await mandar({ texto, antes })
+    } catch (error) {
+      if (cambioEnOtroLado(error) && await confirmar({
+        titulo: `La ficha de ${region.nombre} cambió en otro lado`,
+        mensaje: `${error.message} Si seguís, queda lo que escribiste acá y eso se pierde.`, aceptar: 'Pisar con lo mío',
+      })) await mandar({ texto }).catch(() => {})
+    }
+  }
+
+  const cancelar = async () => {
+    if (!sinGuardar || await confirmar({
+      titulo: '¿Descartar lo que escribiste?', mensaje: 'Todavía no se guardó y no se puede recuperar.', aceptar: 'Descartar',
+    })) cerrar()
   }
 
   return (
     <section>
       <div className="encabezado-seccion">
         <h3>Ficha</h3>
-        {borrador === null && (
-          <button onClick={() => setBorrador(ficha?.texto ?? '')}>{ficha ? 'Editar' : 'Escribir'}</button>
-        )}
+        {!editando && <button onClick={() => setAbierto(true)}>{ficha ? 'Editar' : 'Escribir'}</button>}
       </div>
 
-      {borrador !== null ? (
+      {editando ? (
         <div className="formulario">
-          <textarea rows={12} value={borrador} autoFocus onChange={(e) => setBorrador(e.target.value)}
+          <textarea rows={12} value={texto} autoFocus onChange={(e) => setBorrador({ texto: e.target.value, antes })}
                     placeholder={`Qué viste en ${region.nombre}, qué comiste, qué te contaron… Admite markdown.`} />
           {sinGuardar && <span className="tenue cursiva">Sin guardar: si te vas, sigue acá cuando vuelvas.</span>}
           {guardar.error && <span className="error">{guardar.error.message}</span>}
@@ -90,7 +122,7 @@ function Texto({ region }: { region: RegionDetalle }) {
             <button type="submit" onClick={enviar} disabled={guardar.isPending}>
               {guardar.isPending ? 'Guardando…' : 'Guardar'}
             </button>
-            <button type="button" onClick={() => { setBorrador(null); guardar.reset() }}>Cancelar</button>
+            <button type="button" onClick={cancelar}>Cancelar</button>
             {ficha && <span className="tenue">Vaciala y guardá para borrarla.</span>}
           </div>
         </div>
