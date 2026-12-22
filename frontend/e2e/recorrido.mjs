@@ -193,6 +193,8 @@ try {
   await hasta("document.documentElement.dataset.tema === 'atlas' && !!document.querySelector('.vitrina canvas')", 15000)
   await evaluar("[...document.querySelectorAll('.vitrina button')].find((b) => b.textContent === 'Ver en el mapa').click()")
   comprobar('"Ver en el mapa" vuelve al mapa', await hasta("!document.querySelector('.vitrina')", 3000))
+  // Cambiar de tema arma otro mapa debajo de la vitrina: hasta que carga, no tiene nada resaltado que mirar.
+  comprobar('el mapa del tema nuevo carga', await hasta("document.querySelector('.cargando.listo')"))
   await clickEnBoton('Viajes')
   await espera(150)
 
