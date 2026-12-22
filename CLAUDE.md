@@ -196,8 +196,10 @@ Cuando eso se vea en pantalla, se suman las capas en el orden de las fases.
 
 ## Verificar
 
-`python verificar.py` corre Ruff, el chequeo de migraciones, los tests de los dos lados, TypeScript, Oxlint, el build y un recorrido de la app en un Chrome sin ventana (`frontend/e2e/recorrido.mjs`), que solo mira y no guarda nada.
+`python verificar.py` corre Ruff, el chequeo de migraciones, los tests de los dos lados, el contrato con la API, TypeScript, Oxlint, el build y un recorrido de la app en un Chrome sin ventana (`frontend/e2e/recorrido.mjs`), que solo mira y no guarda nada.
 Antes de dar algo por terminado, tiene que pasar entero.
+
+El **contrato con la API** (`backend/mapa/tests/contrato.py`) le pide a Django todo lo que pide `frontend/src/api.ts` y compila las respuestas contra `types.ts`. Una función nueva en `api.ts` se suma ahí; si falta, el test lo dice.
 
 En GitHub, `main` está protegida y cada PR pasa por dos checks antes de mergearse solo (auto-merge):
 
