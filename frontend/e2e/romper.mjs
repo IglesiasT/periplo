@@ -7,7 +7,8 @@
 //   node e2e/romper.mjs                              todos los escenarios
 //   node e2e/romper.mjs sinWebgl repeticionSeAcorta  solo esos
 //   --capturas <carpeta>                             guarda un PNG de cada uno
-//   --escenarios <archivo.mjs>                       suma los de su `export default { nombre: escenario }`
+//   --escenarios <archivo.mjs>                       corre los de su `export default { nombre: escenario }`; para sumar
+//                                                    alguno de los de siempre, nombrarlos a todos
 import { spawn } from 'node:child_process'
 import { existsSync, mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
@@ -33,17 +34,24 @@ const FICHA = json({ texto: 'uno', actualizada: '2026-01-01T00:00:00Z' })
 const VIAJE = {
   id: 999999, nombre: 'x', estado: 'hecho', fecha_inicio: null, fecha_fin: null, notas: '', notion_id: null, visitas: [],
 }
+const VISITA = {
+  id: 1, viaje: 1, region: 'AR-A', region_nombre: 'Salta', region_nivel: 'provincia', region_ancestros: ['ARG'],
+  realizada: true, desde_notion: false,
+}
+// Se prende cuando el mapa de la pantalla ya cargó, para que falten solo las de la lámina.
+let cortarFronteras = false
 const momento = (regiones) => ({ regiones, paises: 1, provincias: 0 })
 
 /**
  * Un escenario:
  * - url: qué se abre (por defecto '/').
  * - guardado: lo que ya había en localStorage, { clave: texto }.
- * - responder({ ruta, metodo, vez }): 'cortar', una respuesta { status, tipo, cuerpo, demora? (ms) } o undefined para
+ * - responder({ ruta, metodo, vez }): 'cortar', 'colgar' (no contesta nunca), una respuesta { status, tipo, cuerpo, demora? (ms) } o undefined para
  *   dejarlo pasar.
  *   `vez` cuenta los pedidos a esa ruta con ese método, desde 0.
  * - hacer({ evaluar, hasta, click, boton, escribir }): lo que se toca después de cargar. `boton` clickea por su texto.
  * - esperar: expresión que tiene que cumplirse en la página; si no, es una falla.
+ * - nunca: expresión que no se tiene que cumplir en ningún momento, para lo malo que dura un instante.
  * - sinWebgl: true para abrirlo en un Chrome sin WebGL.
  * - appEntera: true si lo esperado es la pantalla de la app entera ("Perdimos el rumbo").
  */
@@ -70,10 +78,50 @@ const ESCENARIOS = {
   numerosIncompletos: {
     url: '/?pestania=numeros',
     responder: ({ ruta }) => (ruta === '/api/estadisticas/' ? json({ paises_visitados: 1 }) : undefined),
-    esperar: "document.querySelector('.panel .fallo-zona') && document.querySelector('.controles-mapa')",
+    esperar: "document.querySelector('.panel .error button') && document.querySelector('.controles-mapa')",
   },
   logrosConOtraForma: {
-    url: '/?pestania=logros', responder: ({ ruta }) => (ruta === '/api/logros/' ? json({}) : undefined), appEntera: true,
+    url: '/?pestania=logros', responder: ({ ruta }) => (ruta === '/api/logros/' ? json({}) : undefined),
+    esperar: "[...document.querySelectorAll('.panel .error')].some((e) => e.textContent.includes('los logros')) && document.querySelector('.controles-mapa')",
+  },
+  // La forma de afuera es buena y lo de adentro no: se escapa del control de api.ts y prueba la última red.
+  basuraAdentro: { responder: ({ ruta }) => (ruta === '/api/fichas/' ? json([null]) : undefined), appEntera: true },
+  epocaIncompleta: {
+    url: '/?anio=1800',
+    responder: ({ ruta }) => (ruta === '/api/historia/' ? json([1500, 1800]) : ruta === '/api/historia/1800/' ? json({ anio: 1800 }) : undefined),
+    esperar: "document.querySelector('.aviso-datos') && document.querySelector('.epoca-selector') && document.querySelector('.cargando.listo')",
+  },
+  logrosCaidos: {
+    url: '/?pestania=logros', responder: ({ ruta }) => (ruta === '/api/logros/' ? CAIDO : undefined),
+    esperar: "document.querySelector('.panel .error button') && !document.querySelector('.panel').textContent.includes('Cargando')",
+  },
+  reintentarVuelveAPedir: {
+    url: '/?pestania=numeros',
+    responder: ({ ruta, vez }) => (ruta === '/api/estadisticas/' && vez === 0 ? json({ continentes: [], paises: [null] }) : undefined),
+    hacer: ({ boton }) => boton('Reintentar'),
+    esperar: "document.querySelector('.estadisticas')",
+  },
+  exportarSinFronteras: {
+    responder: ({ ruta }) => (cortarFronteras && ruta.startsWith('/geo/') ? { status: 404, tipo: 'text/plain', cuerpo: '' } : undefined),
+    hacer: async ({ click, hasta }) => {
+      await hasta("document.querySelector('.cargando.listo')")
+      cortarFronteras = true
+      await click('.exportar-boton:not(:disabled)')
+    },
+    esperar: "document.querySelector('.exportar .error')?.textContent.includes('fronteras') && !document.querySelector('.exportar img')",
+  },
+  exportarSinEncuadre: {
+    url: '/?viaje=1',
+    responder: ({ ruta }) => (ruta === '/api/encuadre/' ? CAIDO : ruta === '/api/viajes/' ? json([{ ...VIAJE, id: 1, visitas: [VISITA] }]) : undefined),
+    hacer: ({ click }) => click('.exportar-boton:not(:disabled)'),
+    esperar: "document.querySelector('.exportar .error')?.textContent.includes('No se pudo encuadrar')",
+  },
+  mapaSinPlaca: {
+    hacer: async ({ hasta, evaluar }) => {
+      await hasta("document.querySelector('.cargando.listo')")
+      await evaluar("document.querySelector('.maplibregl-canvas').getContext('webgl2').getExtension('WEBGL_lose_context').loseContext()")
+    },
+    esperar: "document.querySelector('.fallo-aviso')?.textContent.includes('placa de video')",
   },
   borradorDeViajeRoto: {
     url: '/?viaje=nuevo', guardado: { 'periplo.borrador.viaje.nuevo': '{"nombre":"x","fecha_inicio":20240101}' },
@@ -187,7 +235,7 @@ const ESCENARIOS = {
 }
 
 // Mensajes del navegador, de React o de las librerías: no tienen que verse fuera del "Detalle técnico".
-const EN_CRUDO = 'Failed to fetch|Unexpected token|Cannot read|is not a function|is not valid JSON|undefined|is required to|matches the given'
+const EN_CRUDO = 'Failed to fetch|Unexpected token|Cannot read|is not a function|is not valid JSON|undefined|is required to|matches the given|La API respondió'
 
 async function abrirChrome(ruta, sinWebgl, puerto) {
   const perfil = mkdtempSync(join(tmpdir(), 'periplo-romper-'))
@@ -238,7 +286,7 @@ async function abrirChrome(ruta, sinWebgl, puerto) {
 
 /** Corre un escenario y devuelve qué salió mal; vacío si todo quedó contenido. */
 async function correr({ cdp, oyentes }, nombre, escenario, capturas) {
-  const { url = '/', guardado = {}, responder = () => undefined, hacer, esperar, appEntera = false } = escenario
+  const { url = '/', guardado = {}, responder = () => undefined, hacer, esperar, nunca, appEntera = false } = escenario
   const evaluar = async (expression) => {
     const { result } = await cdp('Runtime.evaluate', { expression, returnByValue: true, awaitPromise: true })
     if (result?.exceptionDetails) throw new Error(result.exceptionDetails.exception?.description ?? 'falló en la página')
@@ -286,6 +334,7 @@ async function correr({ cdp, oyentes }, nombre, escenario, capturas) {
     const escribe = ruta.startsWith('/api/') && !['GET', 'HEAD'].includes(metodo) && ruta !== '/api/encuadre/'
     const respuesta = responder({ ruta, metodo, vez }) ?? (escribe ? json({ detail: 'Simulado: no se guarda.' }, 403) : undefined)
     if (respuesta === undefined) return void cdp('Fetch.continueRequest', { requestId })
+    if (respuesta === 'colgar') return
     if (respuesta === 'cortar') return void cdp('Fetch.failRequest', { requestId, errorReason: 'ConnectionRefused' })
     void espera(respuesta.demora ?? 0).then(() => cdp('Fetch.fulfillRequest', {
       requestId, responseCode: respuesta.status, body: Buffer.from(respuesta.cuerpo).toString('base64'),
@@ -304,13 +353,24 @@ async function correr({ cdp, oyentes }, nombre, escenario, capturas) {
   try {
     await cdp('Page.navigate', { url: BASE + url })
     if (!await hasta("document.querySelector('#root > *')")) problemas.push('la página quedó en blanco')
+    if (nunca) {
+      await evaluar(`(() => {
+        window.__pasoAlgo = false
+        const mirar = () => { try { if (${nunca}) window.__pasoAlgo = true } catch { /* todavía no está */ } }
+        mirar()
+        new MutationObserver(mirar).observe(document, { subtree: true, childList: true, characterData: true, attributes: true })
+      })()`)
+    }
     if (hacer) await hacer({ evaluar, hasta, click, boton, escribir })
     if (esperar && !await hasta(esperar)) problemas.push(`no se cumplió: ${esperar}`)
     if (appEntera && !await hasta("document.querySelector('.fallo-pagina')")) problemas.push('no apareció la pantalla de la app entera')
     await espera(1500) // que se vea si algo se rompe un poco después
+    if (nunca && await evaluar('window.__pasoAlgo')) problemas.push(`pasó lo que no tenía que pasar: ${nunca}`)
     const vista = await evaluar(`(() => {
       const copia = document.getElementById('root')?.cloneNode(true)
       copia?.querySelectorAll('details').forEach((d) => d.closest('.fallo') && d.remove())
+      // Lo escrito en los campos también se ve, y no es parte del texto.
+      copia?.append(...[...document.querySelectorAll('input, textarea')].map((campo) => ' ' + campo.value + ' '))
       return {
         vacia: !copia?.textContent.trim(),
         entera: document.querySelector('.fallo-pagina')?.innerText ?? null,
@@ -337,7 +397,8 @@ const { values, positionals } = parseArgs({
   allowPositionals: true, options: { capturas: { type: 'string' }, escenarios: { type: 'string' } },
 })
 const todos = { ...ESCENARIOS }
-if (values.escenarios) Object.assign(todos, (await import(pathToFileURL(resolve(values.escenarios)).href)).default)
+const propios = values.escenarios ? (await import(pathToFileURL(resolve(values.escenarios)).href)).default : {}
+Object.assign(todos, propios)
 const desconocido = positionals.find((nombre) => !Object.hasOwn(todos, nombre))
 if (desconocido) {
   console.log(`No existe "${desconocido}". Hay: ${Object.keys(todos).join(', ')}`)
@@ -354,7 +415,7 @@ if (!await fetch(BASE).then((r) => r.ok, () => false) || !await fetch(`${BASE}/a
 }
 if (values.capturas) mkdirSync(values.capturas, { recursive: true })
 
-const elegidos = (positionals.length ? positionals : Object.keys(todos)).map((nombre) => [nombre, todos[nombre]])
+const elegidos = (positionals.length ? positionals : Object.keys(values.escenarios ? propios : todos)).map((nombre) => [nombre, todos[nombre]])
 let fallas = 0
 // Tres Chrome con WebGL y uno sin, a la vez: cada uno toma el siguiente de su fila cuando termina.
 const filas = [true, false].map((sinWebgl) => elegidos.filter(([, escenario]) => Boolean(escenario.sinWebgl) === sinWebgl))

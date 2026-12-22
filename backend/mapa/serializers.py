@@ -20,6 +20,15 @@ class VisitaSerializer(serializers.ModelSerializer):
                   'realizada', 'desde_notion']
         read_only_fields = ['desde_notion']
 
+    def validate(self, datos):
+        # La base no lo impide: para ella, dos visitas sin viaje a la misma región son distintas.
+        viaje = datos.get('viaje', getattr(self.instance, 'viaje', None))
+        region = datos.get('region', getattr(self.instance, 'region', None))
+        otras = Visita.objects.filter(viaje=None, region=region).exclude(id=getattr(self.instance, 'id', None))
+        if viaje is None and otras.exists():
+            raise serializers.ValidationError({'region': [f'{region.nombre} ya está entre los lugares sueltos.']})
+        return datos
+
     def get_region_ancestros(self, visita) -> list[str]:
         return visita.region.codigos_hacia_arriba()[1:]
 

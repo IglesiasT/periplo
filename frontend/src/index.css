@@ -1330,6 +1330,12 @@ textarea {
 .controles-mapa .aviso-datos {
   order: -2;
   flex-basis: 100%;
+  box-sizing: border-box;
+  padding: 8px 16px;
+  border: 1px solid var(--carmin);
+  border-radius: var(--radio);
+  background: var(--papel);
+  box-shadow: var(--sombra);
 }
 
 .epoca-cabecera-fin {

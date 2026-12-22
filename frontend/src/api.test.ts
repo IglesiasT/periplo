@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import { ErrorApi, pedir, reintentar } from './api'
-import { RESPUESTA_ILEGIBLE, SERVIDOR_FALLO, SIN_SERVIDOR, YA_NO_EXISTE } from './fallos'
+import { ErrorApi, listarViajes, obtenerEpoca, pedir, reintentar } from './api'
+import { RESPUESTA_ILEGIBLE, SERVIDOR_FALLO, SIN_SERVIDOR, TARDA_DEMASIADO, YA_NO_EXISTE } from './fallos'
 
 describe('reintentar', () => {
   it('no insiste con lo que el servidor rechazó: una región que no existe no va a aparecer', () => {
@@ -59,6 +59,19 @@ describe('lo que dice pedir cuando falla', () => {
   it('con algo que ya no está, no repite el inglés de Django', async () => {
     responder(async () => Response.json({ detail: 'No Viaje matches the given query.' }, { status: 404 }))
     await expect(pedir('GET', '/api/viajes/9/')).rejects.toMatchObject({ status: 404, message: YA_NO_EXISTE })
+  })
+
+  it('si no contesta a tiempo, que tarda', async () => {
+    responder(() => Promise.reject(new DOMException('signal timed out', 'TimeoutError')))
+    await expect(pedir('GET', '/api/estados/')).rejects.toThrow(TARDA_DEMASIADO)
+    await expect(pedir('POST', '/api/viajes/')).rejects.toThrow(/fijate antes de repetirlo/)
+  })
+
+  it('con otra forma que la esperada, es un error de ese pedido', async () => {
+    responder(async () => Response.json({}))
+    await expect(listarViajes()).rejects.toThrow(RESPUESTA_ILEGIBLE)
+    responder(async () => Response.json({ anio: 1800 }))
+    await expect(obtenerEpoca(1800)).rejects.toThrow(RESPUESTA_ILEGIBLE)
   })
 
   it('con una respuesta que no es JSON, que no se entiende', async () => {

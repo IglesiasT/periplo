@@ -4,7 +4,9 @@ Corre todas las verificaciones del proyecto y resume cuáles pasaron. Sale con e
 Uso (desde cualquier carpeta):
     python verificar.py
 """
+import os
 import shutil
+import signal
 import socket
 import subprocess
 import sys
@@ -37,9 +39,14 @@ PASOS = [
 
 def correr(nombre: str, carpeta: Path, comando: list[str]) -> bool:
     resultado = subprocess.run(comando, cwd=carpeta, capture_output=True, text=True, encoding='utf-8', errors='replace')
-    print(f'{"ok   " if resultado.returncode == 0 else "FALLA"}  {nombre}', flush=True)
+    # Un paso que no pudo probar algo (no hay Chrome) no falla, pero tampoco es un "ok".
+    omitidos = [linea for linea in resultado.stdout.splitlines() if linea.startswith('omitido')]
+    print(f'{"FALLA" if resultado.returncode != 0 else "ojo  " if omitidos else "ok   "}  {nombre}', flush=True)
     if resultado.returncode != 0:
         print(resultado.stdout + resultado.stderr, flush=True)
+    else:
+        for linea in omitidos:
+            print(f'       {linea}', flush=True)
     return resultado.returncode == 0
 
 
@@ -52,24 +59,34 @@ def esta_prendido(puerto: int) -> bool:
         return False
 
 
+def prender(comando: list[str], carpeta: Path) -> subprocess.Popen:
+    return subprocess.Popen(comando, cwd=carpeta, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL,
+                            start_new_session=sys.platform != 'win32')
+
+
 def apagar(proceso: subprocess.Popen):
     if sys.platform == 'win32':
         # npx lanza hijos: hay que apagar el árbol entero.
         subprocess.run(['taskkill', '/T', '/F', '/PID', str(proceso.pid)], capture_output=True)
     else:
-        proceso.terminate()
+        # Lo mismo: se prendió en su propio grupo (ver prender), y se apaga el grupo.
+        try:
+            os.killpg(proceso.pid, signal.SIGTERM)
+        except ProcessLookupError:
+            pass
+    proceso.wait()
 
 
 @contextmanager
 def servidores():
     """Los dos servidores prendidos durante el bloque: usa los que ya estén y apaga solo los que prendió."""
-    propios = []
+    propios, puertos = [], []
     if not esta_prendido(8000):
-        propios.append(subprocess.Popen([PYTHON, 'manage.py', 'runserver', '8000', '--noreload'], cwd=BACKEND,
-                                        stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL))
+        puertos.append(8000)
+        propios.append(prender([PYTHON, 'manage.py', 'runserver', '8000', '--noreload'], BACKEND))
     if not esta_prendido(5173):
-        propios.append(subprocess.Popen([NPX, 'vite', '--strictPort'], cwd=FRONTEND,
-                                        stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL))
+        puertos.append(5173)
+        propios.append(prender([NPX, 'vite', '--strictPort'], FRONTEND))
     try:
         for _ in range(120):
             if esta_prendido(8000) and esta_prendido(5173):
@@ -79,6 +96,11 @@ def servidores():
     finally:
         for proceso in propios:
             apagar(proceso)
+        # El que atiende puede ser un hijo que tarda un poco más: si no, la próxima corrida lo encontraría a medio apagar.
+        for _ in range(20):
+            if not any(esta_prendido(puerto) for puerto in puertos):
+                break
+            time.sleep(0.5)
 
 
 def main() -> int:

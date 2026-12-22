@@ -7,11 +7,12 @@ import { rangoMeses } from '../fechas'
 import { paisConBandera } from '../banderas'
 import { colorDeTono, formatearAnio } from '../historia'
 import { useGuardarFicha, useMarcar, useRegion } from '../hooks/consultas'
-import { type BorradorDeFicha, esBorradorDeFicha, soltarBorrador, useBorrador } from '../hooks/useBorrador'
+import { type BorradorDeFicha, borradorASalvo, esBorradorDeFicha, soltarBorrador, useBorrador } from '../hooks/useBorrador'
 import type { EstadoMarca, RegionDetalle } from '../types'
 import { useConfirmar } from '../hooks/useConfirmar'
 import { useTema } from '../tema/contexto'
 import Bandera from './Bandera'
+import ErrorDeCarga from './ErrorDeCarga'
 import PersonajesRegion from './PersonajesRegion'
 
 interface Props {
@@ -28,7 +29,7 @@ export default function RegionFicha({ codigo, onElegirViaje }: Props) {
   if (region.error instanceof ErrorApi && region.error.status === 404) {
     return <p className="vacio">Esta región no está en el mapa: puede ser un enlace viejo.</p>
   }
-  if (region.error) return <p className="error">No se pudo cargar la región: {region.error.message}</p>
+  if (region.error) return <ErrorDeCarga que="la región" error={region.error} />
 
   const { nombre, nivel, ancestros } = region.data
   // Un país lleva su bandera junto al nombre; una provincia o un departamento, la de su país junto a "de Argentina".
@@ -116,7 +117,9 @@ function Texto({ region }: { region: RegionDetalle }) {
         <div className="formulario">
           <textarea rows={12} value={texto} autoFocus onChange={(e) => setBorrador({ texto: e.target.value, antes })}
                     placeholder={`Qué viste en ${region.nombre}, qué comiste, qué te contaron… Admite markdown.`} />
-          {sinGuardar && <span className="tenue cursiva">Sin guardar: si te vas, sigue acá cuando vuelvas.</span>}
+          {sinGuardar && <span className="tenue cursiva">{borradorASalvo(clave)
+            ? 'Sin guardar: si te vas, sigue acá cuando vuelvas.'
+            : 'Sin guardar, y el navegador no lo puede cuidar: guardalo antes de cerrar la página.'}</span>}
           {guardar.error && <span className="error">{guardar.error.message}</span>}
           <div className="acciones">
             <button type="submit" onClick={enviar} disabled={guardar.isPending}>

@@ -33,11 +33,15 @@ Están en `CLAUDE.md` ("Visitas y marcas", el sync de Notion, "Lo escrito a mano
    <python de la .venv> manage.py test <carpeta temporal>
    ```
 
+   Sin `backend/.env`, pasale `DJANGO_SECRET_KEY=x`.
+
    Una falla de `assertNadaPerdido` dice qué se perdió. Una migración se prueba en ese mismo archivo con `MigrationExecutor`: ir a la anterior, crear filas, migrar y mirar qué quedó.
 
 4. **Desconfiá de un test que pasa.** Comprobá que la operación llegó a hacer algo: que el comando corrió, que la fuente cortada se leyó de verdad.
 
-5. **El navegador.** Si cambió algo que lee o borra borradores (`useBorrador`), leelo y seguí los caminos: guardar que falla, irse antes de que termine, otra pestaña. Si no lo podés reproducir, va como sospecha.
+5. **El navegador.** Si cambió algo que lee o borra borradores (`useBorrador`), leelo y seguí los caminos: guardar que falla, irse antes de que termine, otra pestaña. Se reproduce con un escenario para `frontend/e2e/romper.mjs` (`--escenarios <archivo>`, con los dos servidores prendidos): `demora` hace que un guardado tarde, y ahí se pierden cosas. Los que empiezan con `ficha` y `viaje` sirven de modelo. Si no lo podés reproducir, va como sospecha.
+
+Priorizá: como mucho unos 15 minutos de trabajo. Primero lo que cambió; después, lo que más duele si falla. Si te piden revisar todo, elegí las zonas de más riesgo. Lo que quede afuera, decilo en el informe en vez de estirar la corrida.
 
 ## Límites
 
@@ -51,7 +55,7 @@ Están en `CLAUDE.md` ("Visitas y marcas", el sync de Notion, "Lo escrito a mano
 En español y en lenguaje llano, porque el dueño no lee código:
 
 1. Una línea con el resultado: cuántos caminos revisaste, cuántos probaste y cuántas pérdidas encontraste.
-2. Las pérdidas, de la más grave a la más leve. Cada una con qué se pierde, cómo se llega a eso en la vida real, si queda de dónde recuperarlo, la causa (`archivo:línea`), cómo la arreglarías en una frase y el test que la reproduce, entero, para sumarlo a `test_perdidas.py`.
+2. Las pérdidas, de la más grave a la más leve. Cada una con qué se pierde, cómo se llega a eso en la vida real, si queda de dónde recuperarlo, la causa (`archivo:línea`), cómo la arreglarías en una frase y el test que la reproduce, entero, para sumarlo a `test_perdidas.py` (o el escenario, para `romper.mjs`).
 3. Lo sospechoso que no pudiste reproducir.
 4. Lo que no revisaste y por qué.
 

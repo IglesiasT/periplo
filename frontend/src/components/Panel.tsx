@@ -8,6 +8,7 @@ import {
 import { useTema } from '../tema/contexto'
 import type { Foto, Logro, Viaje } from '../types'
 import BarreraDeErrores from './BarreraDeErrores'
+import ErrorDeCarga from './ErrorDeCarga'
 import Estadisticas from './Estadisticas'
 import FichasLista from './FichasLista'
 import { LogrosLista } from './Logros'
@@ -23,6 +24,7 @@ interface Props {
   viajes: Viaje[] | undefined
   fotos: Foto[] | undefined
   logros: Logro[] | undefined
+  errorLogros: Error | null
   cargando: boolean
   error: Error | null
   seleccion: Seleccion
@@ -40,7 +42,7 @@ interface Props {
 }
 
 export default function Panel({
-  viajes, fotos, logros, cargando, error, seleccion, onSeleccionar, marcando, onCambiarMarcando, aviso, onAviso, plegado, onPlegar,
+  viajes, fotos, logros, errorLogros, cargando, error, seleccion, onSeleccionar, marcando, onCambiarMarcando, aviso, onAviso, plegado, onPlegar,
 }: Props) {
   const { tema } = useTema()
   const { pestania, viaje: idViaje, logro, region } = seleccion
@@ -164,16 +166,18 @@ export default function Panel({
             )
           ) : pestania === 'logros' ? (
             <>
-              <p className="cursiva">
-                {logros?.filter((l) => l.completo).length ?? 0} de {logros?.length ?? 0} {tema.voz.completos}.
-                {' '}Elegí uno para verlo de cerca.
-              </p>
+              {logros && (
+                <p className="cursiva">
+                  {logros.filter((l) => l.completo).length} de {logros.length} {tema.voz.completos}.
+                  {' '}Elegí uno para verlo de cerca.
+                </p>
+              )}
               {logros ? (
                 <LogrosLista
                   logros={logros} elegido={logro}
                   onElegir={(id) => onSeleccionar(elegirLogro(seleccion, id), { acercar: id !== null })}
                 />
-              ) : <p className="vacio">Cargando…</p>}
+              ) : errorLogros ? <ErrorDeCarga que="los logros" error={errorLogros} /> : <p className="vacio">Cargando…</p>}
             </>
           ) : pestania === 'fichas' ? (
             <FichasLista onElegir={(codigo) => onSeleccionar(abrirFicha(seleccion, codigo))} />

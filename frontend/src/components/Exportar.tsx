@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import type * as maplibregl from 'maplibre-gl'
+import { ErrorContado, explicarFallo } from '../fallos'
 import { useEncuadre, useEstadisticas } from '../hooks/consultas'
 import {
   codigosParaEncuadre, contenidoLamina, DENSIDAD, type Encuadre, encuadrePorDefecto, ESCALA_MAPA, FORMATOS, type Formato,
@@ -29,7 +30,7 @@ const CLAVE = 'periplo:exportar'
 function leerOpciones(): Opciones {
   try {
     const { formato, hogar, fotos } = { ...POR_DEFECTO, ...JSON.parse(localStorage.getItem(CLAVE) ?? '{}') }
-    return { formato: formato in FORMATOS ? formato : POR_DEFECTO.formato, hogar: Boolean(hogar), fotos: Boolean(fotos) }
+    return { formato: Object.hasOwn(FORMATOS, formato) ? formato : POR_DEFECTO.formato, hogar: Boolean(hogar), fotos: Boolean(fotos) }
   } catch {
     return POR_DEFECTO
   }
@@ -39,6 +40,12 @@ function guardarOpciones(opciones: Opciones) {
   try {
     localStorage.setItem(CLAVE, JSON.stringify(opciones))
   } catch { /* sin almacenamiento: se olvida al recargar */ }
+}
+
+function contarError(error: unknown): string {
+  if (error instanceof ErrorContado) return error.message
+  console.error('No se pudo armar la lámina:', error)
+  return (error instanceof Error && explicarFallo(error)) || 'No se pudo armar la imagen. Probá de nuevo.'
 }
 
 const puedeCopiar = () => typeof ClipboardItem !== 'undefined' && Boolean(navigator.clipboard?.write)
@@ -77,6 +84,10 @@ export default function Exportar({ tema, lente, estados, resaltadas, epoca, foto
   // Sin límites (nada que encuadrar), se copia la vista de la pantalla.
   const limites = codigos ? consultaEncuadre.data?.limites ?? null : null
   const esperandoEncuadre = abierto && Boolean(codigos) && consultaEncuadre.isPending
+  // Lo que impide armarla, dicho en palabras: sin esto quedaría un cuadro vacío, o una imagen de otro lugar.
+  const impedimento = !abierto ? null
+    : codigos && consultaEncuadre.error ? `No se pudo encuadrar: ${consultaEncuadre.error.message} Probá con "Lo que estoy viendo".`
+      : !estados ? 'Todavía no están los datos del mapa. Si no llegan, cerrá esto y tocá Reintentar al pie del mapa.' : null
   const hayVisitados = Boolean(codigosParaEncuadre('visitado', viaje, estados))
 
   const cambiar = (parcial: Partial<Opciones>) => {
@@ -97,7 +108,7 @@ export default function Exportar({ tema, lente, estados, resaltadas, epoca, foto
   // Cada cambio de opciones arma la lámina de nuevo; una que termina tarde (ya se pidió otra) se descarta.
   const pedido = useRef(0)
   useEffect(() => {
-    if (!abierto || !mapa || !estados || esperandoEncuadre) return
+    if (!abierto || !mapa || !estados || esperandoEncuadre || impedimento) return
     const numero = ++pedido.current
     const reloj = setTimeout(async () => {
       setEstado({ tipo: 'armando', texto: tema.voz.cargando })
@@ -130,11 +141,11 @@ export default function Exportar({ tema, lente, estados, resaltadas, epoca, foto
         setEstado(null)
       } catch (error) {
         if (numero !== pedido.current) return
-        setEstado({ tipo: 'error', texto: error instanceof Error ? error.message : 'No se pudo armar la imagen.' })
+        setEstado({ tipo: 'error', texto: contarError(error) })
       }
     }, 250)
     return () => clearTimeout(reloj)
-  }, [abierto, mapa, estados, esperandoEncuadre, limites, opciones, tema, lente, epoca, resaltadas, fotos, viaje,
+  }, [abierto, mapa, estados, esperandoEncuadre, impedimento, limites, opciones, tema, lente, epoca, resaltadas, fotos, viaje,
     estadisticas])
 
   // Al llegar otra lámina, o al desmontar, se suelta la anterior.
@@ -156,12 +167,14 @@ export default function Exportar({ tema, lente, estados, resaltadas, epoca, foto
       await navigator.clipboard.write([new ClipboardItem({ 'image/png': lamina.blob })])
       setEstado({ tipo: 'aviso', texto: 'Imagen copiada: ya se puede pegar.' })
     } catch {
-      setEstado({ tipo: 'error', texto: 'El navegador no dejó copiar la imagen. Probá con Descargar.' })
+      setEstado({ tipo: 'aviso', texto: 'El navegador no dejó copiar la imagen. Probá con Descargar.' })
     }
   }
 
   const { ancho, alto } = FORMATOS[opciones.formato]
-  const armando = estado?.tipo === 'armando' || esperandoEncuadre
+  const armando = !impedimento && (estado?.tipo === 'armando' || esperandoEncuadre)
+  // Con un error, la que se ve es la de antes: no es la que se pidió.
+  const lista = Boolean(lamina) && !armando && !impedimento && estado?.tipo !== 'error'
 
   return (
     <>
@@ -219,15 +232,16 @@ export default function Exportar({ tema, lente, estados, resaltadas, epoca, foto
                 Fotos
               </label>
             </fieldset>
-            {estado && estado.tipo !== 'armando' && (
+            {impedimento && <p className="error" role="status">{impedimento}</p>}
+            {!impedimento && estado && estado.tipo !== 'armando' && (
               <p className={estado.tipo === 'error' ? 'error' : 'exportar-aviso'} role="status">{estado.texto}</p>
             )}
           </div>
         </div>
         <div className="acciones">
           <button type="button" onClick={cerrar}>Cerrar</button>
-          {puedeCopiar() && <button type="button" onClick={copiar} disabled={!lamina || armando}>Copiar imagen</button>}
-          <button type="button" className="activa" onClick={descargar} disabled={!lamina || armando}>Descargar PNG</button>
+          {puedeCopiar() && <button type="button" onClick={copiar} disabled={!lista}>Copiar imagen</button>}
+          <button type="button" className="activa" onClick={descargar} disabled={!lista}>Descargar PNG</button>
         </div>
       </dialog>
     </>

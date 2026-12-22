@@ -1,4 +1,5 @@
-import { Component, type ReactNode } from 'react'
+import { QueryClientContext } from '@tanstack/react-query'
+import { Component, type ContextType, type ReactNode } from 'react'
 import { explicarFallo } from '../fallos'
 
 interface Props {
@@ -14,7 +15,15 @@ interface Props {
  * que muestra el panel): si una se rompe, el resto sigue andando. La de main.tsx es la última red.
  */
 export default class BarreraDeErrores extends Component<Props, { error: Error | null }> {
+  static contextType = QueryClientContext
+  declare context: ContextType<typeof QueryClientContext>
   state: { error: Error | null } = { error: null }
+
+  // Si lo que la rompió son los datos, dibujar de nuevo lo mismo volvería a fallar: antes se piden otra vez.
+  reintentar = async () => {
+    await this.context?.refetchQueries()
+    this.setState({ error: null })
+  }
 
   static getDerivedStateFromError(error: unknown) {
     return { error: error instanceof Error ? error : new Error(String(error)) }
@@ -39,7 +48,7 @@ export default class BarreraDeErrores extends Component<Props, { error: Error | 
           <p className="cursiva">{explicacion ?? 'El resto de Periplo sigue andando.'}</p>
           <div className="acciones">
             {/* Lo que tiene explicación (sin WebGL, un archivo que no bajó) no se arregla volviendo a dibujar. */}
-            {!explicacion && <button type="button" onClick={() => this.setState({ error: null })}>Reintentar</button>}
+            {!explicacion && <button type="button" onClick={this.reintentar}>Reintentar</button>}
             {salida && (
               <button
                 type="button"
