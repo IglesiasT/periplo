@@ -92,6 +92,8 @@ def validar(datos) -> list[str]:
     for clave, persona in personas.items():
         if not isinstance(persona, dict) or not _es_texto(persona.get('nombre')):
             errores.append(f'persona "{clave}": falta su "nombre"')
+        elif 'corto' in persona and not _es_texto(persona['corto']):
+            errores.append(f'persona "{clave}": "corto" tiene que ser un texto')
     hechos = datos.get('hechos')
     if not isinstance(hechos, list):
         return [*errores, '"hechos" tiene que ser una lista']
@@ -114,13 +116,18 @@ def archivos(carpeta: Path = CARPETA) -> list[Path]:
     return sorted(carpeta.glob('*.json'))
 
 
+def nombre_corto(persona: dict) -> str:
+    """El que va junto a su punto en el mapa: el apellido, salvo que `corto` diga otra cosa ("García Márquez")."""
+    return persona.get('corto') or persona['nombre'].split()[-1]
+
+
 def calcular_colecciones(carpeta: Path = CARPETA) -> list[dict]:
     """
-    [{id, nombre, hechos: [{persona, tipo, desde, hasta, lugar, lat, lon, texto, fuente,
+    [{id, nombre, hechos: [{persona, corto, tipo, desde, hasta, lugar, lat, lon, texto, fuente,
                             region, region_nombre, ancestros, visitada}]}]
 
-    `persona` es su nombre, o None. `region_nombre` es el de su provincia, y `visitada` dice si estuve en ella: el
-    mapa no sabe más que eso (Hannover y Gotinga son la misma), y haber ido al país no alcanza.
+    `persona` es su nombre y `corto` el del mapa, o None. `region_nombre` es el de su provincia, y `visitada` dice si
+    estuve en ella: el mapa no sabe más que eso (Hannover y Gotinga son la misma), y haber ido al país no alcanza.
     Los hechos van del más viejo al más nuevo. Los que no tienen región en la base se ignoran.
     """
     validas = {}
@@ -144,9 +151,11 @@ def calcular_colecciones(carpeta: Path = CARPETA) -> list[dict]:
     def completar(hecho: dict, personas: dict) -> dict:
         propia, *ancestros = arbol.hacia_arriba(ids[hecho['region']])
         nodo = provincia(propia.id) or propia
+        persona = personas[hecho['persona']] if 'persona' in hecho else None
         return {
             **{campo: hecho[campo] for campo in OBLIGATORIOS},
-            'persona': personas[hecho['persona']]['nombre'] if 'persona' in hecho else None,
+            'persona': persona and persona['nombre'],
+            'corto': persona and nombre_corto(persona),
             'hasta': hecho.get('hasta'),
             'region': propia.codigo,
             'region_nombre': nodo.nombre,

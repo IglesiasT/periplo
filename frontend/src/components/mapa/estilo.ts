@@ -6,7 +6,7 @@ import type { ExpressionSpecification, LayerSpecification, StyleSpecification } 
 import type { FeatureCollection } from 'geojson'
 import { colorEntidad, nombreEntidad } from '../../historia'
 import type { Tema } from '../../tema'
-import { ROMBO_HUECO, ROMBO_LLENO } from './personajes'
+import { ROMBO_HUECO, ROMBO_LLENO, ZOOM_SIN_GRUPOS } from './personajes'
 import type { Epoca } from '../../types'
 
 /**
@@ -170,6 +170,41 @@ const visiblesPorArea = (...umbrales: [number, number][]): ExpressionSpecificati
   ['step', ['zoom'], false, ...umbrales.flatMap(([zoom, area]) => [zoom, ['>=', AREA, area]])] as
     unknown as ExpressionSpecification
 
+const ROMBOS_DE_ESTE_ZOOM: ExpressionSpecification =
+  ['==', ['get', 'zoom'], ['min', ['floor', ['zoom']], ZOOM_SIN_GRUPOS]]
+const TAMANIO_ROMBO: ExpressionSpecification = ['case', ['has', 'abre'], 1.25, 0.9]
+
+/** De quiénes es cada rombo, al lado. MapLibre ubica primero las capas de más arriba, así que van entre las provincias y
+ *  los países: un apellido busca lugar alrededor de "Alemania" y nunca la tapa. Si no entra, queda el rombo solo. */
+function capasNombresDePersonajes(tema: Tema): LayerSpecification[] {
+  return [
+    {
+      id: 'personajes-nombres', type: 'symbol', source: 'personajes', filter: ROMBOS_DE_ESTE_ZOOM,
+      layout: {
+        'text-field': ['get', 'rotulo'], 'text-font': [CURSIVA], 'text-size': 14 * tema.mapa.rotulos.escala,
+        'text-max-width': 12, 'text-padding': 0, 'text-justify': 'auto',
+        'text-variable-anchor': ['left', 'right', 'top', 'bottom', 'top-left', 'top-right', 'bottom-left', 'bottom-right'],
+        'text-radial-offset': 0.85,
+        // Gana lugar el que más tiene para contar.
+        'symbol-sort-key': ['-', ['get', 'cantidad']],
+      },
+      paint: {
+        'text-color': tema.mapa.personaje, 'text-halo-color': tema.mapa.haloRotulo, 'text-halo-width': 1.6,
+        'text-halo-blur': 0.5,
+      },
+    },
+    // Los rombos otra vez, invisibles: les guardan el lugar para que ningún apellido se escriba encima de otro rombo.
+    // Los que se ven van más arriba y no reservan nada, porque ahí les ganarían a los países.
+    {
+      id: 'personajes-reserva', type: 'symbol', source: 'personajes', filter: ROMBOS_DE_ESTE_ZOOM,
+      layout: {
+        'icon-image': ROMBO_HUECO, 'icon-size': TAMANIO_ROMBO, 'icon-allow-overlap': true, 'icon-padding': 0,
+      },
+      paint: { 'icon-opacity': 0 },
+    },
+  ]
+}
+
 function capasRotulos(tema: Tema, { provincias: p }: Umbrales): LayerSpecification[] {
   // Contorno de papel alrededor de las letras: se leen igual sobre la tinta carmín.
   const halo = { 'text-halo-color': tema.mapa.haloRotulo, 'text-halo-width': 1.6, 'text-halo-blur': 0.5 }
@@ -219,6 +254,7 @@ function capasRotulos(tema: Tema, { provincias: p }: Umbrales): LayerSpecificati
         'text-opacity': ['interpolate', ['linear'], ['zoom'], inicio, 0, inicio + FUNDIDO, 1],
       },
     },
+    ...capasNombresDePersonajes(tema),
     // Países al final: se ubican primero y, si chocan con una provincia, gana el país. Se apagan cuando
     // aparecen las provincias: en las lentes de provincias y departamentos, no se ven.
     {
@@ -310,6 +346,8 @@ export function reticula(): FeatureCollection {
 
 export const CAPAS_FOTOS = ['fotos-grupos', 'fotos-punto']
 export const CAPA_PERSONAJES = 'personajes'
+/** Donde el mouse encuentra a un personaje: su rombo o su nombre. */
+export const CAPAS_PERSONAJES = [CAPA_PERSONAJES, 'personajes-nombres']
 
 /** Capas donde buscar la región bajo el mouse, de la más detallada a la menos, según el zoom y la lente. */
 export function capasConsultables(zoom: number, lente: Lente, enEpoca = false): string[] {
@@ -366,11 +404,8 @@ export function crearEstilo(tema: Tema, base: string, lente: Lente = 'automatica
       fotos: {
         type: 'geojson', data: { type: 'FeatureCollection', features: [] }, cluster: true, clusterRadius: 40, clusterMaxZoom: 14,
       },
-      // Los personajes, un punto por lugar. De lejos se juntan; un grupo está lleno si estuve en alguno de sus lugares.
-      personajes: {
-        type: 'geojson', data: { type: 'FeatureCollection', features: [] }, cluster: true, clusterRadius: 18,
-        clusterMaxZoom: 9, clusterProperties: { visitada: ['any', ['get', 'visitada']] },
-      },
+      // Los personajes: los rombos de cada zoom, ya agrupados (ver personajes.ts).
+      personajes: { type: 'geojson', data: { type: 'FeatureCollection', features: [] } },
       ...(tema.mapa.reticula ? { reticula: { type: 'geojson', data: reticula() } } as const : {}),
     },
     layers: [
@@ -466,11 +501,13 @@ export function crearEstilo(tema: Tema, base: string, lente: Lente = 'automatica
 
       {
         id: CAPA_PERSONAJES, type: 'symbol', source: 'personajes',
+        filter: ROMBOS_DE_ESTE_ZOOM,
         layout: {
           'icon-image': ['case', ['get', 'visitada'], ROMBO_LLENO, ROMBO_HUECO],
-          'icon-size': ['case', ['has', 'point_count'], 1.25, 0.9],
+          'icon-size': TAMANIO_ROMBO,
           'icon-allow-overlap': true,
           'icon-ignore-placement': true,
+          'symbol-sort-key': ['get', 'cantidad'],
         },
       },
 

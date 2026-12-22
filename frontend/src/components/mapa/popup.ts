@@ -1,4 +1,4 @@
-import { aniosDeHecho, ETIQUETAS_HECHO } from '../../colecciones'
+import { aniosDeHecho, ETIQUETAS_HECHO, queHicieron } from '../../colecciones'
 import type { Hecho } from '../../types'
 import { escapar } from './fotos'
 
@@ -70,9 +70,28 @@ export function htmlPopupFoto(archivo: string, miniatura: string, detalle: strin
 export function htmlPopupPersonajes(hechos: Hecho[]): string {
   const [{ lugar, region_nombre, visitada }] = hechos
   const filas = hechos.map((h) => `<li><strong>${escapar(h.persona ?? 'Curiosidad')}</strong> · ${aniosDeHecho(h)}`
-    + ` · ${ETIQUETAS_HECHO[h.tipo]}<br>${escapar(h.texto)}</li>`)
+    + ` · ${ETIQUETAS_HECHO[h.tipo]}${h.lugar === lugar ? '' : ` · ${escapar(h.lugar)}`}<br>${escapar(h.texto)}</li>`)
   return `<div class="popup-personajes"><strong>${escapar(lugar)}</strong>`
     + (visitada ? `<br><em>Estuviste en ${escapar(region_nombre)}</em>` : '')
     + `<br><button type="button" class="enlace">Abrir la ficha de ${escapar(region_nombre)}</button>`
     + `<ul>${filas.join('')}</ul></div>`
+}
+
+const PERSONAS_EN_EL_RESUMEN = 5
+
+/** Al pasar el mouse por un rombo: quiénes estuvieron ahí y qué hicieron. Lo demás se lee con un click.
+ *  `grupo`: junta lugares de varias ciudades, y el click acerca. */
+export function htmlPopupResumen(hechos: Hecho[], grupo: boolean): string {
+  const lugares = [...new Set(hechos.map((h) => h.lugar))]
+  const otros = grupo ? lugares.length - 1 : 0
+  const personas = queHicieron(hechos)
+  const resto = personas.length - PERSONAS_EN_EL_RESUMEN
+  return [
+    `<strong>${escapar(lugares[0])}</strong>`
+    + (otros > 0 ? ` y ${otros} ${otros === 1 ? 'lugar' : 'lugares'} más` : ''),
+    ...personas.slice(0, PERSONAS_EN_EL_RESUMEN)
+      .map(({ nombre, que }) => (nombre === null ? que : `${escapar(nombre)} · ${que}`)),
+    ...(resto > 0 ? [`y ${resto} más`] : []),
+    `<em>${grupo ? 'Click para acercarte' : 'Click para leer más'}</em>`,
+  ].join('<br>')
 }

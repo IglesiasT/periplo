@@ -1202,6 +1202,21 @@ textarea {
   vertical-align: -1px;
 }
 
+/* El rombo de un personaje, como en el mapa: el color lo pone el tema. */
+.leyenda-rombo {
+  display: inline-block;
+  width: 7px;
+  height: 7px;
+  margin: 0 8px 0 2px;
+  border: 1.5px solid currentColor;
+  rotate: 45deg;
+  vertical-align: 1px;
+}
+
+.leyenda-rombo.lleno {
+  background: currentColor;
+}
+
 /* Un deseo es tierra sin pintar con contorno índigo, como en el mapa. */
 .leyenda-color.deseo {
   border: 1.5px solid var(--indigo);

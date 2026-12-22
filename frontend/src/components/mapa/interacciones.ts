@@ -6,9 +6,9 @@ import { ETIQUETAS_ESTADO } from '../../etiquetas'
 import { creditoBandera, nombreEntidad } from '../../historia'
 import { provinciaDe } from '../../colecciones'
 import type { Epoca, EstadoRegion, Hecho } from '../../types'
-import { CAPA_PERSONAJES, CAPAS_FOTOS, capasConsultables, type Lente, provinciasComoPaises } from './estilo'
-import { lugarDe } from './personajes'
-import { htmlPopupEntidad, htmlPopupFoto, htmlPopupPersonajes, htmlPopupRegion } from './popup'
+import { CAPAS_FOTOS, CAPAS_PERSONAJES, capasConsultables, type Lente, provinciasComoPaises } from './estilo'
+import { hechosDelRombo } from './personajes'
+import { htmlPopupEntidad, htmlPopupFoto, htmlPopupPersonajes, htmlPopupRegion, htmlPopupResumen } from './popup'
 
 /** Lo que los handlers del mapa necesitan saber de React en el momento de cada evento. */
 export interface EstadoInteracciones {
@@ -43,7 +43,26 @@ export function conectarInteracciones(map: maplibregl.Map, estado: () => EstadoI
 
   // Nombre de la región al pasar el mouse: país, provincia o departamento según el zoom.
   const popup = new maplibregl.Popup({ closeButton: false, closeOnClick: false, offset: 12 })
+  // El de un lugar con personajes, que se abre con un click.
+  const popupPersonajes = new maplibregl.Popup({ offset: 12, maxWidth: '300px' })
+  /** El rombo bajo el mouse (o su nombre) y lo que pasó ahí. */
+  const romboEn = (punto: maplibregl.PointLike) => {
+    const [rombo] = map.queryRenderedFeatures(punto, { layers: CAPAS_PERSONAJES })
+    const hechos = rombo ? hechosDelRombo(String(rombo.properties.lugares), estado().personajes) : []
+    if (!hechos.length) return undefined
+    return { hechos, abre: rombo.properties.abre as number | undefined, donde: [hechos[0].lon, hechos[0].lat] as [number, number] }
+  }
+
   map.on('mousemove', (e) => {
+    // Un rombo va antes que la región de abajo, salvo marcando: ahí el click es de la región.
+    const rombo = estado().alClickearRegion ? undefined : romboEn(e.point)
+    if (rombo) {
+      map.getCanvas().style.cursor = 'pointer'
+      // Con el detalle de un lugar abierto, el resumen lo taparía.
+      if (popupPersonajes.isOpen()) popup.remove()
+      else popup.setLngLat(rombo.donde).setHTML(htmlPopupResumen(rombo.hechos, rombo.abre !== undefined)).addTo(map)
+      return
+    }
     const feature = regionEn(e.point)
     if (!feature) {
       map.getCanvas().style.cursor = ''
@@ -78,8 +97,6 @@ export function conectarInteracciones(map: maplibregl.Map, estado: () => EstadoI
       })
     popup.setLngLat(e.lngLat).setHTML(html).addTo(map)
   })
-  // El de un lugar con personajes, que se abre con un click.
-  const popupPersonajes = new maplibregl.Popup({ offset: 12, maxWidth: '300px' })
   const abrirPersonajes = (hechos: Hecho[], punto: [number, number]) => {
     popup.remove()
     popupPersonajes.setLngLat(punto).setHTML(htmlPopupPersonajes(hechos)).addTo(map)
@@ -88,9 +105,9 @@ export function conectarInteracciones(map: maplibregl.Map, estado: () => EstadoI
       estado().alElegirRegion?.(provinciaDe(hechos[0]))
     })
   }
-  // Un grupo: acercar hasta el zoom en el que se separa.
-  const abrirGrupo = async (source: string, id: number, punto: [number, number]) => {
-    const zoom = await map.getSource<GeoJSONSource>(source)!.getClusterExpansionZoom(id)
+  // Un grupo, de fotos o de lugares: acercar hasta el zoom en el que se separa.
+  const acercarGrupo = (punto: [number, number], zoom: number) => {
+    popup.remove()
     map.easeTo({ center: punto, zoom })
   }
 
@@ -105,15 +122,10 @@ export function conectarInteracciones(map: maplibregl.Map, estado: () => EstadoI
     }
 
     const [foto] = map.queryRenderedFeatures(e.point, { layers: CAPAS_FOTOS })
-    const [personaje] = foto ? [] : map.queryRenderedFeatures(e.point, { layers: [CAPA_PERSONAJES] })
-    if (personaje) {
-      const punto = (personaje.geometry as Point).coordinates as [number, number]
-      if (personaje.properties.cluster_id !== undefined) {
-        await abrirGrupo('personajes', personaje.properties.cluster_id, punto)
-        return
-      }
-      const hechos = estado().personajes?.filter((h) => lugarDe(h) === personaje.properties.lugar) ?? []
-      if (hechos.length) abrirPersonajes(hechos, punto)
+    const rombo = foto ? undefined : romboEn(e.point)
+    if (rombo) {
+      if (rombo.abre !== undefined) acercarGrupo(rombo.donde, rombo.abre)
+      else abrirPersonajes(rombo.hechos, rombo.donde)
       return
     }
     if (!foto) {
@@ -123,7 +135,7 @@ export function conectarInteracciones(map: maplibregl.Map, estado: () => EstadoI
     }
     const punto = (foto.geometry as Point).coordinates as [number, number]
     if (foto.properties.cluster_id !== undefined) {
-      await abrirGrupo('fotos', foto.properties.cluster_id, punto)
+      acercarGrupo(punto, await map.getSource<GeoJSONSource>('fotos')!.getClusterExpansionZoom(foto.properties.cluster_id))
       return
     }
     const { archivo, miniatura, detalle } = foto.properties as Record<string, string>

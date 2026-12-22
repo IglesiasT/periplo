@@ -289,7 +289,7 @@ Todo es rectángulo de esquinas vivas (`border-radius: 0`), incluidos los contro
 - **Filete simple** de 1px, en `borde` para los marcos y en `linea` para separar filas.
 - **Subrayado como campo:** los inputs son una línea de tinta de 1px abajo. El textarea es la excepción: lleva un recuadro en `borde` sobre `campo`.
 
-Las únicas formas curvas son los ornamentos de atlas: la rosa de los vientos, los sellos de lacre de los logros (un anillo con estrella y un arco de avance en carmín) y los círculos de las fotos en el mapa. Los personajes son rombos, para no confundirse con ellas: llenos si estuviste en esa provincia, huecos si no.
+Las únicas formas curvas son los ornamentos de atlas: la rosa de los vientos, los sellos de lacre de los logros (un anillo con estrella y un arco de avance en carmín) y los círculos de las fotos en el mapa. Los personajes son rombos, para no confundirse con ellas: llenos si estuviste en esa provincia, huecos si no, con el apellido al lado en la cursiva del tema.
 
 ## Components
 

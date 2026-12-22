@@ -202,6 +202,8 @@ export type TipoHecho =
 /** Algo que pasó en un lugar, casi siempre a alguien. */
 export interface Hecho {
   persona: string | null
+  /** Cómo se la nombra en el mapa: casi siempre, su apellido. */
+  corto: string | null
   tipo: TipoHecho
   /** Los a. C. van en negativo. */
   desde: number

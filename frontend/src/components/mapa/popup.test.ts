@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import type { Hecho } from '../../types'
-import { htmlPopupEntidad, htmlPopupFoto, htmlPopupPersonajes, htmlPopupRegion } from './popup'
+import { htmlPopupEntidad, htmlPopupFoto, htmlPopupPersonajes, htmlPopupRegion, htmlPopupResumen } from './popup'
 
 const base = { nombre: 'Jujuy', detalle: 'Visitada', marcando: false, tieneFicha: false }
 
@@ -87,5 +87,25 @@ describe('htmlPopupPersonajes', () => {
 
   it('escapa los textos', () => {
     expect(htmlPopupPersonajes([hecho])).not.toContain('<b>')
+  })
+})
+
+describe('htmlPopupResumen', () => {
+  const hecho = (corto: string, lugar = 'Gotinga') => ({ persona: corto, corto, lugar, tipo: 'estudio' }) as Hecho
+
+  it('un lugar: quiénes y qué hicieron', () => {
+    expect(htmlPopupResumen([hecho('Gauss'), hecho('<b>')], false))
+      .toBe('<strong>Gotinga</strong><br>Gauss · estudió<br>&#60;b&#62; · estudió<br><em>Click para leer más</em>')
+  })
+
+  it('un grupo dice cuántos lugares junta, y corta la lista larga', () => {
+    const html = htmlPopupResumen([hecho('A'), ...['B', 'C', 'D', 'E', 'F', 'G'].map((n) => hecho(n, 'Hannover'))], true)
+    expect(html).toContain('</strong> y 1 lugar más')
+    expect(html).toContain('y 2 más<br><em>Click para acercarte</em>')
+  })
+
+  it('los lugares de una misma ciudad se leen como uno solo', () => {
+    const html = htmlPopupResumen([hecho('Gauss'), hecho('Gauss', 'Cementerio Albani')], false)
+    expect(html).toBe('<strong>Gotinga</strong><br>Gauss · estudió<br><em>Click para leer más</em>')
   })
 })

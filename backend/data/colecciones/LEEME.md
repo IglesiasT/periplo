@@ -17,6 +17,7 @@ Para sumar un tema alcanza con un archivo nuevo; para sacarlo, con borrarlo.
 }
 ```
 
+- `personas`: el mapa escribe el apellido junto al rombo, que es la última palabra de `nombre`. Si no alcanza, se agrega `corto`: `{"nombre": "Gabriel García Márquez", "corto": "García Márquez"}`.
 - `persona`: opcional, una de las claves de `personas`. Sin ella, el hecho va bajo "Curiosidades".
 - `tipo`: `nacimiento`, `muerte`, `tumba`, `vivio`, `estudio`, `trabajo`, `obra` o `curiosidad`.
   - Para "te cruzaste con…" no cuentan `obra` ni `curiosidad`: pueden ser de un lugar donde la persona nunca estuvo.

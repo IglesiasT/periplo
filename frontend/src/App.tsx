@@ -227,7 +227,7 @@ export default function App() {
             viaje={viaje} mapa={mapa}
           />
           {/* En un año histórico, el panel de la época ocupa el lugar de la leyenda. */}
-          {!epoca && <Leyenda tema={tema} />}
+          {!epoca && <Leyenda tema={tema} personajes={enMapa && !enRepeticion && hechos.length > 0} />}
         </div>
         {epoca && <EntidadesPisadas epoca={epoca} tramo={tramo} hechos={hechos} />}
         </BarreraDeErrores>
