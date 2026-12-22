@@ -8,6 +8,7 @@ from ..estados import calcular_estados
 from ..geodatos import unir_recuadros
 from ..models import FichaRegion, Marca, Region
 from .fichas import datos_ficha
+from .pedidos import cuerpo
 
 
 @api_view(['GET'])
@@ -65,7 +66,7 @@ def marca(request, codigo):
     if request.method == 'DELETE':
         Marca.objects.filter(region=region).delete()
         return Response(status=204)
-    estado = request.data.get('estado')
+    estado = cuerpo(request).get('estado')
     if estado not in Marca.Estado.values:
         raise ValidationError({'estado': [f'Tiene que ser uno de: {", ".join(Marca.Estado.values)}.']})
     marca, _ = Marca.objects.update_or_create(region=region, defaults={'estado': estado})
@@ -77,7 +78,7 @@ def encuadre(request):
     """{limites: [oeste, sur, este, norte]} que contiene a todas las regiones de {codigos: [...]}.
     Las que no existen se ignoran; si no queda ninguna, `limites` es null. Es POST y no GET porque un logro como el
     Imperio romano pide más de mil provincias, y en la URL no entran."""
-    codigos = request.data.get('codigos', [])
+    codigos = cuerpo(request).get('codigos', [])
     if not isinstance(codigos, list):
         raise ValidationError({'codigos': 'Tiene que ser una lista de códigos.'})
     recuadros = (Region.objects.filter(codigo__in=codigos, encuadre__isnull=False)

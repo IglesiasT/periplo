@@ -1,6 +1,7 @@
 import { aniosDeHecho, ETIQUETAS_HECHO, fuenteComun, type GrupoDeHechos, hechosDeRegion } from '../colecciones'
 import { useColecciones } from '../hooks/consultas'
 import { useColeccionesVisibles } from '../hooks/usePreferenciaPersonajes'
+import ErrorDeCarga from './ErrorDeCarga'
 
 /** Quién pasó por una región, según las colecciones (ver backend/data/colecciones/). Sin nadie, no aparece. */
 export default function PersonajesRegion({ codigo }: { codigo: string }) {
@@ -11,7 +12,7 @@ export default function PersonajesRegion({ codigo }: { codigo: string }) {
   return (
     <section>
       <h3>Quién pasó por acá</h3>
-      {error && <p className="error">No se pudieron cargar los personajes: {error.message}</p>}
+      {error && <ErrorDeCarga que="los personajes" error={error} />}
       {grupos.map((grupo) => <Personaje key={grupo.persona ?? ''} grupo={grupo} codigo={codigo} />)}
     </section>
   )

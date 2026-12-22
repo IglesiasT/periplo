@@ -17,7 +17,7 @@ La regla que defendés está en `CLAUDE.md`: cuando algo falla, se rompe solo es
 
 1. **Qué cambió.** Mirá `git status` y `git diff origin/main...HEAD` (y `git diff` si hay cambios sin commitear), salvo que te pidan revisar todo. Leé los archivos tocados y quién los usa.
 
-2. **Servidores.** Fijate si responden `http://localhost:5173` y `http://localhost:5173/api/estados/`. Si ya están prendidos, usalos, pero comprobá que sean los de esta carpeta: otro worktree puede tener los suyos. Si no, prendé en segundo plano `manage.py runserver 8000 --noreload` (desde `backend/`, con el Python de la `.venv` del proyecto, nunca el global) y `npx vite --strictPort` (desde `frontend/`). Al terminar, apagá solo los que prendiste vos, también el proceso hijo de `npx`.
+2. **Servidores.** Fijate si responden `http://localhost:5173` y `http://localhost:5173/api/estados/`. Si ya están prendidos, usalos, pero comprobá que sean los de esta carpeta: otro worktree puede tener los suyos. Si no, prendé en segundo plano `manage.py runserver 8000 --noreload` (desde `backend/`, con el Python de la `.venv` del proyecto, nunca el global; sin `backend/.env`, con `DJANGO_SECRET_KEY=x DJANGO_DEBUG=True`) y `node node_modules/.bin/vite --strictPort` (desde `frontend/`). Al terminar, apagá solo los que prendiste vos, por su PID.
 
 3. **Los escenarios de siempre**, desde `frontend/`:
 
@@ -34,11 +34,13 @@ La regla que defendés está en `CLAUDE.md`: cuando algo falla, se rompe solo es
    - ¿qué se lee de `localStorage`, de la URL o del hash, y qué pasa si está mal?
    - ¿qué librería puede tirar una excepción acá (MapLibre, Three.js) y qué zona la atrapa?
 
-   Escribilos en un archivo temporal **fuera del repo**, con `export default { nombre: escenario }`, y corrélos con `--escenarios <archivo> <nombre>`. El formato está explicado arriba de `ESCENARIOS`, en `e2e/romper.mjs`.
+   Escribilos en un archivo temporal **fuera del repo**, con `export default { nombre: escenario }`, y corrélos con `--escenarios <archivo> <nombre>`. El formato está explicado arriba de `ESCENARIOS`, en `e2e/romper.mjs`: una respuesta puede tardar (`demora`) o no llegar nunca (`'colgar'`), que es donde aparecen las peores fallas, y `nunca` atrapa lo malo que dura un instante. Corré todos los tuyos en una sola tanda: van varios Chrome a la vez.
 
 5. **Mirá las capturas** con Read, por lo menos las de tus escenarios y las de las fallas: el script no sabe si algo quedó tapado, ilegible o mudo.
 
 6. **Confirmá cada falla** corriéndola otra vez, y buscá en el código la línea que la causa.
+
+Priorizá: como mucho unos 15 minutos de trabajo. Primero lo que cambió; después, lo que más duele si falla. Si te piden revisar todo, elegí las zonas de más riesgo. Lo que quede afuera, decilo en el informe en vez de estirar la corrida.
 
 ## Límites
 

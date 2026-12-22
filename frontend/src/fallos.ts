@@ -3,7 +3,12 @@
 export const SIN_SERVIDOR = 'El servidor de Periplo no responde. Fijate que Django esté prendido.'
 export const SERVIDOR_FALLO = 'El servidor falló al responder. El detalle está en la consola de Django.'
 export const YA_NO_EXISTE = 'Ya no existe: puede ser que se haya borrado en otro lado.'
+export const TARDA_DEMASIADO = 'El servidor tarda demasiado en contestar.'
+export const QUIZAS_SE_GUARDO = `${TARDA_DEMASIADO} Puede que se haya guardado igual: fijate antes de repetirlo.`
 export const RESPUESTA_ILEGIBLE = 'El servidor contestó algo que la app no entiende.'
+
+/** Un error que ya está contado en palabras, para mostrarlo tal cual. */
+export class ErrorContado extends Error {}
 
 /** Un error al dibujar, en palabras, si es uno de los que tienen arreglo conocido; null si es un bug cualquiera. */
 export function explicarFallo(error: Error): string | null {

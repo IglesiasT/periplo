@@ -24,12 +24,13 @@ function guardar(id: string) {
 
 export function ProveedorTema({ children }: { children: ReactNode }) {
   const [id, setId] = useState(() => leerGuardado() ?? TEMA_POR_DEFECTO.id)
-  const tema = TEMAS[id] ?? TEMA_POR_DEFECTO
+  // hasOwn: lo guardado puede ser cualquier texto, también "constructor".
+  const tema = Object.hasOwn(TEMAS, id) ? TEMAS[id] : TEMA_POR_DEFECTO
   // Antes de que el navegador pinte: sin un primer cuadro con los colores de otro tema.
   useLayoutEffect(() => aplicarTema(tema), [tema])
 
   const elegirTema = (nuevo: string) => {
-    if (!TEMAS[nuevo]) return
+    if (!Object.hasOwn(TEMAS, nuevo)) return
     setId(nuevo)
     guardar(nuevo)
   }

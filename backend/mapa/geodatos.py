@@ -1,4 +1,5 @@
 """Utilidades compartidas por los comandos que bajan y preparan datos geográficos."""
+import os
 import shutil
 import subprocess
 import urllib.request
@@ -72,8 +73,17 @@ def descargar(url: str, destino: Path, forzar: bool = False) -> bool:
         return False
     destino.parent.mkdir(parents=True, exist_ok=True)
     req = urllib.request.Request(url, headers={'User-Agent': 'periplo/0.1'})
-    with urllib.request.urlopen(req, timeout=TIEMPO_MAXIMO_RED) as resp, destino.open('wb') as f:
-        shutil.copyfileobj(resp, f)
+    # Con otro nombre hasta que está entero: uno cortado quedaría como si ya se hubiera bajado, y fallaría más adelante.
+    temporal = destino.with_name(destino.name + '.tmp')
+    try:
+        with urllib.request.urlopen(req, timeout=TIEMPO_MAXIMO_RED) as resp, temporal.open('wb') as f:
+            shutil.copyfileobj(resp, f)
+            esperado = resp.headers.get('Content-Length')
+        if esperado and temporal.stat().st_size != int(esperado):
+            raise ErrorGeodatos(f'La descarga de {url} se cortó. Probá de nuevo.')
+        os.replace(temporal, destino)
+    finally:
+        temporal.unlink(missing_ok=True)
     return True
 
 

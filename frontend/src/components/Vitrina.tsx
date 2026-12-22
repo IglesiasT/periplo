@@ -39,7 +39,8 @@ export default function Vitrina({ logros, elegido, onElegir, onVerMapa }: Props)
   const { tema } = useTema()
   const lienzo = useRef<HTMLCanvasElement>(null)
   const escena = useRef<Escena | null>(null)
-  const [sinWebgl, setSinWebgl] = useState(false)
+  // Por qué no se puede ver, si no se puede.
+  const [fallo, setFallo] = useState<string | null>(null)
   // Hasta que compila los shaders y pinta el primer cuadro, el canvas no se ve y queda el aviso.
   const [listo, setListo] = useState(false)
   const ordenados = useMemo(() => ordenarVitrina(logros), [logros])
@@ -69,7 +70,10 @@ export default function Vitrina({ logros, elegido, onElegir, onVerMapa }: Props)
     if (!canvas) return
     let cancelado = false
     setListo(false)
-    setSinWebgl(false)
+    setFallo(null)
+    // La placa de video se cortó: three.js no avisa y queda el fondo liso.
+    const alCortarse = () => setFallo('La vitrina se quedó sin la placa de video. Recargá la página.')
+    canvas.addEventListener('webglcontextlost', alCortarse)
     Promise.all(fuentesDe(tema.vitrina).map((fuente) => document.fonts.load(fuente)))
       .catch(() => undefined)
       .then(() => {
@@ -90,13 +94,13 @@ export default function Vitrina({ logros, elegido, onElegir, onVerMapa }: Props)
           escena.current.enfocar(elegidoActual.current)
           guardarVistos(vistosDe(ordenados))
         } catch (error) {
-          // Casi siempre es que falta WebGL, pero un diorama roto cae acá también: que quede dicho en la consola.
           console.error('La vitrina no se pudo armar:', error)
-          setSinWebgl(true)
+          setFallo(/webgl/i.test(String(error)) ? 'Este navegador no puede armar la vitrina: le falta WebGL.' : 'La vitrina no se pudo armar.')
         }
       })
     return () => {
       cancelado = true
+      canvas.removeEventListener('webglcontextlost', alCortarse)
       escena.current?.destruir()
       escena.current = null
     }
@@ -137,12 +141,12 @@ export default function Vitrina({ logros, elegido, onElegir, onVerMapa }: Props)
   return (
     <section className="vitrina" aria-label="Vitrina de logros" style={{ background: fondo, color: texto }}>
       <canvas ref={lienzo} aria-hidden="true" data-listo={listo || undefined} />
-      {!listo && !sinWebgl && <p className="vitrina-aviso vitrina-armando">Armando la vitrina…</p>}
+      {!listo && !fallo && <p className="vitrina-aviso vitrina-armando">Armando la vitrina…</p>}
       <header className="vitrina-cabecera">
         <h2>Vitrina</h2>
         <p style={{ color: textoTenue }}>{completos} de {logros.length} {tema.voz.completos}</p>
       </header>
-      {sinWebgl && <p className="vitrina-aviso">Este navegador no puede armar la vitrina (le falta WebGL). La lista del panel tiene todo.</p>}
+      {fallo && <p className="vitrina-aviso" role="alert">{fallo} La lista del panel tiene todo.</p>}
       {!logro && (
         <div className="vitrina-acciones">
           <button type="button" className="chip" onClick={onVerMapa}>Ver en el mapa</button>

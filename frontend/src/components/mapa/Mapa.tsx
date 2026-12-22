@@ -94,6 +94,8 @@ export default function Mapa({
   const [listo, setListo] = useState(false)
   // Faltó un GeoJSON: MapLibre termina de cargar igual, con esa capa vacía, y no se entendería por qué.
   const [sinFronteras, setSinFronteras] = useState(false)
+  // La placa de video se cortó (la máquina se durmió, el driver se reinició): MapLibre se rearma solo si vuelve.
+  const [sinPlaca, setSinPlaca] = useState(false)
   // El mismo mapa que `cargado`, como estado: la rosa de los vientos lo necesita para escuchar el giro.
   const [mapaCargado, setMapaCargado] = useState<maplibregl.Map | null>(null)
   // El mapa que terminó de cargar. Si el tema cambia, el efecto que crea el mapa arma otro en el mismo
@@ -127,6 +129,9 @@ export default function Mapa({
       console.error('MapLibre:', evento.error)
       if ((SOURCES as readonly string[]).includes((evento as { sourceId?: string }).sourceId ?? '')) setSinFronteras(true)
     })
+    // Borrar un mapa también corta su placa: ese no se avisa.
+    map.on('webglcontextlost', () => { if (mapRef.current === map) setSinPlaca(true) })
+    map.on('webglcontextrestored', () => setSinPlaca(false))
     // Para el recorrido automático (e2e/recorrido.mjs): en el build de producción no existe.
     if (import.meta.env.DEV) window.__mapaPeriplo = map
     map.on('load', () => {
@@ -139,12 +144,13 @@ export default function Mapa({
 
     return () => {
       window.removeEventListener('popstate', alNavegar)
-      map.remove()
       mapRef.current = null
+      map.remove()
       cargado.current = null
       setMapaCargado(null)
       setListo(false)
       setSinFronteras(false)
+      setSinPlaca(false)
     }
     // El estilo se arma con el tema: si cambia, se crea otro mapa.
   }, [tema])
@@ -255,9 +261,12 @@ export default function Mapa({
       {/* Los GeoJSON pesan varios MB: mientras bajan, el mapa no queda vacío y mudo. Al cambiar de tema tapa el mapa
           viejo de golpe y, cuando el nuevo está listo, se desvanece en lugar de cortarse. */}
       <div className={listo ? 'cargando listo' : 'cargando'} aria-hidden={listo}>{tema.voz.cargando}</div>
-      {sinFronteras && (
+      {(sinFronteras || sinPlaca) && (
         <div className="fallo fallo-aviso" role="alert">
-          <span>No se pudieron cargar las fronteras: el mapa está incompleto.</span>
+          <span>
+            {sinPlaca ? 'El mapa se quedó sin la placa de video. Si no vuelve solo, recargá la página.'
+              : 'No se pudieron cargar las fronteras: el mapa está incompleto.'}
+          </span>
           <button type="button" onClick={() => window.location.reload()}>Recargar</button>
         </div>
       )}

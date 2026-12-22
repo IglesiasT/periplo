@@ -1,10 +1,11 @@
 import * as maplibregl from 'maplibre-gl'
 import type { GeoJSONSource } from 'maplibre-gl'
+import { ErrorContado } from '../../fallos'
 import type { Resaltadas } from '../../resaltado'
 import type { Tema } from '../../tema'
 import type { Epoca, EstadosRegiones, Foto } from '../../types'
 import { aplicarCapas, aplicarEpoca, aplicarFeatureState } from './aplicar'
-import { crearEstilo, type Lente, lenteSinFundido } from './estilo'
+import { crearEstilo, type Lente, lenteSinFundido, SOURCES } from './estilo'
 import { fotosComoGeoJSON } from './fotos'
 
 /** Dónde mira el mapa exportado: una posición, o un recuadro [oeste, sur, este, norte] que tiene que entrar entero. */
@@ -34,7 +35,7 @@ const ESPERA_MAXIMA_MS = 20000
  * pantalla y puede tener otra proporción. Es descartable, así que puede guardar el buffer de dibujo (en el mapa
  * de la pantalla le costaría rendimiento a cada cuadro).
  */
-export function rendirMapa(pedido: PedidoMapa): Promise<HTMLCanvasElement> {
+export async function rendirMapa(pedido: PedidoMapa): Promise<HTMLCanvasElement> {
   const { tema, lente, estados, resaltadas, epoca, fotos, destino, ancho, alto, densidad } = pedido
   const contenedor = document.createElement('div')
   Object.assign(contenedor.style, {
@@ -42,17 +43,23 @@ export function rendirMapa(pedido: PedidoMapa): Promise<HTMLCanvasElement> {
   })
   document.body.appendChild(contenedor)
 
-  const map = new maplibregl.Map({
-    container: contenedor,
-    style: crearEstilo(tema, window.location.href, lente, Boolean(epoca)),
-    pixelRatio: densidad,
-    interactive: false,
-    attributionControl: false,
-    fadeDuration: 0,
-    renderWorldCopies: false,
-    canvasContextAttributes: { preserveDrawingBuffer: true },
-    ...('limites' in destino ? {} : destino),
-  })
+  let map: maplibregl.Map
+  try {
+    map = new maplibregl.Map({
+      container: contenedor,
+      style: crearEstilo(tema, window.location.href, lente, Boolean(epoca)),
+      pixelRatio: densidad,
+      interactive: false,
+      attributionControl: false,
+      fadeDuration: 0,
+      renderWorldCopies: false,
+      canvasContextAttributes: { preserveDrawingBuffer: true },
+      ...('limites' in destino ? {} : destino),
+    })
+  } catch (error) {
+    contenedor.remove()
+    throw error
+  }
 
   const limpiar = () => {
     map.remove()
@@ -60,13 +67,25 @@ export function rendirMapa(pedido: PedidoMapa): Promise<HTMLCanvasElement> {
   }
 
   return new Promise<HTMLCanvasElement>((resolver, rechazar) => {
-    const reloj = setTimeout(() => {
+    let termino = false
+    const fallar = (motivo: string) => {
+      if (termino) return
+      termino = true
+      clearTimeout(reloj)
       limpiar()
-      rechazar(new Error('El mapa tardó demasiado en dibujarse.'))
-    }, ESPERA_MAXIMA_MS)
-    map.on('error', (evento) => console.warn('Mapa de la lámina:', evento.error))
+      rechazar(new ErrorContado(motivo))
+    }
+    const reloj = setTimeout(() => fallar('El mapa tardó demasiado en dibujarse. Probá de nuevo.'), ESPERA_MAXIMA_MS)
+    map.on('error', (evento) => {
+      console.warn('Mapa de la lámina:', evento.error)
+      // MapLibre sigue igual, con esa capa vacía: saldría una lámina de puro mar.
+      if ((SOURCES as readonly string[]).includes((evento as { sourceId?: string }).sourceId ?? '')) {
+        fallar('No se pudieron cargar las fronteras, y la imagen saldría incompleta. Probá de nuevo.')
+      }
+    })
 
     map.once('load', () => {
+      if (termino) return
       for (const [codigo, estado] of Object.entries(estados)) aplicarFeatureState(map, codigo, { estado })
       for (const [codigo, resaltado] of resaltadas) aplicarFeatureState(map, codigo, { resaltada: resaltado })
       map.getSource<GeoJSONSource>('fotos')?.setData(fotosComoGeoJSON(fotos))
@@ -82,6 +101,8 @@ export function rendirMapa(pedido: PedidoMapa): Promise<HTMLCanvasElement> {
       aplicarEpoca(map, epoca, tema)
       // `idle`: no queda nada por cargar ni por dibujar, ni siquiera los rótulos.
       map.once('idle', () => {
+        if (termino) return
+        termino = true
         clearTimeout(reloj)
         const copia = document.createElement('canvas')
         copia.width = map.getCanvas().width

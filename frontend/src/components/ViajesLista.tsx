@@ -5,6 +5,7 @@ import { agruparViajes, paisesDeViaje } from '../diario'
 import { mesCorto } from '../fechas'
 import { useMarcas, useVisitasSueltas } from '../hooks/consultas'
 import type { Viaje } from '../types'
+import ErrorDeCarga from './ErrorDeCarga'
 
 // Más banderas que estas no entran en el renglón: el resto se cuenta.
 const BANDERAS_A_LA_VISTA = 4
@@ -65,7 +66,7 @@ export default function ViajesLista({
       {aviso && <p className="aviso-accion">{aviso}</p>}
 
       {cargando && <p className="vacio">Cargando…</p>}
-      {error && <p className="error">No se pudieron cargar los viajes: {error.message}</p>}
+      {error && <ErrorDeCarga que="los viajes" error={error} />}
 
       {anios.map(({ anio, viajes: delAnio }) => (
         <section key={anio ?? 'sin-fecha'} className="anio-viajes">
@@ -127,7 +128,8 @@ function LineaDeViajes({ viajes, onElegir }: { viajes: Viaje[]; onElegir: (id: n
 
 /** Lo que marqué a mano en el mapa, sin viaje: correcciones y donde viví. */
 function MarcadoAMano({ onElegir }: { onElegir: (codigo: string) => void }) {
-  const { data } = useMarcas()
+  const { data, error } = useMarcas()
+  if (error) return <ErrorDeCarga que="lo marcado a mano" error={error} />
   if (!data?.length) return null
   return (
     <section>
@@ -152,7 +154,8 @@ function MarcadoAMano({ onElegir }: { onElegir: (codigo: string) => void }) {
 
 /** Lo visitado que no cuelga de ningún viaje (los Lugares de Notion sin destino): pinta el mapa igual. */
 function LugaresSueltos({ onElegir }: { onElegir: (codigo: string) => void }) {
-  const { data } = useVisitasSueltas()
+  const { data, error } = useVisitasSueltas()
+  if (error) return <ErrorDeCarga que="los lugares sueltos" error={error} />
   if (!data?.length) return null
   const ordenadas = [...data].sort((a, b) => a.region_nombre.localeCompare(b.region_nombre, 'es'))
   return (

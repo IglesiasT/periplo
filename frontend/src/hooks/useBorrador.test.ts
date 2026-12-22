@@ -58,7 +58,7 @@ describe('esBorradorDeViaje', () => {
   })
 
   it('rechaza lo que rompería el formulario', () => {
-    for (const malo of [null, 'NOA', [], { fecha_inicio: 20240101 }, { nombre: null }, { estado: 'volando' }]) {
+    for (const malo of [null, 'NOA', [], { fecha_inicio: 20240101 }, { fecha_inicio: 'abc' }, { nombre: null }, { estado: 'volando' }]) {
       expect(esBorradorDeViaje(malo)).toBe(false)
     }
   })

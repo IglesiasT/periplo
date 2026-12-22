@@ -33,12 +33,14 @@ export type BorradorDeViaje = Partial<DatosViaje> & { antes?: Partial<DatosViaje
 const esObjeto = (valor: unknown): valor is Record<string, unknown> =>
   typeof valor === 'object' && valor !== null && !Array.isArray(valor)
 
+const FECHA_ISO = /^\d{4}-\d{2}-\d{2}$/
+
 /** Puede faltar algún campo (el formulario pone lo guardado), no estar mal. */
 export function esBorradorDeViaje(valor: unknown): valor is BorradorDeViaje {
   if (!esObjeto(valor)) return false
   const { nombre = '', estado = 'hecho', fecha_inicio = null, fecha_fin = null, notas = '', antes = {} } = valor
   return esTexto(nombre) && esTexto(notas) && esTexto(estado) && Object.hasOwn(ETIQUETAS_ESTADO_VIAJE, estado)
-    && [fecha_inicio, fecha_fin].every((fecha) => fecha === null || esTexto(fecha)) && esObjeto(antes)
+    && [fecha_inicio, fecha_fin].every((fecha) => fecha === null || (esTexto(fecha) && FECHA_ISO.test(fecha))) && esObjeto(antes)
 }
 
 // Lo mismo que hay en localStorage, pero vivo: sirve aunque el navegador no deje guardar, y lo que termina después de
@@ -59,6 +61,9 @@ export function escribirBorrador<T>(clave: string, valor: T | null) {
   }
   for (const oyente of oyentes) oyente()
 }
+
+/** Falso si el navegador no lo pudo guardar (lleno, bloqueado): vive hasta que se cierre la página. */
+export const borradorASalvo = (clave: string) => !sinGuardar.has(clave)
 
 const iguales = (a: unknown, b: unknown) => JSON.stringify(a) === JSON.stringify(b)
 

@@ -12,15 +12,7 @@ from ..fotos import ErrorFoto, leer_foto
 from ..models import Foto, Region, Viaje, Visita
 from ..serializers import AVISO_NOTION, FotoSerializer, ViajeSerializer, VisitaSerializer
 from ..ubicacion import SinDatosGeograficos, ubicador_compartido
-
-
-def id_de_viaje(valor: str) -> int:
-    """El id de un viaje que llega como texto: si no es un número, es un 400 y no un 500."""
-    try:
-        return int(valor)
-    except ValueError as e:
-        raise ValidationError({'viaje': ['Tiene que ser un número.']}) from e
-
+from .pedidos import id_de_viaje
 
 logger = logging.getLogger(__name__)
 

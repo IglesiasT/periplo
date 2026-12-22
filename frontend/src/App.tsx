@@ -45,7 +45,9 @@ export default function App() {
   const [marcando, setMarcando] = useState(false)
   // La repetición de mi mapa no va a la URL: es algo que se mira de paso, como una animación.
   const [paradaElegida, setParadaRepeticion] = useState<ParadaRepeticion>(null)
-  const paradaRepeticion = repeticion.data ? paradaVigente(repeticion.data, paradaElegida) : null
+  // Un año y la repetición no se mezclan. Desde los botones ya se apagan entre sí; esto es por Atrás y Adelante.
+  if (anio !== null && paradaElegida !== null) setParadaRepeticion(null)
+  const paradaRepeticion = repeticion.data && anio === null ? paradaVigente(repeticion.data, paradaElegida) : null
   const enRepeticion = paradaRepeticion !== null
   const [aviso, setAviso] = useState<string | null>(null)
   const [mapa, setMapa] = useState<maplibregl.Map | null>(null)
@@ -132,6 +134,7 @@ export default function App() {
         viajes={viajes.data}
         fotos={fotos.data}
         logros={logros.data}
+        errorLogros={logros.error}
         cargando={viajes.isPending}
         error={viajes.error}
         seleccion={seleccion}
@@ -143,7 +146,11 @@ export default function App() {
         plegado={panelPlegado}
         onPlegar={setPanelPlegado}
       />
-      <BarreraDeErrores zona="el mapa">
+      {/* Con un año en la URL, recargar volvería al mismo: la salida lo saca. */}
+      <BarreraDeErrores
+        zona="el mapa"
+        salida={anio === null ? undefined : { texto: 'Volver a hoy', alSalir: () => cambiar({ anio: null }, 'reemplazar') }}
+      >
       <Mapa
         tema={tema}
         panelPlegado={panelPlegado}

@@ -3,6 +3,7 @@ import { contarCruces, crucesDe } from '../colecciones'
 import { useEstadisticas } from '../hooks/consultas'
 import { useContador } from '../hooks/useContador'
 import { useColeccionesVisibles } from '../hooks/usePreferenciaPersonajes'
+import ErrorDeCarga from './ErrorDeCarga'
 
 const proporcion = (visitados: number, total: number) => (total ? (100 * visitados) / total : 0)
 
@@ -14,8 +15,8 @@ export default function Estadisticas() {
   const cruces = crucesDe(useColeccionesVisibles())
   const [todosLosPaises, setTodosLosPaises] = useState(false)
 
-  if (error) return <p className="error">No se pudieron cargar las estadísticas.</p>
-  if (!data) return null
+  if (error) return <ErrorDeCarga que="los números" error={error} />
+  if (!data) return <p className="vacio">Cargando…</p>
 
   const paises = todosLosPaises ? data.paises : data.paises.slice(0, PAISES_A_LA_VISTA)
   const ocultos = data.paises.length - PAISES_A_LA_VISTA

@@ -156,6 +156,7 @@ try {
   const viaje = viajes?.find((v) => v.visitas.length > 0)
   if (!viaje) {
     console.log('omitido el resto: la base no tiene viajes con regiones')
+    chrome.kill()
     process.exit(0)
   }
   const regiones = viaje.visitas.map((v) => v.region)
