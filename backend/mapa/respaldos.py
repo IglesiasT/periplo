@@ -3,15 +3,16 @@ Respaldos en .zip de lo que no se puede regenerar: viajes, visitas, marcas, fich
 histórica no van: salen de los comandos de datos. Las regiones se guardan por código, no por id: sirve aunque se
 vuelvan a cargar.
 
-Además de `manage.py respaldar`, el servidor hace uno solo al arrancar si el último es viejo (ver apps.py), y
-sincronizar_notion hace otro antes de escribir. Esos llevan otro nombre y son los únicos que se borran para hacer lugar:
-un respaldo hecho a mano no se toca nunca.
+Además de `manage.py respaldar`, el servidor hace uno solo si el último es viejo, al arrancar y mientras siga prendido
+(ver apps.py), y sincronizar_notion hace otro antes de escribir. Esos llevan otro nombre y son los únicos que se borran
+para hacer lugar: un respaldo hecho a mano no se toca nunca.
 """
 import io
 import itertools
 import json
 import logging
 import os
+import threading
 import time
 import zipfile
 from datetime import datetime
@@ -32,6 +33,8 @@ PREFIJO_AUTOMATICO = 'periplo-auto-'
 PREFIJO_NOTION = 'periplo-notion-'  # los que hace sincronizar_notion antes de escribir
 DIAS_NOTION_A_CONSERVAR = 3
 SEGUNDOS_POR_DIA = 86400
+# Mirar si hace falta cuesta nada. Más seguido que un día, porque con la compu suspendida la espera puede no correr.
+SEGUNDOS_ENTRE_CONTROLES = 6 * 3600
 
 
 def crear_respaldo(destino: Path, prefijo: str = PREFIJO_MANUAL, ahora: datetime | None = None) -> tuple[Path, int]:
@@ -110,7 +113,7 @@ def podar_notion(destino: Path, dias: int = DIAS_NOTION_A_CONSERVAR):
 
 
 def respaldar_si_hace_falta() -> Path | None:
-    """Lo que hace el servidor al arrancar. Devuelve la ruta del respaldo, si hizo uno."""
+    """Lo que hace el servidor cada tanto (ver vigilar). Devuelve la ruta del respaldo, si hizo uno."""
     destino = Path(settings.RESPALDOS_DIR)
     if not hace_falta(destino, settings.RESPALDO_CADA_DIAS):
         return None
@@ -126,12 +129,21 @@ def respaldar_antes_de_notion() -> Path:
     return ruta
 
 
-def al_arrancar():
-    """Corre en un hilo aparte: un respaldo que falla (disco lleno, una carpeta que ya no está) se avisa en la
-    consola, pero no puede impedir que la app arranque."""
+def intentar():
+    """Un respaldo que falla (disco lleno, una carpeta que ya no está) se avisa en la consola, pero no puede impedir que
+    la app ande."""
     try:
         respaldar_si_hace_falta()
     except Exception:
         logger.exception('No se pudo hacer el respaldo automático.')
     finally:
         connection.close()
+
+
+def vigilar(parar: threading.Event | None = None):
+    """Corre en un hilo aparte mientras el servidor esté prendido (ver apps.py), aunque sea por semanas."""
+    parar = parar or threading.Event()
+    while True:
+        intentar()
+        if parar.wait(SEGUNDOS_ENTRE_CONTROLES):
+            return

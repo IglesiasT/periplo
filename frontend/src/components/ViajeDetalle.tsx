@@ -32,6 +32,7 @@ export default function ViajeDetalle({ viaje, fotos, onVolver, marcando, onCambi
       {marcando && (
         <p className="aviso">
           Hacé click en una región. Cada click avanza: visitada → deseo → sin marcar.
+          Si ya figuraba como visitada, te pregunta antes.
           Marca el nivel que estás viendo: país, provincia o departamento.
         </p>
       )}

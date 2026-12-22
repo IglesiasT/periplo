@@ -1,3 +1,4 @@
+import type { Aviso } from './conflictos'
 import type { DatosVisita, Visita } from './types'
 
 /** Qué hacer al clickear una región en modo edición. */
@@ -22,4 +23,18 @@ export function siguientePaso(viajeId: number, visitas: Visita[], codigo: string
   return visita.realizada
     ? { tipo: 'actualizar', id: visita.id, datos: { realizada: false } }
     : { tipo: 'borrar', id: visita.id }
+}
+
+/**
+ * Qué preguntar antes de dar ese paso, o null si no se pierde nada. Bajar a deseo un lugar visitado pierde que se fue en
+ * ese viaje. Lo marcado recién (`recien`) no pregunta: para dejar un deseo hay que pasar por visitada.
+ */
+export function avisoDePaso(viaje: string, visitas: Visita[], accion: Accion, recien: boolean): Aviso | null {
+  if (accion.tipo !== 'actualizar' || accion.datos.realizada !== false || recien) return null
+  const nombre = visitas.find((v) => v.id === accion.id)?.region_nombre ?? 'Esta región'
+  return {
+    titulo: `¿Pasar ${nombre} a deseo?`,
+    mensaje: `Se pierde que fuiste ahí en "${viaje}". Un click más la quita del viaje.`,
+    aceptar: 'Pasar a deseo',
+  }
 }

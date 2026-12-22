@@ -18,4 +18,4 @@ class MapaConfig(AppConfig):
 
         # Solo en el proceso que atiende de `runserver`, no en cada `manage.py` ni en los tests.
         if os.environ.get('RUN_MAIN') == 'true':
-            threading.Thread(target=respaldos.al_arrancar, daemon=True).start()
+            threading.Thread(target=respaldos.vigilar, daemon=True).start()

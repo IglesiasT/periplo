@@ -71,7 +71,7 @@ Lo que se pinta sale de dos fuentes que pueden no coincidir: las **visitas** (de
 4. **Agregar no pregunta; pisar o perder algo, sí**, con el modal del tema (`components/Confirmacion.tsx`, nunca `window.confirm`):
    - una marca que esconde lo que dicen las visitas (deseo o "no fui" sobre algo visitado);
    - sacar una marca que cambia lo que se ve, o sacar o cambiar un hogar;
-   - quitar una visita realizada de un viaje, borrar un viaje, una foto o una ficha.
+   - quitar una visita realizada de un viaje o bajarla a deseo marcando en el mapa (salvo la que se acaba de marcar), borrar un viaje, una foto o una ficha.
 5. **Las dos fuentes siempre se ven**: la ficha muestra qué dicen las visitas cuando no coinciden con la marca, y `sincronizar_notion` lista al final las marcas que contradicen lo que trajo.
 
 ### Fase 3
@@ -143,7 +143,7 @@ Lo que se pinta sale de dos fuentes que pueden no coincidir: las **visitas** (de
    - Lo que no se guardó todavía (fichas, formularios de viaje) queda en el navegador: `hooks/useBorrador.ts`. Al guardar, el borrador se va solo si no se siguió escribiendo (`soltarBorrador`), y descartarlo pregunta.
    - Lo que se guarda no pisa lo que no se vio: el formulario manda solo lo que cambió, con lo que decía al empezar (`antes`); si ya no dice eso, la API contesta 409 (`mapa/conflictos.py`) y la app pregunta.
    - Un guardado que falla se avisa siempre, aunque ya se esté en otra pantalla: cada mutación dice en `meta.que` qué era (`main.tsx`, `avisos.ts`).
-   - `manage.py respaldar` guarda viajes, visitas, marcas, fichas y fotos en un `.zip`. El servidor hace uno solo al arrancar si el último tiene más de 7 días (`mapa/respaldos.py`), en `RESPALDOS_DIR`. `manage.py restaurar` vuelve a uno: reemplaza el diario entero, y con el diario en uso pide `--reemplazar` y respalda antes.
+   - `manage.py respaldar` guarda viajes, visitas, marcas, fichas y fotos en un `.zip`. El servidor hace uno solo si el último tiene más de 7 días: lo mira al arrancar y cada 6 horas (`mapa/respaldos.py`), en `RESPALDOS_DIR`. `manage.py restaurar` vuelve a uno: reemplaza el diario entero, y con el diario en uso pide `--reemplazar` y respalda antes.
    - Todo lo que borra o pisa se prueba en `mapa/tests/test_perdidas.py`, con la fuente vacía, cortada o fallando a la mitad. Un modelo o un campo nuevo que se escribe a mano se suma a `respaldos.MODELOS` y a `DiarioDePrueba` (`mapa/tests/diario.py`).
 5. Exportar el mapa como imagen, para compartirlo: el botón Exportar arma una "lámina" PNG (`components/Exportar.tsx`).
    - El mapa se rinde en un MapLibre aparte, fuera de pantalla (`mapa/rendir.ts`), y se compone en un canvas 2D con marco, título, cifras, leyenda y atribución (`src/lamina/`). Todo color y toda fuente salen del tema, como en el resto.

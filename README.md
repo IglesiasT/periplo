@@ -150,7 +150,7 @@ Vite reenvía las llamadas a `/api` hacia Django (ver `frontend/vite.config.ts`)
 ## Respaldos
 
 Las fichas, las fotos, las marcas y las visitas cargadas a mano viven solo en `db.sqlite3` y `media/`, que no están en git.
-El servidor las guarda solo en un `.zip` al arrancar, si el último respaldo tiene más de 7 días, y conserva los últimos 8 automáticos, más uno viejo si lleva algo que esos ya no tienen (los hechos a mano no se borran nunca). Las regiones y la capa histórica no van: salen de los comandos de datos.
+El servidor las guarda solo en un `.zip` si el último respaldo tiene más de 7 días (lo mira al arrancar y cada 6 horas mientras siga prendido), y conserva los últimos 8 automáticos, más uno viejo si lleva algo que esos ya no tienen (los hechos a mano no se borran nunca). Las regiones y la capa histórica no van: salen de los comandos de datos.
 
 Por defecto quedan en `backend/respaldos/`, en el mismo disco. Para que sobrevivan a una rotura, apuntá `RESPALDOS_DIR` en `backend/.env` a otro disco o a una carpeta sincronizada.
 
