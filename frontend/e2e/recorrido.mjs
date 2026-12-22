@@ -98,7 +98,8 @@ try {
   const mapaQuieto = async () => {
     await hasta("performance.getEntriesByType('resource').some((r) => r.name.includes('/api/encuadre/') && r.responseEnd > 0)", 10000)
     await espera(100)
-    return hasta('!window.__mapaPeriplo.isMoving() && window.__mapaPeriplo.loaded()', 15000)
+    // No loaded(): mientras el viaje elegido respira casi siempre da que no, porque queda algo por animar.
+    return hasta('!window.__mapaPeriplo.isMoving() && window.__mapaPeriplo.areTilesLoaded()', 15000)
   }
   const clickEnBoton = (texto) => evaluar(`(() => {
     const boton = [...document.querySelectorAll('.panel button')].find((b) => b.textContent.includes(${JSON.stringify(texto)}))
@@ -306,7 +307,8 @@ try {
   comprobar('el chip los prende en el mapa', await hasta("window.__mapaPeriplo.queryRenderedFeatures({ layers: ['personajes'] }).length > 3", 5000))
   comprobar('y cuenta con quiénes me crucé', await evaluar("/Te cruzaste con \\d+ de \\d+/.test(document.querySelector('.personajes-tarjeta').textContent)"))
   await evaluar("document.querySelector('.personajes-chip').open = false; window.__mapaPeriplo.jumpTo({ center: [9.936, 51.534], zoom: 11 })")
-  await hasta("window.__mapaPeriplo.loaded() && window.__mapaPeriplo.queryRenderedFeatures({ layers: ['personajes'] }).length > 0", 10000)
+  // El rombo, ahí donde se va a clickear: recién movido, el mapa todavía puede devolver los de la vista anterior.
+  await hasta("window.__mapaPeriplo.loaded() && window.__mapaPeriplo.queryRenderedFeatures(window.__mapaPeriplo.project([9.936, 51.534]), { layers: ['personajes'] }).some((f) => f.properties.lugar)", 10000)
   const gotinga = await evaluar(`(() => {
     const { x, y } = window.__mapaPeriplo.project([9.936, 51.534])
     const caja = window.__mapaPeriplo.getCanvas().getBoundingClientRect()
