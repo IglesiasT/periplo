@@ -15,6 +15,12 @@
     },
     "cayley": {
       "nombre": "Arthur Cayley"
+    },
+    "newton": {
+      "nombre": "Isaac Newton"
+    },
+    "lagrange": {
+      "nombre": "Joseph-Louis Lagrange"
     }
   },
   "hechos": [
@@ -500,6 +506,217 @@
       "texto": "Acá está enterrado Cayley. Pintaba acuarelas, y a veces eso le servía para hacer diagramas matemáticos.",
       "fuente": "https://en.wikipedia.org/wiki/Arthur_Cayley",
       "region": "GB-CAM"
+    },
+    {
+      "persona": "newton",
+      "tipo": "nacimiento",
+      "desde": 1643,
+      "lugar": "Woolsthorpe-by-Colsterworth",
+      "lat": 52.81,
+      "lon": -0.629,
+      "texto": "Acá nació Newton, parece que prematuro, y tan chiquito que nadie creía que fuera a vivir mucho.",
+      "fuente": "https://es.wikipedia.org/wiki/Isaac_Newton",
+      "region": "GB-LIN"
+    },
+    {
+      "persona": "newton",
+      "tipo": "curiosidad",
+      "desde": 1659,
+      "lugar": "Grantham",
+      "lat": 52.918,
+      "lon": -0.638,
+      "texto": "Se compró un cuaderno por dos peniques y medio y anotó cómo cazar pájaros y hacer tintas de colores.",
+      "fuente": "https://es.wikipedia.org/wiki/Isaac_Newton",
+      "region": "GB-LIN"
+    },
+    {
+      "persona": "newton",
+      "tipo": "curiosidad",
+      "desde": 1663,
+      "lugar": "Cambridge",
+      "lat": 52.208,
+      "lon": 0.122,
+      "texto": "Faltaba a clase: lo que le interesaba era la biblioteca. Ese año leyó la Geometría de Descartes.",
+      "fuente": "https://es.wikipedia.org/wiki/Isaac_Newton",
+      "region": "GB-CAM"
+    },
+    {
+      "persona": "newton",
+      "tipo": "trabajo",
+      "desde": 1669,
+      "hasta": 1696,
+      "lugar": "Cambridge",
+      "lat": 52.208,
+      "lon": 0.122,
+      "texto": "Se quedó con la cátedra de Isaac Barrow, el profesor que le pedía ayuda con los problemas de matemática.",
+      "fuente": "https://es.wikipedia.org/wiki/Isaac_Newton",
+      "region": "GB-CAM"
+    },
+    {
+      "persona": "newton",
+      "tipo": "obra",
+      "desde": 1669,
+      "lugar": "Trinity College, Cambridge",
+      "lat": 52.207,
+      "lon": 0.115,
+      "texto": "Le mandó a John Collins el manuscrito que abre su cálculo. Después se peleó con Leibniz por la autoría.",
+      "fuente": "https://es.wikipedia.org/wiki/Isaac_Newton",
+      "region": "GB-CAM"
+    },
+    {
+      "persona": "newton",
+      "tipo": "curiosidad",
+      "desde": 1669,
+      "lugar": "Cambridge",
+      "lat": 52.208,
+      "lon": 0.122,
+      "texto": "El mismo año en que lo nombraron profesor escribió dos trabajos de alquimia, que entonces era ilegal.",
+      "fuente": "https://es.wikipedia.org/wiki/Isaac_Newton",
+      "region": "GB-CAM"
+    },
+    {
+      "persona": "newton",
+      "tipo": "curiosidad",
+      "desde": 1687,
+      "lugar": "Cambridge",
+      "lat": 52.208,
+      "lon": 0.122,
+      "texto": "Defendió a la universidad del rey Jacobo II, que la quería volver católica. Eso le valió una banca en el Parlamento.",
+      "fuente": "https://es.wikipedia.org/wiki/Isaac_Newton",
+      "region": "GB-CAM"
+    },
+    {
+      "persona": "newton",
+      "tipo": "trabajo",
+      "desde": 1696,
+      "lugar": "Londres",
+      "lat": 51.507,
+      "lon": -0.128,
+      "texto": "Dejó la cátedra para dirigir la Casa de la Moneda, y desde ahí mandó falsificadores a la horca.",
+      "fuente": "https://es.wikipedia.org/wiki/Isaac_Newton",
+      "region": "GB-WSM"
+    },
+    {
+      "persona": "newton",
+      "tipo": "muerte",
+      "desde": 1727,
+      "lugar": "Londres",
+      "lat": 51.507,
+      "lon": -0.128,
+      "texto": "Acá murió Newton, de noche, por un cólico renal y después de delirar muchas horas.",
+      "fuente": "https://es.wikipedia.org/wiki/Isaac_Newton",
+      "region": "GB-WSM"
+    },
+    {
+      "persona": "newton",
+      "tipo": "tumba",
+      "desde": 1727,
+      "lugar": "Abadía de Westminster, Londres",
+      "lat": 51.499,
+      "lon": -0.127,
+      "texto": "Está enterrado en esta abadía, junto a otros ingleses.",
+      "fuente": "https://es.wikipedia.org/wiki/Isaac_Newton",
+      "region": "GB-WSM"
+    },
+    {
+      "persona": "lagrange",
+      "tipo": "nacimiento",
+      "desde": 1736,
+      "lugar": "Turín",
+      "lat": 45.079,
+      "lon": 7.676,
+      "texto": "Acá nació Lagrange, con el nombre de Giuseppe Lodovico Lagrangia.",
+      "fuente": "https://es.wikipedia.org/wiki/Joseph-Louis_Lagrange",
+      "region": "IT-TO"
+    },
+    {
+      "persona": "lagrange",
+      "tipo": "curiosidad",
+      "desde": 1758,
+      "lugar": "Turín",
+      "lat": 45.079,
+      "lon": 7.676,
+      "texto": "Con sus alumnos fundó la futura academia de ciencias. En el primer tomo de sus registros le marcó un error a Newton.",
+      "fuente": "https://es.wikipedia.org/wiki/Joseph-Louis_Lagrange",
+      "region": "IT-TO"
+    },
+    {
+      "persona": "lagrange",
+      "tipo": "trabajo",
+      "desde": 1766,
+      "hasta": 1786,
+      "lugar": "Berlín",
+      "lat": 52.517,
+      "lon": 13.383,
+      "texto": "Reemplazó a Euler en la Academia. Federico II le escribió que quería en su corte al matemático más grande de Europa.",
+      "fuente": "https://es.wikipedia.org/wiki/Joseph-Louis_Lagrange",
+      "region": "DE-BE"
+    },
+    {
+      "persona": "lagrange",
+      "tipo": "obra",
+      "desde": 1772,
+      "lugar": "París",
+      "lat": 48.857,
+      "lon": 2.352,
+      "texto": "La Academia francesa le premió un ensayo sobre el problema de los tres cuerpos. De ahí salen los puntos de Lagrange.",
+      "fuente": "https://es.wikipedia.org/wiki/Joseph-Louis_Lagrange",
+      "region": "FR-75"
+    },
+    {
+      "persona": "lagrange",
+      "tipo": "obra",
+      "desde": 1788,
+      "lugar": "París",
+      "lat": 48.857,
+      "lon": 2.352,
+      "texto": "Ninguna editorial quería su tratado de mecánica, hasta que Legendre convenció a una de acá.",
+      "fuente": "https://es.wikipedia.org/wiki/Joseph-Louis_Lagrange",
+      "region": "FR-75"
+    },
+    {
+      "persona": "lagrange",
+      "tipo": "trabajo",
+      "desde": 1794,
+      "lugar": "École Polytechnique, París",
+      "lat": 48.857,
+      "lon": 2.352,
+      "texto": "Lo nombraron profesor, aunque parece que enseñar no era lo suyo.",
+      "fuente": "https://es.wikipedia.org/wiki/Joseph-Louis_Lagrange",
+      "region": "FR-75"
+    },
+    {
+      "persona": "lagrange",
+      "tipo": "obra",
+      "desde": 1797,
+      "lugar": "École Polytechnique, París",
+      "lat": 48.857,
+      "lon": 2.352,
+      "texto": "Publicó un libro ligado a las clases que daba acá. En la primera parte prueba con álgebra el teorema de Taylor.",
+      "fuente": "https://es.wikipedia.org/wiki/Joseph-Louis_Lagrange",
+      "region": "FR-75"
+    },
+    {
+      "persona": "lagrange",
+      "tipo": "muerte",
+      "desde": 1813,
+      "lugar": "París",
+      "lat": 48.857,
+      "lon": 2.352,
+      "texto": "Murió en su casa, con la revisión de su libro de mecánica sin terminar. Dos días antes lo había condecorado Napoleón.",
+      "fuente": "https://es.wikipedia.org/wiki/Joseph-Louis_Lagrange",
+      "region": "FR-75"
+    },
+    {
+      "persona": "lagrange",
+      "tipo": "tumba",
+      "desde": 1813,
+      "lugar": "Panteón de París",
+      "lat": 48.846,
+      "lon": 2.346,
+      "texto": "Acá está enterrado Lagrange. Su nombre también figura en la Torre Eiffel, con los de otros científicos.",
+      "fuente": "https://es.wikipedia.org/wiki/Joseph-Louis_Lagrange",
+      "region": "FR-75"
     }
   ]
 }
