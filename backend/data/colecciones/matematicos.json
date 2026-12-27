@@ -9,6 +9,12 @@
     },
     "riemann": {
       "nombre": "Bernhard Riemann"
+    },
+    "leibniz": {
+      "nombre": "Gottfried Leibniz"
+    },
+    "cayley": {
+      "nombre": "Arthur Cayley"
     }
   },
   "hechos": [
@@ -283,6 +289,217 @@
       "texto": "Está enterrado en este cementerio.",
       "fuente": "https://es.wikipedia.org/wiki/Bernhard_Riemann",
       "region": "IT-VB"
+    },
+    {
+      "persona": "leibniz",
+      "tipo": "nacimiento",
+      "desde": 1646,
+      "lugar": "Leipzig",
+      "lat": 51.341,
+      "lon": 12.375,
+      "texto": "Acá nació Leibniz. Su padre enseñaba filosofía moral en la universidad.",
+      "fuente": "https://es.wikipedia.org/wiki/Gottfried_Leibniz",
+      "region": "DE-SN"
+    },
+    {
+      "persona": "leibniz",
+      "tipo": "estudio",
+      "desde": 1661,
+      "lugar": "Leipzig",
+      "lat": 51.341,
+      "lon": 12.375,
+      "texto": "Entró a la universidad a los 14 años. Dos años antes ya había aprendido latín por su cuenta.",
+      "fuente": "https://es.wikipedia.org/wiki/Gottfried_Leibniz",
+      "region": "DE-SN"
+    },
+    {
+      "persona": "leibniz",
+      "tipo": "vivio",
+      "desde": 1672,
+      "lugar": "París",
+      "lat": 48.857,
+      "lon": 2.352,
+      "texto": "Lo invitaron a discutir su plan: que Luis XIV tomara Egipto y dejara en paz a Alemania. Se quedó varios años.",
+      "fuente": "https://es.wikipedia.org/wiki/Gottfried_Leibniz",
+      "region": "FR-75"
+    },
+    {
+      "persona": "leibniz",
+      "tipo": "curiosidad",
+      "desde": 1673,
+      "lugar": "Londres",
+      "lat": 51.507,
+      "lon": -0.128,
+      "texto": "Mostró en la Royal Society una máquina que hacía las cuatro operaciones, y lo nombraron miembro externo.",
+      "fuente": "https://es.wikipedia.org/wiki/Gottfried_Leibniz",
+      "region": "GB-WSM"
+    },
+    {
+      "persona": "leibniz",
+      "tipo": "obra",
+      "desde": 1675,
+      "lugar": "París",
+      "lat": 48.857,
+      "lon": 2.352,
+      "texto": "En unas notas a mano usó por primera vez la d del diferencial y el signo de la integral.",
+      "fuente": "https://es.wikipedia.org/wiki/Gottfried_Leibniz",
+      "region": "FR-75"
+    },
+    {
+      "persona": "leibniz",
+      "tipo": "curiosidad",
+      "desde": 1676,
+      "lugar": "La Haya",
+      "lat": 52.08,
+      "lon": 4.31,
+      "texto": "Paró camino a Hannover y discutió varios días con Spinoza, que hacía poco había terminado la Ética.",
+      "fuente": "https://es.wikipedia.org/wiki/Gottfried_Leibniz",
+      "region": "NL-ZH"
+    },
+    {
+      "persona": "leibniz",
+      "tipo": "trabajo",
+      "desde": 1676,
+      "hasta": 1716,
+      "lugar": "Hannover",
+      "lat": 52.374,
+      "lon": 9.739,
+      "texto": "Trabajó para los duques el resto de su vida, aunque había aceptado el puesto sin ganas y demoró en llegar.",
+      "fuente": "https://es.wikipedia.org/wiki/Gottfried_Leibniz",
+      "region": "DE-NI"
+    },
+    {
+      "persona": "leibniz",
+      "tipo": "vivio",
+      "desde": 1712,
+      "lugar": "Viena",
+      "lat": 48.208,
+      "lon": 16.372,
+      "texto": "Se quedó dos años y lo nombraron consejero en la corte de los Habsburgo, donde antes no había conseguido trabajo.",
+      "fuente": "https://es.wikipedia.org/wiki/Gottfried_Leibniz",
+      "region": "AT-9"
+    },
+    {
+      "persona": "leibniz",
+      "tipo": "curiosidad",
+      "desde": 1716,
+      "lugar": "Bad Pyrmont",
+      "lat": 51.987,
+      "lon": 9.264,
+      "texto": "Se vio por última vez con el zar Pedro el Grande. Después la gota lo dejó en cama hasta su muerte.",
+      "fuente": "https://es.wikipedia.org/wiki/Gottfried_Leibniz",
+      "region": "DE-NI"
+    },
+    {
+      "persona": "leibniz",
+      "tipo": "muerte",
+      "desde": 1716,
+      "lugar": "Hannover",
+      "lat": 52.374,
+      "lon": 9.739,
+      "texto": "Murió tan mal visto en la corte que, de todos los cortesanos, solo su secretario fue al funeral.",
+      "fuente": "https://es.wikipedia.org/wiki/Gottfried_Leibniz",
+      "region": "DE-NI"
+    },
+    {
+      "persona": "cayley",
+      "tipo": "nacimiento",
+      "desde": 1821,
+      "lugar": "Richmond, Londres",
+      "lat": 51.417,
+      "lon": -0.333,
+      "texto": "Acá nació Cayley. Su padre era primo lejano de George Cayley, un ingeniero que innovó en la aeronáutica.",
+      "fuente": "https://en.wikipedia.org/wiki/Arthur_Cayley",
+      "region": "GB-RIC"
+    },
+    {
+      "persona": "cayley",
+      "tipo": "vivio",
+      "desde": 1821,
+      "hasta": 1829,
+      "lugar": "San Petersburgo",
+      "lat": 59.938,
+      "lon": 30.309,
+      "texto": "Pasó acá sus primeros ocho años. Su padre se había instalado en la ciudad como comerciante.",
+      "fuente": "https://en.wikipedia.org/wiki/Arthur_Cayley",
+      "region": "RU-SPE"
+    },
+    {
+      "persona": "cayley",
+      "tipo": "vivio",
+      "desde": 1829,
+      "lugar": "Blackheath, Londres",
+      "lat": 51.47,
+      "lon": 0.01,
+      "texto": "Su familia se instaló acá después de Rusia. El padre lo quería para el negocio, pero en el colegio le aconsejaron Cambridge.",
+      "fuente": "https://en.wikipedia.org/wiki/Arthur_Cayley",
+      "region": "GB-GRE"
+    },
+    {
+      "persona": "cayley",
+      "tipo": "trabajo",
+      "desde": 1846,
+      "lugar": "Lincoln's Inn, Londres",
+      "lat": 51.517,
+      "lon": -0.115,
+      "texto": "Se hizo abogado porque su beca de Cambridge tenía plazo. Caminaba por estos patios con Sylvester, hablando de invariantes.",
+      "fuente": "https://en.wikipedia.org/wiki/Arthur_Cayley",
+      "region": "GB-CMD"
+    },
+    {
+      "persona": "cayley",
+      "tipo": "trabajo",
+      "desde": 1882,
+      "lugar": "Baltimore",
+      "lat": 39.289,
+      "lon": -76.615,
+      "texto": "Dio clases cinco meses, invitado por la universidad Johns Hopkins, donde enseñaba su amigo Sylvester.",
+      "fuente": "https://en.wikipedia.org/wiki/Arthur_Cayley",
+      "region": "US-MD"
+    },
+    {
+      "persona": "cayley",
+      "tipo": "curiosidad",
+      "desde": 1883,
+      "lugar": "Southport",
+      "lat": 53.648,
+      "lon": -3.005,
+      "texto": "Como presidente de la Asociación Británica le tocaba un discurso poco técnico. Habló del progreso de la matemática pura.",
+      "fuente": "https://en.wikipedia.org/wiki/Arthur_Cayley",
+      "region": "GB-SFT"
+    },
+    {
+      "persona": "cayley",
+      "tipo": "obra",
+      "desde": 1889,
+      "lugar": "Cambridge",
+      "lat": 52.205,
+      "lon": 0.122,
+      "texto": "La editorial de la universidad empezó a publicar todos sus trabajos: 967, en trece tomos. Él editó siete, ya enfermo.",
+      "fuente": "https://en.wikipedia.org/wiki/Arthur_Cayley",
+      "region": "GB-CAM"
+    },
+    {
+      "persona": "cayley",
+      "tipo": "curiosidad",
+      "desde": 1895,
+      "lugar": "Trinity Chapel, Cambridge",
+      "lat": 52.207,
+      "lon": 0.117,
+      "texto": "Acá fue su funeral. Hubo representantes oficiales que vinieron desde Rusia y América.",
+      "fuente": "https://en.wikipedia.org/wiki/Arthur_Cayley",
+      "region": "GB-CAM"
+    },
+    {
+      "persona": "cayley",
+      "tipo": "tumba",
+      "desde": 1895,
+      "lugar": "Cementerio de Mill Road, Cambridge",
+      "lat": 52.201,
+      "lon": 0.137,
+      "texto": "Acá está enterrado Cayley. Pintaba acuarelas, y a veces eso le servía para hacer diagramas matemáticos.",
+      "fuente": "https://en.wikipedia.org/wiki/Arthur_Cayley",
+      "region": "GB-CAM"
     }
   ]
 }

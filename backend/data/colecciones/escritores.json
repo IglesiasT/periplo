@@ -12,6 +12,12 @@
     },
     "dostoievski": {
       "nombre": "Fiódor Dostoievski"
+    },
+    "orwell": {
+      "nombre": "George Orwell"
+    },
+    "cortazar": {
+      "nombre": "Julio Cortázar"
     }
   },
   "hechos": [
@@ -447,6 +453,231 @@
       "texto": "Está enterrado en el monasterio de Alejandro Nevski.",
       "fuente": "https://es.wikipedia.org/wiki/Fi%C3%B3dor_Dostoyevski",
       "region": "RU-SPE"
+    },
+    {
+      "persona": "orwell",
+      "tipo": "nacimiento",
+      "desde": 1903,
+      "lugar": "Motihari",
+      "lat": 26.65,
+      "lon": 84.917,
+      "texto": "Acá nació Orwell, que en realidad se llamaba Eric Blair. Su padre administraba el opio del gobierno colonial.",
+      "fuente": "https://es.wikipedia.org/wiki/George_Orwell",
+      "region": "IN-BR"
+    },
+    {
+      "persona": "orwell",
+      "tipo": "estudio",
+      "desde": 1922,
+      "lugar": "Mandalay",
+      "lat": 21.983,
+      "lon": 96.084,
+      "texto": "Vino a la escuela de policía colonial, porque su familia no podía pagarle la universidad.",
+      "fuente": "https://es.wikipedia.org/wiki/George_Orwell",
+      "region": "MM-04"
+    },
+    {
+      "persona": "orwell",
+      "tipo": "trabajo",
+      "desde": 1928,
+      "hasta": 1929,
+      "lugar": "París",
+      "lat": 48.857,
+      "lon": 2.352,
+      "texto": "Vino a hacerse escritor y terminó lavando platos en un hotel de lujo. Lo contó en su primer libro.",
+      "fuente": "https://es.wikipedia.org/wiki/George_Orwell",
+      "region": "FR-75"
+    },
+    {
+      "persona": "orwell",
+      "tipo": "trabajo",
+      "desde": 1933,
+      "lugar": "Hayes",
+      "lat": 51.513,
+      "lon": -0.421,
+      "texto": "Era profesor de escuela cuando eligió llamarse George Orwell, para no incomodar a sus padres con su primer libro.",
+      "fuente": "https://es.wikipedia.org/wiki/George_Orwell",
+      "region": "GB-HIL"
+    },
+    {
+      "persona": "orwell",
+      "tipo": "trabajo",
+      "desde": 1934,
+      "hasta": 1936,
+      "lugar": "Hampstead, Londres",
+      "lat": 51.554,
+      "lon": -0.174,
+      "texto": "Trabajó medio día en una librería de usados. De ahí sacó cosas para su novela Que no muera la aspidistra.",
+      "fuente": "https://es.wikipedia.org/wiki/George_Orwell",
+      "region": "GB-CMD"
+    },
+    {
+      "persona": "orwell",
+      "tipo": "curiosidad",
+      "desde": 1936,
+      "lugar": "París",
+      "lat": 48.857,
+      "lon": 2.352,
+      "texto": "Le contó a Henry Miller que se iba a pelear a España. Miller le dijo que era una idiotez, pero no lo convenció.",
+      "fuente": "https://es.wikipedia.org/wiki/George_Orwell",
+      "region": "FR-75"
+    },
+    {
+      "persona": "orwell",
+      "tipo": "curiosidad",
+      "desde": 1937,
+      "lugar": "Barcelona",
+      "lat": 41.383,
+      "lon": 2.177,
+      "texto": "Estaba de permiso del frente y participó en las Jornadas de Mayo. Contó que ese año casi lo asesinan acá.",
+      "fuente": "https://es.wikipedia.org/wiki/George_Orwell",
+      "region": "ES-B"
+    },
+    {
+      "persona": "orwell",
+      "tipo": "curiosidad",
+      "desde": 1937,
+      "lugar": "Huesca",
+      "lat": 42.14,
+      "lon": -0.409,
+      "texto": "Cerca de esta ciudad le pegaron un tiro en el cuello. De esa guerra salió su libro Homenaje a Cataluña.",
+      "fuente": "https://es.wikipedia.org/wiki/George_Orwell",
+      "region": "ES-HU"
+    },
+    {
+      "persona": "orwell",
+      "tipo": "muerte",
+      "desde": 1950,
+      "lugar": "Londres",
+      "lat": 51.507,
+      "lon": -0.128,
+      "texto": "Murió de tuberculosis a los 46 años, pocos meses después de casarse por segunda vez.",
+      "fuente": "https://es.wikipedia.org/wiki/George_Orwell",
+      "region": "GB-WSM"
+    },
+    {
+      "persona": "orwell",
+      "tipo": "tumba",
+      "desde": 1950,
+      "lugar": "Sutton Courtenay",
+      "lat": 51.642,
+      "lon": -1.276,
+      "texto": "Está enterrado en el cementerio de acá.",
+      "fuente": "https://es.wikipedia.org/wiki/George_Orwell",
+      "region": "GB-OXF"
+    },
+    {
+      "persona": "cortazar",
+      "tipo": "nacimiento",
+      "desde": 1914,
+      "lugar": "Ixelles",
+      "lat": 50.833,
+      "lon": 4.367,
+      "texto": "Acá nació, cuando los alemanes invadían Bélgica. Decía que fue «un producto del turismo y la diplomacia».",
+      "fuente": "https://es.wikipedia.org/wiki/Julio_Cortázar",
+      "region": "BE-BRU"
+    },
+    {
+      "persona": "cortazar",
+      "tipo": "trabajo",
+      "desde": 1939,
+      "hasta": 1944,
+      "lugar": "Chivilcoy",
+      "lat": -34.9,
+      "lon": -60.017,
+      "texto": "Daba literatura en la Escuela Normal y se juntaba con amigos en un local de fotografía.",
+      "fuente": "https://es.wikipedia.org/wiki/Julio_Cortázar",
+      "region": "AR-06224"
+    },
+    {
+      "persona": "cortazar",
+      "tipo": "trabajo",
+      "desde": 1944,
+      "hasta": 1946,
+      "lugar": "Mendoza",
+      "lat": -32.89,
+      "lon": -68.844,
+      "texto": "Daba cursos de literatura francesa en la universidad. Renunció a sus cátedras cuando Perón ganó las elecciones.",
+      "fuente": "https://es.wikipedia.org/wiki/Julio_Cortázar",
+      "region": "AR-50007"
+    },
+    {
+      "persona": "cortazar",
+      "tipo": "obra",
+      "desde": 1946,
+      "lugar": "Chivilcoy",
+      "lat": -34.9,
+      "lon": -60.017,
+      "texto": "Acá se filmó La sombra del pasado. Cortázar colaboró en el guion, a propuesta de Ignacio Tankel.",
+      "fuente": "https://es.wikipedia.org/wiki/Julio_Cortázar",
+      "region": "AR-06224"
+    },
+    {
+      "persona": "cortazar",
+      "tipo": "obra",
+      "desde": 1946,
+      "lugar": "Buenos Aires",
+      "lat": -34.6,
+      "lon": -58.382,
+      "texto": "Publicó «Casa tomada» en una revista que dirigía Borges.",
+      "fuente": "https://es.wikipedia.org/wiki/Julio_Cortázar",
+      "region": "AR-02007"
+    },
+    {
+      "persona": "cortazar",
+      "tipo": "vivio",
+      "desde": 1951,
+      "hasta": 1984,
+      "lugar": "París",
+      "lat": 48.857,
+      "lon": 2.352,
+      "texto": "Se mudó acá, disconforme con el gobierno de Perón, y se quedó el resto de su vida.",
+      "fuente": "https://es.wikipedia.org/wiki/Julio_Cortázar",
+      "region": "FR-75"
+    },
+    {
+      "persona": "cortazar",
+      "tipo": "curiosidad",
+      "desde": 1974,
+      "lugar": "Roma",
+      "lat": 41.893,
+      "lon": 12.483,
+      "texto": "Integró con García Márquez el Tribunal Russell II, sobre las violaciones a los derechos humanos en América Latina.",
+      "fuente": "https://es.wikipedia.org/wiki/Julio_Cortázar",
+      "region": "IT-RM"
+    },
+    {
+      "persona": "cortazar",
+      "tipo": "curiosidad",
+      "desde": 1976,
+      "lugar": "Solentiname",
+      "lat": 11.182,
+      "lon": -85.029,
+      "texto": "Vino en un viaje clandestino, tras encontrarse con Ernesto Cardenal en Costa Rica. A Nicaragua volvió muchas veces.",
+      "fuente": "https://es.wikipedia.org/wiki/Julio_Cortázar",
+      "region": "NI-SJ"
+    },
+    {
+      "persona": "cortazar",
+      "tipo": "muerte",
+      "desde": 1984,
+      "lugar": "París",
+      "lat": 48.857,
+      "lon": 2.352,
+      "texto": "Acá murió de leucemia, dos meses después de su último viaje a la Argentina.",
+      "fuente": "https://es.wikipedia.org/wiki/Julio_Cortázar",
+      "region": "FR-75"
+    },
+    {
+      "persona": "cortazar",
+      "tipo": "tumba",
+      "desde": 1984,
+      "lugar": "Cementerio de Montparnasse, París",
+      "lat": 48.838,
+      "lon": 2.328,
+      "texto": "Está enterrado con Carol Dunlop. Le dejan billetes de metro con una rayuela dibujada.",
+      "fuente": "https://es.wikipedia.org/wiki/Julio_Cortázar",
+      "region": "FR-75"
     }
   ]
 }
