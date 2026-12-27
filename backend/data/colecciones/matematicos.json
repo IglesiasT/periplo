@@ -21,6 +21,36 @@
     },
     "lagrange": {
       "nombre": "Joseph-Louis Lagrange"
+    },
+    "laplace": {
+      "nombre": "Pierre-Simon Laplace"
+    },
+    "cauchy": {
+      "nombre": "Augustin Louis Cauchy"
+    },
+    "fourier": {
+      "nombre": "Joseph Fourier"
+    },
+    "green": {
+      "nombre": "George Green"
+    },
+    "stokes": {
+      "nombre": "George Gabriel Stokes"
+    },
+    "jacobi": {
+      "nombre": "Carl Gustav Jacobi"
+    },
+    "weierstrass": {
+      "nombre": "Karl Weierstrass"
+    },
+    "hamilton": {
+      "nombre": "William Rowan Hamilton"
+    },
+    "hermite": {
+      "nombre": "Charles Hermite"
+    },
+    "cramer": {
+      "nombre": "Gabriel Cramer"
     }
   },
   "hechos": [
@@ -717,6 +747,937 @@
       "texto": "Acá está enterrado Lagrange. Su nombre también figura en la Torre Eiffel, con los de otros científicos.",
       "fuente": "https://es.wikipedia.org/wiki/Joseph-Louis_Lagrange",
       "region": "FR-75"
+    },
+    {
+      "persona": "laplace",
+      "tipo": "nacimiento",
+      "desde": 1749,
+      "lugar": "Beaumont-en-Auge",
+      "lat": 49.279,
+      "lon": 0.111,
+      "texto": "Acá nació Laplace. Su padre tenía campo, vendía sidra y era síndico del pueblo.",
+      "fuente": "https://en.wikipedia.org/wiki/Pierre-Simon_Laplace",
+      "region": "FR-14"
+    },
+    {
+      "persona": "laplace",
+      "tipo": "estudio",
+      "desde": 1765,
+      "lugar": "Caen",
+      "lat": 49.181,
+      "lon": -0.364,
+      "texto": "Su padre quería que fuera cura y lo mandó a estudiar teología. Dos profesores lo engancharon con la matemática.",
+      "fuente": "https://en.wikipedia.org/wiki/Pierre-Simon_Laplace",
+      "region": "FR-14"
+    },
+    {
+      "persona": "laplace",
+      "tipo": "vivio",
+      "desde": 1771,
+      "lugar": "París",
+      "lat": 48.857,
+      "lon": 2.352,
+      "texto": "Se mudó acá. Dicen que d'Alembert le dio un libraco de matemática para sacárselo de encima, y a los días volvió con todo leído.",
+      "fuente": "https://en.wikipedia.org/wiki/Pierre-Simon_Laplace",
+      "region": "FR-75"
+    },
+    {
+      "persona": "laplace",
+      "tipo": "curiosidad",
+      "desde": 1773,
+      "lugar": "Berlín",
+      "lat": 52.52,
+      "lon": 13.405,
+      "texto": "Laplace estaba molesto porque la Academia francesa prefería a otros. D'Alembert le preguntó a Lagrange si acá había un puesto.",
+      "fuente": "https://en.wikipedia.org/wiki/Pierre-Simon_Laplace",
+      "region": "DE-BE"
+    },
+    {
+      "persona": "laplace",
+      "tipo": "obra",
+      "desde": 1784,
+      "lugar": "París",
+      "lat": 48.857,
+      "lon": 2.352,
+      "texto": "Salió su teoría de la forma de los planetas, con la idea de potencial. De ahí viene su ecuación: el laplaciano igual a cero.",
+      "fuente": "https://en.wikipedia.org/wiki/Pierre-Simon_Laplace",
+      "region": "FR-75"
+    },
+    {
+      "persona": "laplace",
+      "tipo": "curiosidad",
+      "desde": 1785,
+      "lugar": "École Militaire, París",
+      "lat": 48.857,
+      "lon": 2.352,
+      "texto": "Le tocó tomarle examen a Napoleón, que se recibió acá. Catorce años después, Napoleón lo hizo ministro: duró seis semanas.",
+      "fuente": "https://en.wikipedia.org/wiki/Pierre-Simon_Laplace",
+      "region": "FR-75"
+    },
+    {
+      "persona": "laplace",
+      "tipo": "obra",
+      "desde": 1799,
+      "lugar": "París",
+      "lat": 48.857,
+      "lon": 2.352,
+      "texto": "Salieron los dos primeros tomos de su Mecánica celeste. Si no se acordaba de una demostración, ponía «es fácil ver que…».",
+      "fuente": "https://en.wikipedia.org/wiki/Pierre-Simon_Laplace",
+      "region": "FR-75"
+    },
+    {
+      "persona": "laplace",
+      "tipo": "vivio",
+      "desde": 1806,
+      "lugar": "Arcueil",
+      "lat": 48.807,
+      "lon": 2.336,
+      "texto": "Compró una casa al lado de la del químico Berthollet, con los jardines sin separar. Ahí armaron un círculo de científicos.",
+      "fuente": "https://en.wikipedia.org/wiki/Pierre-Simon_Laplace",
+      "region": "FR-94"
+    },
+    {
+      "persona": "laplace",
+      "tipo": "muerte",
+      "desde": 1827,
+      "lugar": "París",
+      "lat": 48.857,
+      "lon": 2.352,
+      "texto": "Acá murió Laplace. Su médico le sacó el cerebro, que terminó expuesto en un museo ambulante en Gran Bretaña.",
+      "fuente": "https://en.wikipedia.org/wiki/Pierre-Simon_Laplace",
+      "region": "FR-75"
+    },
+    {
+      "persona": "laplace",
+      "tipo": "tumba",
+      "desde": 1888,
+      "lugar": "Saint-Julien-de-Mailloc",
+      "lat": 49.082,
+      "lon": 0.32,
+      "texto": "Estaba enterrado en París, en el Père Lachaise, hasta que lo trajeron a la finca familiar, en una loma sobre el pueblo.",
+      "fuente": "https://en.wikipedia.org/wiki/Pierre-Simon_Laplace",
+      "region": "FR-14"
+    },
+    {
+      "persona": "cauchy",
+      "tipo": "nacimiento",
+      "desde": 1789,
+      "lugar": "París",
+      "lat": 48.857,
+      "lon": 2.352,
+      "texto": "Acá nació Cauchy. Su padre era amigo de Lagrange y de Laplace.",
+      "fuente": "https://es.wikipedia.org/wiki/Augustin_Louis_Cauchy",
+      "region": "FR-75"
+    },
+    {
+      "persona": "cauchy",
+      "tipo": "trabajo",
+      "desde": 1816,
+      "lugar": "École Polytechnique, París",
+      "lat": 48.857,
+      "lon": 2.352,
+      "texto": "Lo nombraron profesor de mecánica en la misma escuela donde se había recibido de ingeniero civil.",
+      "fuente": "https://es.wikipedia.org/wiki/Augustin_Louis_Cauchy",
+      "region": "FR-75"
+    },
+    {
+      "persona": "cauchy",
+      "tipo": "obra",
+      "desde": 1821,
+      "lugar": "École Polytechnique, París",
+      "lat": 48.857,
+      "lon": 2.352,
+      "texto": "En el libro de su curso de análisis se suelen ubicar los primeros épsilon y delta del cálculo.",
+      "fuente": "https://es.wikipedia.org/wiki/Augustin_Louis_Cauchy",
+      "region": "FR-75"
+    },
+    {
+      "persona": "cauchy",
+      "tipo": "curiosidad",
+      "desde": 1830,
+      "lugar": "París",
+      "lat": 48.857,
+      "lon": 2.352,
+      "texto": "Cayó Carlos X y él no quiso jurarle a ningún otro gobierno. Dejó todos sus cargos y se fue al exilio.",
+      "fuente": "https://es.wikipedia.org/wiki/Augustin_Louis_Cauchy",
+      "region": "FR-75"
+    },
+    {
+      "persona": "cauchy",
+      "tipo": "curiosidad",
+      "desde": 1838,
+      "lugar": "París",
+      "lat": 48.857,
+      "lon": 2.352,
+      "texto": "Volvió del exilio. Había dado clases en Turín y había sido tutor del conde de Chambord en Praga.",
+      "fuente": "https://es.wikipedia.org/wiki/Augustin_Louis_Cauchy",
+      "region": "FR-75"
+    },
+    {
+      "persona": "cauchy",
+      "tipo": "trabajo",
+      "desde": 1848,
+      "lugar": "La Sorbona, París",
+      "lat": 48.849,
+      "lon": 2.343,
+      "texto": "Recién diez años después de volver del exilio consiguió un puesto acá, como profesor de Astronomía.",
+      "fuente": "https://es.wikipedia.org/wiki/Augustin_Louis_Cauchy",
+      "region": "FR-75"
+    },
+    {
+      "persona": "cauchy",
+      "tipo": "muerte",
+      "desde": 1857,
+      "lugar": "Sceaux",
+      "lat": 48.779,
+      "lon": 2.291,
+      "texto": "Murió acá, con cerca de 800 publicaciones y arrepentido de no haberle dedicado más tiempo a la matemática.",
+      "fuente": "https://es.wikipedia.org/wiki/Augustin_Louis_Cauchy",
+      "region": "FR-92"
+    },
+    {
+      "persona": "fourier",
+      "tipo": "nacimiento",
+      "desde": 1768,
+      "lugar": "Auxerre",
+      "lat": 47.799,
+      "lon": 3.567,
+      "texto": "Acá nació Fourier, hijo de un sastre. A los nueve años ya era huérfano.",
+      "fuente": "https://en.wikipedia.org/wiki/Joseph_Fourier",
+      "region": "FR-89"
+    },
+    {
+      "persona": "fourier",
+      "tipo": "curiosidad",
+      "desde": 1798,
+      "lugar": "El Cairo",
+      "lat": 30.044,
+      "lon": 31.236,
+      "texto": "Fue a Egipto con Napoleón como asesor científico, y lo nombraron secretario del instituto que se fundó en esta ciudad.",
+      "fuente": "https://en.wikipedia.org/wiki/Joseph_Fourier",
+      "region": "EG-C"
+    },
+    {
+      "persona": "fourier",
+      "tipo": "trabajo",
+      "desde": 1801,
+      "lugar": "Grenoble",
+      "lat": 45.172,
+      "lon": 5.722,
+      "texto": "Había vuelto de Egipto para seguir dando clases, pero Napoleón lo nombró prefecto. Acá empezó a experimentar con el calor.",
+      "fuente": "https://en.wikipedia.org/wiki/Joseph_Fourier",
+      "region": "FR-38"
+    },
+    {
+      "persona": "fourier",
+      "tipo": "obra",
+      "desde": 1807,
+      "lugar": "París",
+      "lat": 48.857,
+      "lon": 2.352,
+      "texto": "Presentó en el Instituto su trabajo sobre cómo se propaga el calor en los sólidos, un tema que había empezado en Grenoble.",
+      "fuente": "https://en.wikipedia.org/wiki/Joseph_Fourier",
+      "region": "FR-75"
+    },
+    {
+      "persona": "fourier",
+      "tipo": "obra",
+      "desde": 1822,
+      "lugar": "París",
+      "lat": 48.857,
+      "lon": 2.352,
+      "texto": "Publicó su Teoría analítica del calor, con las sumas de senos y cosenos que hoy llamamos series de Fourier.",
+      "fuente": "https://es.wikipedia.org/wiki/Joseph_Fourier",
+      "region": "FR-75"
+    },
+    {
+      "persona": "fourier",
+      "tipo": "muerte",
+      "desde": 1830,
+      "lugar": "París",
+      "lat": 48.857,
+      "lon": 2.352,
+      "texto": "Acá murió Fourier, en su cama. Ya estaba mal del corazón, y doce días antes se había caído en una escalera.",
+      "fuente": "https://en.wikipedia.org/wiki/Joseph_Fourier",
+      "region": "FR-75"
+    },
+    {
+      "persona": "fourier",
+      "tipo": "tumba",
+      "desde": 1830,
+      "lugar": "Cementerio del Père-Lachaise, París",
+      "lat": 48.86,
+      "lon": 2.395,
+      "texto": "Su tumba tiene un motivo egipcio, porque había sido secretario del Instituto de El Cairo.",
+      "fuente": "https://en.wikipedia.org/wiki/Joseph_Fourier",
+      "region": "FR-75"
+    },
+    {
+      "persona": "fourier",
+      "tipo": "curiosidad",
+      "desde": 1849,
+      "lugar": "Auxerre",
+      "lat": 47.799,
+      "lon": 3.567,
+      "texto": "Le hicieron una estatua de bronce. En la Segunda Guerra Mundial la fundieron para fabricar armamento.",
+      "fuente": "https://en.wikipedia.org/wiki/Joseph_Fourier",
+      "region": "FR-89"
+    },
+    {
+      "persona": "green",
+      "tipo": "nacimiento",
+      "desde": 1793,
+      "lugar": "Sneinton, Nottingham",
+      "lat": 52.96,
+      "lon": -1.15,
+      "texto": "Acá nació Green, y acá pasó la mayor parte de su vida.",
+      "fuente": "https://en.wikipedia.org/wiki/George_Green_(mathematician)",
+      "region": "GB-NGM"
+    },
+    {
+      "persona": "green",
+      "tipo": "curiosidad",
+      "desde": 1807,
+      "lugar": "Green's Mill, Sneinton",
+      "lat": 52.952,
+      "lon": -1.129,
+      "texto": "Lo construyó su padre, que era panadero. A Green le tocó atenderlo durante veinte años, y le parecía un fastidio.",
+      "fuente": "https://en.wikipedia.org/wiki/George_Green_(mathematician)",
+      "region": "GB-NGM"
+    },
+    {
+      "persona": "green",
+      "tipo": "obra",
+      "desde": 1828,
+      "lugar": "Nottingham",
+      "lat": 52.96,
+      "lon": -1.15,
+      "texto": "Acá publicó el ensayo con una primera versión de su teorema. Lo pagó él: mandarlo a una revista le parecía presuntuoso.",
+      "fuente": "https://en.wikipedia.org/wiki/George_Green_(mathematician)",
+      "region": "GB-NGM"
+    },
+    {
+      "persona": "green",
+      "tipo": "curiosidad",
+      "desde": 1828,
+      "lugar": "Nottingham",
+      "lat": 52.96,
+      "lon": -1.15,
+      "texto": "Su ensayo se vendió por suscripción a 51 personas, entre ellas médicos y clérigos. Se cree que pocas lo entendieron.",
+      "fuente": "https://en.wikipedia.org/wiki/George_Green_(mathematician)",
+      "region": "GB-NGM"
+    },
+    {
+      "persona": "green",
+      "tipo": "estudio",
+      "desde": 1833,
+      "hasta": 1838,
+      "lugar": "Caius College, Cambridge",
+      "lat": 52.206,
+      "lon": 0.118,
+      "texto": "Los alumnos tenían que ser célibes. Él ya tenía hijos, pero parece que no importó porque no se había casado con la madre.",
+      "fuente": "https://en.wikipedia.org/wiki/George_Green_(mathematician)",
+      "region": "GB-CAM"
+    },
+    {
+      "persona": "green",
+      "tipo": "trabajo",
+      "desde": 1839,
+      "lugar": "Caius College, Cambridge",
+      "lat": 52.206,
+      "lon": 0.118,
+      "texto": "Lo eligieron miembro del college en octubre. En la primavera siguiente se enfermó y se volvió a Nottingham.",
+      "fuente": "https://en.wikipedia.org/wiki/George_Green_(mathematician)",
+      "region": "GB-CAM"
+    },
+    {
+      "persona": "green",
+      "tipo": "muerte",
+      "desde": 1841,
+      "lugar": "Nottingham",
+      "lat": 52.96,
+      "lon": -1.15,
+      "texto": "Acá murió Green, de gripe. No se conoce ningún retrato suyo.",
+      "fuente": "https://en.wikipedia.org/wiki/George_Green_(mathematician)",
+      "region": "GB-NGM"
+    },
+    {
+      "persona": "green",
+      "tipo": "curiosidad",
+      "desde": 1845,
+      "lugar": "Cambridge",
+      "lat": 52.205,
+      "lon": 0.122,
+      "texto": "William Thomson, el futuro lord Kelvin, buscó su ensayo y ningún librero lo recordaba. Un extutor le dio tres copias.",
+      "fuente": "https://en.wikipedia.org/wiki/George_Green_(mathematician)",
+      "region": "GB-CAM"
+    },
+    {
+      "persona": "green",
+      "tipo": "curiosidad",
+      "desde": 1985,
+      "lugar": "Green's Mill, Sneinton",
+      "lat": 52.952,
+      "lon": -1.129,
+      "texto": "Restauraron el molino y volvió a funcionar. También es un museo y centro de ciencias dedicado a Green.",
+      "fuente": "https://en.wikipedia.org/wiki/George_Green_(mathematician)",
+      "region": "GB-NGM"
+    },
+    {
+      "persona": "green",
+      "tipo": "curiosidad",
+      "desde": 1993,
+      "lugar": "Abadía de Westminster, Londres",
+      "lat": 51.499,
+      "lon": -0.128,
+      "texto": "A doscientos años de su nacimiento, inauguraron una piedra en su memoria junto a las tumbas de Newton y Kelvin.",
+      "fuente": "https://en.wikipedia.org/wiki/George_Green_(mathematician)",
+      "region": "GB-WSM"
+    },
+    {
+      "persona": "stokes",
+      "tipo": "nacimiento",
+      "desde": 1819,
+      "lugar": "Skreen",
+      "lat": 54.243,
+      "lon": -8.731,
+      "texto": "Acá nació y se crió Stokes, el hijo menor del reverendo del pueblo.",
+      "fuente": "https://es.wikipedia.org/wiki/George_Gabriel_Stokes",
+      "region": "IE-SO"
+    },
+    {
+      "persona": "stokes",
+      "tipo": "estudio",
+      "desde": 1837,
+      "lugar": "Pembroke College, Cambridge",
+      "lat": 52.202,
+      "lon": 0.12,
+      "texto": "Entró como alumno, se recibió con los honores más altos y se quedó como profesor.",
+      "fuente": "https://es.wikipedia.org/wiki/George_Gabriel_Stokes",
+      "region": "GB-CAM"
+    },
+    {
+      "persona": "stokes",
+      "tipo": "trabajo",
+      "desde": 1849,
+      "lugar": "Cambridge",
+      "lat": 52.208,
+      "lon": 0.122,
+      "texto": "Recién nombrado en la cátedra Lucasiana, avisó que era su deber ayudar a cualquiera de la universidad con la matemática.",
+      "fuente": "https://es.wikipedia.org/wiki/George_Gabriel_Stokes",
+      "region": "GB-CAM"
+    },
+    {
+      "persona": "stokes",
+      "tipo": "curiosidad",
+      "desde": 1857,
+      "lugar": "Pembroke College, Cambridge",
+      "lat": 52.202,
+      "lon": 0.12,
+      "texto": "Tuvo que dejar su puesto por casarse: el estatuto lo prohibía. Lo reeligieron doce años después, con las reglas ya cambiadas.",
+      "fuente": "https://es.wikipedia.org/wiki/George_Gabriel_Stokes",
+      "region": "GB-CAM"
+    },
+    {
+      "persona": "stokes",
+      "tipo": "obra",
+      "desde": 1880,
+      "hasta": 1905,
+      "lugar": "Cambridge",
+      "lat": 52.208,
+      "lon": 0.122,
+      "texto": "Sus artículos salieron en cinco tomos. Él llegó a editar tres; los dos últimos los armó Joseph Larmor, con Stokes ya muerto.",
+      "fuente": "https://es.wikipedia.org/wiki/George_Gabriel_Stokes",
+      "region": "GB-CAM"
+    },
+    {
+      "persona": "stokes",
+      "tipo": "curiosidad",
+      "desde": 1883,
+      "lugar": "Royal Institution",
+      "lat": 51.51,
+      "lon": -0.142,
+      "texto": "Kelvin contó acá que le había insistido a Stokes para que publicara lo que sabía sobre un fenómeno de la luz, y no hubo caso.",
+      "fuente": "https://es.wikipedia.org/wiki/George_Gabriel_Stokes",
+      "region": "GB-WSM"
+    },
+    {
+      "persona": "stokes",
+      "tipo": "curiosidad",
+      "desde": 1887,
+      "lugar": "Cambridge",
+      "lat": 52.208,
+      "lon": 0.122,
+      "texto": "Fue parlamentario por la universidad, profesor y presidente de la Royal Society a la vez. Newton tuvo los tres, pero no juntos.",
+      "fuente": "https://es.wikipedia.org/wiki/George_Gabriel_Stokes",
+      "region": "GB-CAM"
+    },
+    {
+      "persona": "stokes",
+      "tipo": "curiosidad",
+      "desde": 1899,
+      "lugar": "Cambridge",
+      "lat": 52.208,
+      "lon": 0.122,
+      "texto": "Festejaron los 50 años de su cátedra con una medalla de oro y bustos de mármol, y vinieron delegados de Europa y América.",
+      "fuente": "https://es.wikipedia.org/wiki/George_Gabriel_Stokes",
+      "region": "GB-CAM"
+    },
+    {
+      "persona": "stokes",
+      "tipo": "muerte",
+      "desde": 1903,
+      "lugar": "Cambridge",
+      "lat": 52.208,
+      "lon": 0.122,
+      "texto": "Acá murió Stokes, al año siguiente de que lo ascendieran en su college. Casi no pudo disfrutar del puesto.",
+      "fuente": "https://es.wikipedia.org/wiki/George_Gabriel_Stokes",
+      "region": "GB-CAM"
+    },
+    {
+      "persona": "jacobi",
+      "tipo": "nacimiento",
+      "desde": 1804,
+      "lugar": "Potsdam",
+      "lat": 52.401,
+      "lon": 13.059,
+      "texto": "Acá nació Jacobi, hijo de un banquero. Su hermano mayor, Moritz, fue físico e ingeniero.",
+      "fuente": "https://es.wikipedia.org/wiki/Carl_Gustav_Jacobi",
+      "region": "DE-BB"
+    },
+    {
+      "persona": "jacobi",
+      "tipo": "trabajo",
+      "desde": 1825,
+      "lugar": "Berlín",
+      "lat": 52.517,
+      "lon": 13.383,
+      "texto": "Los judíos no podían enseñar en la universidad, así que se convirtió al cristianismo. Consiguió el puesto con veinte años.",
+      "fuente": "https://es.wikipedia.org/wiki/Carl_Gustav_Jacobi",
+      "region": "DE-BE"
+    },
+    {
+      "persona": "jacobi",
+      "tipo": "trabajo",
+      "desde": 1826,
+      "lugar": "Königsberg, hoy Kaliningrado",
+      "lat": 54.717,
+      "lon": 20.5,
+      "texto": "Se mudó porque en Berlín no tenía cómo ascender. Acá coincidió con el astrónomo Bessel, y al año lo nombraron profesor.",
+      "fuente": "https://es.wikipedia.org/wiki/Carl_Gustav_Jacobi",
+      "region": "RU-KGD"
+    },
+    {
+      "persona": "jacobi",
+      "tipo": "obra",
+      "desde": 1829,
+      "lugar": "Königsberg, hoy Kaliningrado",
+      "lat": 54.717,
+      "lon": 20.5,
+      "texto": "Publicó su libro sobre las funciones elípticas. Abel, su rival, había llegado a los mismos principios y murió ese año.",
+      "fuente": "https://es.wikipedia.org/wiki/Carl_Gustav_Jacobi",
+      "region": "RU-KGD"
+    },
+    {
+      "persona": "jacobi",
+      "tipo": "curiosidad",
+      "desde": 1829,
+      "lugar": "Gotinga",
+      "lat": 51.534,
+      "lon": 9.936,
+      "texto": "Vino a visitar a Gauss, al que ya había impresionado con sus resultados. Ese verano también vio a Fourier en París.",
+      "fuente": "https://es.wikipedia.org/wiki/Carl_Gustav_Jacobi",
+      "region": "DE-NI"
+    },
+    {
+      "persona": "jacobi",
+      "tipo": "obra",
+      "desde": 1841,
+      "lugar": "Königsberg, hoy Kaliningrado",
+      "lat": 54.717,
+      "lon": 20.5,
+      "texto": "Les dedicó una memoria a unos determinantes que hoy llevan su nombre: los jacobianos del cálculo en varias variables.",
+      "fuente": "https://es.wikipedia.org/wiki/Carl_Gustav_Jacobi",
+      "region": "RU-KGD"
+    },
+    {
+      "persona": "jacobi",
+      "tipo": "curiosidad",
+      "desde": 1842,
+      "lugar": "Mánchester",
+      "lat": 53.479,
+      "lon": -2.245,
+      "texto": "Vino a una reunión científica. Cuentan que le preguntaron por el mayor matemático vivo de Inglaterra y dijo: «No hay ninguno».",
+      "fuente": "https://es.wikipedia.org/wiki/Carl_Gustav_Jacobi",
+      "region": "GB-MAN"
+    },
+    {
+      "persona": "jacobi",
+      "tipo": "curiosidad",
+      "desde": 1848,
+      "lugar": "Berlín",
+      "lat": 52.517,
+      "lon": 13.383,
+      "texto": "Dio un discurso político que les cayó mal a republicanos y a monárquicos. Le costó la ayuda que cobraba para vivir acá.",
+      "fuente": "https://es.wikipedia.org/wiki/Carl_Gustav_Jacobi",
+      "region": "DE-BE"
+    },
+    {
+      "persona": "jacobi",
+      "tipo": "vivio",
+      "desde": 1849,
+      "lugar": "Gotha",
+      "lat": 50.949,
+      "lon": 10.701,
+      "texto": "Se mudó con su familia al perder la ayuda que le permitía vivir en Berlín. El banco de su padre ya había quebrado.",
+      "fuente": "https://es.wikipedia.org/wiki/Carl_Gustav_Jacobi",
+      "region": "DE-TH"
+    },
+    {
+      "persona": "jacobi",
+      "tipo": "muerte",
+      "desde": 1851,
+      "lugar": "Berlín",
+      "lat": 52.517,
+      "lon": 13.383,
+      "texto": "Acá murió Jacobi, a los 46 años. Estaba débil por una gripe y se enfermó de viruela.",
+      "fuente": "https://es.wikipedia.org/wiki/Carl_Gustav_Jacobi",
+      "region": "DE-BE"
+    },
+    {
+      "persona": "weierstrass",
+      "tipo": "nacimiento",
+      "desde": 1815,
+      "lugar": "Ostenfelde, Ennigerloh",
+      "lat": 51.837,
+      "lon": 8.026,
+      "texto": "Acá nació Weierstrass. Su padre era el secretario del alcalde.",
+      "fuente": "https://es.wikipedia.org/wiki/Karl_Weierstraß",
+      "region": "DE-NW"
+    },
+    {
+      "persona": "weierstrass",
+      "tipo": "curiosidad",
+      "desde": 1827,
+      "lugar": "Paderborn",
+      "lat": 51.717,
+      "lon": 8.767,
+      "texto": "Su padre consiguió un puesto fijo para que él estudiara acá. En el colegio le empezaron a interesar las matemáticas.",
+      "fuente": "https://es.wikipedia.org/wiki/Karl_Weierstraß",
+      "region": "DE-NW"
+    },
+    {
+      "persona": "weierstrass",
+      "tipo": "estudio",
+      "desde": 1834,
+      "hasta": 1838,
+      "lugar": "Bonn",
+      "lat": 50.735,
+      "lon": 7.102,
+      "texto": "Estudiaba Derecho y finanzas porque se lo pidió el padre, pero les prestaba poca atención. Se fue sin título.",
+      "fuente": "https://es.wikipedia.org/wiki/Karl_Weierstraß",
+      "region": "DE-NW"
+    },
+    {
+      "persona": "weierstrass",
+      "tipo": "estudio",
+      "desde": 1838,
+      "hasta": 1840,
+      "lugar": "Münster",
+      "lat": 51.962,
+      "lon": 7.626,
+      "texto": "El padre estaba enojado, pero lo convenció de que lo anotara acá para estudiar matemáticas y física.",
+      "fuente": "https://es.wikipedia.org/wiki/Karl_Weierstraß",
+      "region": "DE-NW"
+    },
+    {
+      "persona": "weierstrass",
+      "tipo": "trabajo",
+      "desde": 1843,
+      "lugar": "Deutsch Krone, hoy Wałcz",
+      "lat": 53.267,
+      "lon": 16.467,
+      "texto": "No enseñaba solo matemáticas: también daba física, botánica y gimnasia.",
+      "fuente": "https://es.wikipedia.org/wiki/Karl_Weierstraß",
+      "region": "PL-ZP"
+    },
+    {
+      "persona": "weierstrass",
+      "tipo": "curiosidad",
+      "desde": 1844,
+      "lugar": "Berlín",
+      "lat": 52.517,
+      "lon": 13.383,
+      "texto": "Vino a formarse como profesor de gimnasia. En la escuela donde enseñaba, era el único adecuado para dar esa materia.",
+      "fuente": "https://es.wikipedia.org/wiki/Karl_Weierstraß",
+      "region": "DE-BE"
+    },
+    {
+      "persona": "weierstrass",
+      "tipo": "curiosidad",
+      "desde": 1854,
+      "lugar": "Königsberg, hoy Kaliningrado",
+      "lat": 54.717,
+      "lon": 20.5,
+      "texto": "La universidad lo hizo doctor honorario. De la de Bonn se había ido sin título.",
+      "fuente": "https://es.wikipedia.org/wiki/Karl_Weierstraß",
+      "region": "RU-KGD"
+    },
+    {
+      "persona": "weierstrass",
+      "tipo": "trabajo",
+      "desde": 1856,
+      "lugar": "Berlín",
+      "lat": 52.517,
+      "lon": 13.383,
+      "texto": "Dirichlet y Kummer, dos matemáticos de la ciudad, se esforzaron por traerlo. Empezó a enseñar en el Gewerbeinstitut.",
+      "fuente": "https://es.wikipedia.org/wiki/Karl_Weierstraß",
+      "region": "DE-BE"
+    },
+    {
+      "persona": "weierstrass",
+      "tipo": "curiosidad",
+      "desde": 1874,
+      "lugar": "Gotinga",
+      "lat": 51.534,
+      "lon": 9.936,
+      "texto": "Influyó para que se doctorara Sofia Kovalévskaya. Le enseñaba en privado: por ser mujer, no la admitían en la universidad.",
+      "fuente": "https://es.wikipedia.org/wiki/Karl_Weierstraß",
+      "region": "DE-NI"
+    },
+    {
+      "persona": "weierstrass",
+      "tipo": "muerte",
+      "desde": 1897,
+      "lugar": "Berlín",
+      "lat": 52.517,
+      "lon": 13.383,
+      "texto": "Acá murió Weierstrass, de neumonía. Había pasado sus últimos tres años sin poder moverse.",
+      "fuente": "https://es.wikipedia.org/wiki/Karl_Weierstraß",
+      "region": "DE-BE"
+    },
+    {
+      "persona": "hamilton",
+      "tipo": "nacimiento",
+      "desde": 1805,
+      "lugar": "Dublín",
+      "lat": 53.35,
+      "lon": -6.26,
+      "texto": "Acá nació Hamilton, el cuarto de nueve hermanos.",
+      "fuente": "https://es.wikipedia.org/wiki/William_Rowan_Hamilton",
+      "region": "IRL-5575"
+    },
+    {
+      "persona": "hamilton",
+      "tipo": "curiosidad",
+      "desde": 1813,
+      "lugar": "Dublín",
+      "lat": 53.35,
+      "lon": -6.26,
+      "texto": "A los ocho años perdió un duelo de cálculo mental contra un nene prodigio, y dejó un poco los idiomas por las matemáticas.",
+      "fuente": "https://es.wikipedia.org/wiki/William_Rowan_Hamilton",
+      "region": "IRL-5575"
+    },
+    {
+      "persona": "hamilton",
+      "tipo": "trabajo",
+      "desde": 1827,
+      "hasta": 1865,
+      "lugar": "Observatorio de Dunsink, Dublín",
+      "lat": 53.387,
+      "lon": -6.338,
+      "texto": "Lo eligieron Astrónomo Real siendo estudiante. Observar el cielo lo enfermaba seguido, y se lo dejó a su asistente.",
+      "fuente": "https://es.wikipedia.org/wiki/William_Rowan_Hamilton",
+      "region": "IRL-5574"
+    },
+    {
+      "persona": "hamilton",
+      "tipo": "curiosidad",
+      "desde": 1843,
+      "lugar": "Broom Bridge, Dublín",
+      "lat": 53.373,
+      "lon": -6.3,
+      "texto": "Paseaba con su esposa cuando se le ocurrieron los cuaterniones, y grabó la fórmula con la navaja en una piedra del puente.",
+      "fuente": "https://es.wikipedia.org/wiki/William_Rowan_Hamilton",
+      "region": "IRL-5575"
+    },
+    {
+      "persona": "hamilton",
+      "tipo": "curiosidad",
+      "desde": 1848,
+      "lugar": "Trinity College, Dublín",
+      "lat": 53.344,
+      "lon": -6.258,
+      "texto": "Dio acá varios cursos sobre los cuaterniones, con lo que después reunió en el libro Lectures on Quaternions.",
+      "fuente": "https://es.wikipedia.org/wiki/William_Rowan_Hamilton",
+      "region": "IRL-5575"
+    },
+    {
+      "persona": "hamilton",
+      "tipo": "muerte",
+      "desde": 1865,
+      "lugar": "Dublín",
+      "lat": 53.35,
+      "lon": -6.26,
+      "texto": "Acá murió, tras un ataque de gota. Hasta el final siguió trabajando en un libro sobre los cuaterniones.",
+      "fuente": "https://es.wikipedia.org/wiki/William_Rowan_Hamilton",
+      "region": "IRL-5575"
+    },
+    {
+      "persona": "hamilton",
+      "tipo": "tumba",
+      "desde": 1865,
+      "lugar": "Cementerio Mount Jerome, Dublín",
+      "lat": 53.325,
+      "lon": -6.284,
+      "texto": "Está enterrado en este cementerio. Los cuaterniones se escriben con una H en su honor.",
+      "fuente": "https://es.wikipedia.org/wiki/William_Rowan_Hamilton",
+      "region": "IRL-5575"
+    },
+    {
+      "persona": "hamilton",
+      "tipo": "curiosidad",
+      "desde": 1958,
+      "lugar": "Broom Bridge, Dublín",
+      "lat": 53.373,
+      "lon": -6.3,
+      "texto": "El mandatario irlandés Éamon de Valera, también matemático, inauguró una placa. De lo que grabó Hamilton no queda rastro.",
+      "fuente": "https://es.wikipedia.org/wiki/William_Rowan_Hamilton",
+      "region": "IRL-5575"
+    },
+    {
+      "persona": "hamilton",
+      "tipo": "curiosidad",
+      "desde": 1989,
+      "lugar": "Observatorio de Dunsink, Dublín",
+      "lat": 53.387,
+      "lon": -6.338,
+      "texto": "Desde acá, los matemáticos salen a caminar hasta el puente donde se le ocurrieron los cuaterniones.",
+      "fuente": "https://es.wikipedia.org/wiki/William_Rowan_Hamilton",
+      "region": "IRL-5574"
+    },
+    {
+      "persona": "hermite",
+      "tipo": "nacimiento",
+      "desde": 1822,
+      "lugar": "Dieuze",
+      "lat": 48.812,
+      "lon": 6.72,
+      "texto": "Acá nació Hermite, el sexto de siete hermanos. Su padre dejó la ingeniería en una salina para vender telas.",
+      "fuente": "https://es.wikipedia.org/wiki/Charles_Hermite",
+      "region": "FR-57"
+    },
+    {
+      "persona": "hermite",
+      "tipo": "vivio",
+      "desde": 1828,
+      "lugar": "Nancy",
+      "lat": 48.694,
+      "lon": 6.185,
+      "texto": "Su familia se mudó acá cuando era chico. Tenía una malformación en el pie derecho que no lo dejaba moverse bien.",
+      "fuente": "https://es.wikipedia.org/wiki/Charles_Hermite",
+      "region": "FR-54"
+    },
+    {
+      "persona": "hermite",
+      "tipo": "estudio",
+      "desde": 1840,
+      "lugar": "Collège Royal Louis le Grand, París",
+      "lat": 48.857,
+      "lon": 2.352,
+      "texto": "Su maestro, que antes le había enseñado a Galois, vio que era bueno y lo animó a leer a Euler, Lagrange y Gauss.",
+      "fuente": "https://es.wikipedia.org/wiki/Charles_Hermite",
+      "region": "FR-75"
+    },
+    {
+      "persona": "hermite",
+      "tipo": "estudio",
+      "desde": 1842,
+      "lugar": "École Polytechnique",
+      "lat": 48.857,
+      "lon": 2.352,
+      "texto": "No lo dejaron seguir por su pie deformado. Para volver le pusieron condiciones, no las aceptó y se fue sin recibirse.",
+      "fuente": "https://es.wikipedia.org/wiki/Charles_Hermite",
+      "region": "FR-75"
+    },
+    {
+      "persona": "hermite",
+      "tipo": "curiosidad",
+      "desde": 1847,
+      "lugar": "Facultad de Ciencias de París",
+      "lat": 48.857,
+      "lon": 2.352,
+      "texto": "Aprobó acá el bachillerato de matemáticas. El jurado le puso dos bolas blancas en matemáticas y una roja en física.",
+      "fuente": "https://es.wikipedia.org/wiki/Charles_Hermite",
+      "region": "FR-75"
+    },
+    {
+      "persona": "hermite",
+      "tipo": "trabajo",
+      "desde": 1869,
+      "hasta": 1878,
+      "lugar": "École Polytechnique",
+      "lat": 48.857,
+      "lon": 2.352,
+      "texto": "Enseñó Análisis en la misma escuela que, de alumno, no lo había dejado seguir por su pie.",
+      "fuente": "https://es.wikipedia.org/wiki/Charles_Hermite",
+      "region": "FR-75"
+    },
+    {
+      "persona": "hermite",
+      "tipo": "muerte",
+      "desde": 1901,
+      "lugar": "París",
+      "lat": 48.857,
+      "lon": 2.352,
+      "texto": "Acá murió Hermite, a los 78 años. Su yerno, el matemático Émile Picard, publicó después la mayor parte de su obra.",
+      "fuente": "https://es.wikipedia.org/wiki/Charles_Hermite",
+      "region": "FR-75"
+    },
+    {
+      "persona": "cramer",
+      "tipo": "nacimiento",
+      "desde": 1704,
+      "lugar": "Ginebra",
+      "lat": 46.2,
+      "lon": 6.15,
+      "texto": "Acá nació Cramer.",
+      "fuente": "https://es.wikipedia.org/wiki/Gabriel_Cramer",
+      "region": "CH-GE"
+    },
+    {
+      "persona": "cramer",
+      "tipo": "trabajo",
+      "desde": 1724,
+      "hasta": 1727,
+      "lugar": "Ginebra",
+      "lat": 46.2,
+      "lon": 6.15,
+      "texto": "Fue profesor de matemática en la universidad. A los 20 ya era adjunto, dos años después de doctorarse.",
+      "fuente": "https://es.wikipedia.org/wiki/Gabriel_Cramer",
+      "region": "CH-GE"
+    },
+    {
+      "persona": "cramer",
+      "tipo": "curiosidad",
+      "desde": 1731,
+      "lugar": "París",
+      "lat": 48.857,
+      "lon": 2.352,
+      "texto": "Le presentó a la Academia de las Ciencias un trabajo sobre por qué se inclinan las órbitas de los planetas.",
+      "fuente": "https://es.wikipedia.org/wiki/Gabriel_Cramer",
+      "region": "FR-75"
+    },
+    {
+      "persona": "cramer",
+      "tipo": "obra",
+      "desde": 1750,
+      "lugar": "Ginebra",
+      "lat": 46.2,
+      "lon": 6.15,
+      "texto": "Publicó la regla de Cramer en un libro sobre curvas algebraicas. Maclaurin había publicado el método dos años antes.",
+      "fuente": "https://es.wikipedia.org/wiki/Gabriel_Cramer",
+      "region": "CH-GE"
     }
   ]
 }
