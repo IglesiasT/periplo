@@ -77,9 +77,10 @@ def esta_en(cita: str, articulo: wikipedia.Articulo) -> bool:
 
 
 def _menciona(texto: str, nombre: str) -> bool:
-    """Si el texto dice ese nombre, entero, sin mirar tildes ni mayúsculas."""
-    nombre = normalizar(nombre)
-    return bool(nombre) and re.search(rf'\b{re.escape(nombre)}\b', normalizar(aplanar(texto))) is not None
+    """Si el texto dice ese nombre, entero, sin mirar tildes ni mayúsculas, y con los guiones y apóstrofos como
+    espacios: 'Bad-Pyrmont' es 'Bad Pyrmont' y 'Lincoln’s Inn' es "Lincoln's Inn"."""
+    texto, nombre = (normalizar(re.sub(r'["-]', ' ', aplanar(t))) for t in (texto, nombre))
+    return bool(nombre) and re.search(rf'\b{re.escape(nombre)}\b', texto) is not None
 
 
 def _menciona_anio(texto: str, anio: int) -> bool:

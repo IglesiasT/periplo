@@ -248,6 +248,14 @@ class RevisarPropuestaTests(ArticulosTemporales, SimpleTestCase):
         self.assertEstado({**NACIMIENTO, 'lugar': 'Biblioteca, Leipzig'}, 'dudoso', 'no nombra el lugar')
         self.assertEstado({**NACIMIENTO, 'lugar': 'Lipsia, hoy Leipzig'}, 'pasa')
 
+    def test_un_lugar_con_guion_o_con_apostrofo_se_encuentra_igual(self):
+        for escrito, lugar in (('Bad-Pyrmont', 'Bad Pyrmont'), ('Lincoln’s Inn', "Lincoln's Inn, Londres")):
+            with self.subTest(lugar=lugar):
+                self.bajado(f'{ES}Leibniz', f'Estuvo en {escrito} en 1716.')
+                hecho = {**MUERTE, 'cita': f'Estuvo en {escrito} en 1716', 'lugar': lugar}
+                self.assertEstado(hecho, 'pasa')
+        self.assertEstado({**hecho, 'lugar': 'Pyrmont'}, 'dudoso', 'no nombra el lugar')
+
     def test_en_otro_idioma_vale_el_nombre_del_lugar_en_ese_idioma(self):
         self.bajado(f'{EN}Leibniz', 'He visited London in 1673.')
         self.bajado(f'{EN}London', lat=51.507, lon=-0.128)
