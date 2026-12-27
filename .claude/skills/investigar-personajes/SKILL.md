@@ -97,6 +97,21 @@ Después, `python verificar.py` desde la raíz tiene que pasar entero, y mirar l
 
 El PR va con la skill `abrir-pr` cuando Tomás lo pida, con la cuenta de aprobados, dudosos y descartados y los pasajes de los aprobados. **Sin auto-merge**: la revisión automática puede aprobar un PR que solo cambia datos, y entraría sin que él lea los textos.
 
+## Cuánto se le puede creer al verificador
+
+Se probó el 27/12/2026 con los 62 hechos que ya estaban en el repo, mezclados con 20 falsos hechos a propósito (año corrido, otro lugar, otro tipo, un detalle inventado, otra persona), sin avisarle:
+
+| | Refutado | Dudoso | Confirmado |
+|---|---|---|---|
+| 20 falsos | 18 | 2 | 0 |
+| 62 reales | 0 | 12 | 50 |
+
+- **Un dudoso no es un error.** Casi siempre es algo cierto que el artículo no dice con todas las letras: un año que sale de restar, un lugar que se deduce. Pero también aparecen imprecisiones de verdad: leer el motivo.
+- **No es parejo con lo que se deduce.** A veces confirma un lugar que el artículo no nombra y a veces lo deja dudoso. Leer también los motivos de los confirmados: ahí lo aclara.
+- **Compara con el artículo, no con la verdad.** Si el artículo está mal, lo va a confirmar.
+
+Si se cambian sus instrucciones, repetir la prueba con otros falsos. Un falso y el hecho real del que sale no pueden ir en el mismo archivo: la contradicción lo delata.
+
 ## Cuándo frenar y preguntar
 
 - Una persona no llega a 3 hechos sólidos: ofrecer otra en su lugar.
