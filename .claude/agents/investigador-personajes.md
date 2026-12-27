@@ -31,6 +31,7 @@ Te pasan: la clave de la persona (`leibniz`), su nombre, la URL de su artículo,
 - `obra` y `curiosidad` son para lo que no implica haber estado ahí, como la ciudad donde transcurre una novela: no cuentan para "te cruzaste con…".
 - `vivio`, `estudio` y `trabajo` sí dicen que estuvo. Usalos solo si el artículo lo dice.
 - Una visita corta no es `vivio`: es `curiosidad`.
+- El año es el de lo que dice el tipo. Un `trabajo` con `desde` 1886 se lee como que empezó ese año: si en 1886 solo pasó algo en un trabajo que ya tenía, es `curiosidad`.
 
 ## El texto
 
