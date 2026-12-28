@@ -44,6 +44,7 @@ window.dioramas = {
     for (const escena of montadas) escena.destruir()
     const fila = document.getElementById('fila')
     fila.replaceChildren()
+    document.getElementById('hoja').replaceChildren()
     montadas = await Promise.all(celdas.map(async ({ tema: nombre, avance, vista, giro = 0, ancho, alto, titulo }) => {
       const tema = TEMAS[nombre]
       const figura = document.createElement('figure'), canvas = document.createElement('canvas'), pie = document.createElement('figcaption')

@@ -63,6 +63,7 @@ El mismo diorama se ve de cuatro maneras, y tiene que funcionar en todas:
 - **Lo que falta son solo los cantos** de cada pieza, los de más de 25°. Un cilindro de 20 lados no tiene cantos a lo alto y una esfera lisa no tiene ninguno: para lo de un objetivo usá pocos lados (6 a 10).
 - **Muchas piezas chicas encimadas son una mancha** en Matriz y en los hologramas. Menos y más grandes.
 - Las transparencias dejan ver lo de adentro: no escondas piezas dentro de otras.
+- Lo hueco y redondo (un anfiteatro, una muralla) se transparenta en los hologramas: el frente y el fondo se suman. Hacé el fondo más alto que el frente, y pocas partes grandes: en el Coliseo de Roma, un arco por país se lee y dos eran una mancha.
 
 ## Las reglas
 
