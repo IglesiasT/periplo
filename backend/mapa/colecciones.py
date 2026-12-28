@@ -1,7 +1,8 @@
 """
 Colecciones de hechos ubicados en el mapa: quién nació, vivió o escribió en cada lugar. Un archivo por tema en
-data/colecciones/, escrito a mano (ver su LEEME.md): son la única fuente, no hay nada en la base ni se pide nada a
-internet. Se leen en cada pedido, así que editar un archivo alcanza con recargar la página.
+data/colecciones/ (ver su LEEME.md): son la única fuente, no hay nada en la base ni la app pide nada a internet. Se
+escriben a mano o con la skill investigar-personajes, que los controla con propuestas.py antes de sumarlos. Se leen en
+cada pedido, así que editar un archivo alcanza con recargar la página.
 
 Un archivo con errores se saltea entero, con el detalle en la consola: el resto sigue andando.
 """

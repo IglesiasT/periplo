@@ -1,6 +1,11 @@
 # Colecciones: quién pasó por cada lugar
 
-Un archivo `.json` por tema. Se escriben a mano y son la única fuente: nada de esto se guarda en la base ni se baja de internet. Lo que está acá se ve en la ficha de cada región ("Quién pasó por acá"), en el mapa con el chip Personajes y al mirar un año.
+Un archivo `.json` por tema. Son la única fuente que lee la app: nada de esto se guarda en la base, y la app no consulta nada afuera. Lo que está acá se ve en la ficha de cada región ("Quién pasó por acá"), en el mapa con el chip Personajes y al mirar un año.
+
+Se escriben de dos maneras:
+
+- **a mano**, como se explica acá;
+- **con la skill `investigar-personajes`**: unos agentes leen Wikipedia y proponen los hechos, que después controlan el código (`revisar_propuesta`) y un segundo agente. Nada entra sin el OK de Tomás.
 
 Para sumar un tema alcanza con un archivo nuevo; para sacarlo, con borrarlo.
 
