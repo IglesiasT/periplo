@@ -38,7 +38,10 @@ if not SECRET_KEY:
 # SECURITY WARNING: don't run with debug turned on in production!
 DEBUG = os.environ.get('DJANGO_DEBUG', 'False').lower() in ('1', 'true', 'yes')
 
-ALLOWED_HOSTS = []
+# Los nombres con los que se entra desde otro dispositivo, separados por comas (el de la compu en Tailscale). Por ahí la
+# app es de solo lectura: ver mapa/middleware.py. Vacío, solo se entra desde esta máquina.
+HOSTS_LECTURA = [host.strip().lower() for host in os.environ.get('PERIPLO_HOSTS', '').split(',') if host.strip()]
+ALLOWED_HOSTS = ['.localhost', '127.0.0.1', '[::1]', *HOSTS_LECTURA]
 
 
 # Application definition
@@ -56,6 +59,7 @@ INSTALLED_APPS = [
 
 MIDDLEWARE = [
     'django.middleware.security.SecurityMiddleware',
+    'mapa.middleware.SoloLecturaDesdeAfueraMiddleware',
     'mapa.middleware.SoloOrigenLocalMiddleware',
     'django.contrib.sessions.middleware.SessionMiddleware',
     'django.middleware.common.CommonMiddleware',
@@ -140,8 +144,16 @@ MEDIA_ROOT = BASE_DIR / 'media'
 # No /banderas/: ahí van las de los países de hoy, que sirve Vite desde frontend/public/.
 BANDERAS_URL = '/banderas-historicas/'
 BANDERAS_DIR = BASE_DIR / 'banderas'
-# Windows no siempre sabe qué es un .webp y Django lo serviría como application/octet-stream.
-mimetypes.add_type('image/webp', '.webp')
+# La app compilada (npm run build), para el celular: la sirve Django (ver mapa/vistas/app.py).
+APP_DIR = BASE_DIR.parent / 'frontend' / 'dist'
+
+# Windows no siempre sabe qué son, o el registro dice otra cosa, y el navegador rechaza lo que llega con otro tipo.
+for extension, tipo in {
+    '.webp': 'image/webp', '.svg': 'image/svg+xml', '.css': 'text/css', '.js': 'text/javascript',
+    '.mjs': 'text/javascript',
+    '.woff2': 'font/woff2', '.geojson': 'application/geo+json', '.webmanifest': 'application/manifest+json',
+}.items():
+    mimetypes.add_type(tipo, extension)
 
 # Default primary key field type
 # https://docs.djangoproject.com/en/5.2/ref/settings/#default-auto-field

@@ -8,6 +8,7 @@ import { paisConBandera } from '../banderas'
 import { colorDeTono, formatearAnio } from '../historia'
 import { useGuardarFicha, useMarcar, useRegion } from '../hooks/consultas'
 import { type BorradorDeFicha, borradorASalvo, esBorradorDeFicha, soltarBorrador, useBorrador } from '../hooks/useBorrador'
+import { SOLO_LECTURA } from '../lectura'
 import type { EstadoMarca, RegionDetalle } from '../types'
 import { useConfirmar } from '../hooks/useConfirmar'
 import { useTema } from '../tema/contexto'
@@ -43,9 +44,16 @@ export default function RegionFicha({ codigo, onElegirViaje }: Props) {
         {ancestros.length ? `${capitalizar(ETIQUETAS_NIVEL[nivel])} de ${ancestros.map((a) => a.nombre).join(', ')}`
           : capitalizar(ETIQUETAS_NIVEL[nivel])}
       </p>
-      <EnElMapa region={region.data} />
+      {SOLO_LECTURA ? region.data.marca && (
+        <p className="tenue">En el mapa: {ETIQUETAS_MARCA[region.data.marca.estado].toLowerCase()}</p>
+      ) : <EnElMapa region={region.data} />}
       {/* key: al cambiar de región, el editor arranca cerrado y con el texto de la nueva. */}
-      <Texto key={codigo} region={region.data} />
+      {SOLO_LECTURA ? (
+        <section>
+          <h3>Ficha</h3>
+          <TextoGuardado region={region.data} />
+        </section>
+      ) : <Texto key={codigo} region={region.data} />}
       <Visitas region={region.data} onElegirViaje={onElegirViaje} />
       <PersonajesRegion codigo={codigo} />
       <Historia region={region.data} />
@@ -55,6 +63,16 @@ export default function RegionFicha({ codigo, onElegirViaje }: Props) {
 
 function capitalizar(texto: string): string {
   return texto.charAt(0).toUpperCase() + texto.slice(1)
+}
+
+function TextoGuardado({ region: { ficha, nombre } }: { region: RegionDetalle }) {
+  if (!ficha) return <p className="vacio">Todavía no escribiste nada sobre {nombre}.</p>
+  return (
+    <>
+      <div className="ficha-texto"><Markdown>{ficha.texto}</Markdown></div>
+      <p className="tenue cursiva">Última edición: {formatearFecha(ficha.actualizada.slice(0, 10))}</p>
+    </>
+  )
 }
 
 const textoDe = (borrador: BorradorDeFicha) => (typeof borrador === 'string' ? borrador : borrador.texto)
@@ -129,14 +147,7 @@ function Texto({ region }: { region: RegionDetalle }) {
             {ficha && <span className="tenue">Vaciala y guardá para borrarla.</span>}
           </div>
         </div>
-      ) : ficha ? (
-        <>
-          <div className="ficha-texto"><Markdown>{ficha.texto}</Markdown></div>
-          <p className="tenue cursiva">Última edición: {formatearFecha(ficha.actualizada.slice(0, 10))}</p>
-        </>
-      ) : (
-        <p className="vacio">Todavía no escribiste nada sobre {region.nombre}.</p>
-      )}
+      ) : <TextoGuardado region={region} />}
     </section>
   )
 }

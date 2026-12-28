@@ -1,4 +1,4 @@
-import { useRef } from 'react'
+import { type ReactNode, useRef } from 'react'
 import { useCerrarDesplegable } from '../hooks/useCerrarDesplegable'
 import { IconoCapas } from './Iconos'
 import type { Lente } from './mapa/Mapa'
@@ -11,13 +11,15 @@ const LENTES: { lente: Lente; nombre: string; ayuda: string }[] = [
 ]
 
 interface Props {
+  /** En el celular, los colores del mapa se explican acá adentro: la barra no tiene lugar para la leyenda. */
+  leyenda?: ReactNode
   lente: Lente
   onCambiar: (lente: Lente) => void
 }
 
 /** Qué nivel muestra el mapa, como los modos de mapa de Victoria 3. Es un chip con la lente puesta que despliega
  *  las cuatro. Son radios de verdad: se recorren con las flechas del teclado como cualquier grupo de opciones. */
-export default function SelectorLente({ lente, onCambiar }: Props) {
+export default function SelectorLente({ lente, onCambiar, leyenda }: Props) {
   const desplegable = useRef<HTMLDetailsElement>(null)
   const actual = LENTES.find((opcion) => opcion.lente === lente) ?? LENTES[0]
 
@@ -40,6 +42,7 @@ export default function SelectorLente({ lente, onCambiar }: Props) {
             <span className="lente-ayuda">{opcion.ayuda}</span>
           </label>
         ))}
+        {leyenda}
       </fieldset>
     </details>
   )

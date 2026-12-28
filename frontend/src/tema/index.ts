@@ -45,4 +45,6 @@ export function aplicarTema(tema: Tema, raiz: HTMLElement = document.documentEle
   raiz.style.colorScheme = tema.esquema
   raiz.dataset.tema = tema.id
   raiz.dataset.pestanias = tema.rasgos.pestanias
+  // La barra de estado del celular, sobre la app instalada.
+  raiz.ownerDocument.querySelector('meta[name="theme-color"]')?.setAttribute('content', tema.ui.papel)
 }

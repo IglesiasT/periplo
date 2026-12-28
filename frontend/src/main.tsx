@@ -7,6 +7,8 @@ import './index.css'
 import { ErrorApi, reintentar } from './api'
 import { avisar } from './avisos'
 import App from './App.tsx'
+import { prepararCopia } from './copia'
+import { SOLO_LECTURA } from './lectura'
 import BarreraDeErrores from './components/BarreraDeErrores'
 import { ProveedorConfirmacion } from './components/Confirmacion'
 import { ProveedorTema } from './tema/ProveedorTema'
@@ -22,8 +24,12 @@ const clienteConsultas = new QueryClient({
       avisar(`${String(que)}. ${error.message}`)
     },
   }),
-  defaultOptions: { queries: { refetchOnWindowFocus: false, retry: reintentar } },
+  // networkMode: el servidor es la compu (o la copia del celular), no internet. Sin red, pedir igual.
+  defaultOptions: { queries: { refetchOnWindowFocus: false, retry: reintentar, networkMode: 'always' } },
 })
+
+// En el celular, una copia para verlo con la compu apagada. Solo en la app compilada: Vite cambia sus archivos todo el tiempo.
+if (SOLO_LECTURA && import.meta.env.PROD) void prepararCopia()
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>

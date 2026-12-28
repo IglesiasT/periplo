@@ -264,7 +264,15 @@ Los íconos de la barra (`components/Iconos.tsx`) son trazos de 1,6 en `currentC
 
 El ritmo sale de una escala corta de 4px (4 · 8 · 12 · 16 · 24). Las secciones del panel se separan con 26px arriba y 8px abajo; las filas de lista, con filetes de 1px en `linea` y 8–10px de aire. Las pestañas (Viajes · Logros · Fichas · Números) ocupan todo el ancho, en partes iguales.
 
-**Responsive:** todavía no hay adaptación a pantallas chicas. El celular de lectura (mapa y fichas) es un uso confirmado que este layout aún no resuelve.
+**En el celular** (hasta 640px de ancho; la referencia es un iPhone 17, 402×681 en Safari). Es para leer, muchas veces para mostrárselo a alguien. Desde 641px, también acostado, vale el layout de arriba.
+
+- **Panel:** una hoja que sube desde abajo, de borde a borde, con tres alturas: **cerrada** (56px, "Periplo · 4 países"), **media** (la mitad, siempre la primera al abrir) y **entera** (deja 44px de mapa). Se cambia con un toque en la manija, arrastrándola o con la ×. No lleva el encabezado ni el asa del costado, y el selector de tema va al final de lo que se lee.
+- **Tocar una región** abre su ficha a media altura y acerca el mapa a ella, en la mitad que queda a la vista.
+- **Chips:** una fila de 44px encima de la hoja cerrada: Época, Mi periplo, Personajes y Vista. Con la hoja abierta se van. Las tarjetas y los menús ocupan el ancho de la barra. La leyenda va adentro de Vista.
+- **Época:** sus entidades arrancan plegadas en su título, arriba a la izquierda.
+- **No van:** el zoom, la escala, la rosa (el mapa no gira), Exportar ni la vitrina. Los créditos quedan plegados en su ⓘ, arriba a la derecha: el IGN pide que estén.
+- **El mapa arranca** en el país del que más provincias se visitaron, porque el mundo entero no entra.
+- Todo lo que se toca mide 44px (36px adentro de una tarjeta), y se respeta lo que tapan la muesca y la barra del iPhone (`env(safe-area-inset-*)`).
 
 ## Elevation & Depth
 

@@ -2,6 +2,7 @@ import type {
   Coleccion, DatosViaje, DatosVisita, Epoca, EstadoMarca, Estadisticas, EstadosRegiones, Ficha, FichaResumen, Foto,
   Logro, Marca, MarcaResumen, RegionDetalle, Repeticion, Viaje, Visita,
 } from './types'
+import { anotarRespuesta } from './copia'
 import {
   QUIZAS_SE_GUARDO, RESPUESTA_ILEGIBLE, SERVIDOR_FALLO, SIN_SERVIDOR, TARDA_DEMASIADO, YA_NO_EXISTE,
 } from './fallos'
@@ -61,6 +62,7 @@ export async function pedir<T>(metodo: string, url: string, cuerpo?: unknown): P
     headers: cuerpo === undefined || esFormulario ? {} : { 'Content-Type': 'application/json' },
     body: cuerpo === undefined ? undefined : esFormulario ? cuerpo : JSON.stringify(cuerpo),
   }).catch((causa: unknown) => contarCorte(causa, SIN_SERVIDOR))
+  anotarRespuesta(respuesta)
   if (!respuesta.ok) {
     throw new ErrorApi(respuesta.status, await cuerpoDeError(respuesta))
   }

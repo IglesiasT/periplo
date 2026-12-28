@@ -10,6 +10,9 @@ import { CAPAS_FOTOS, CAPAS_PERSONAJES, capasConsultables, type Lente, provincia
 import { hechosDelRombo } from './personajes'
 import { htmlPopupEntidad, htmlPopupFoto, htmlPopupPersonajes, htmlPopupRegion, htmlPopupResumen } from './popup'
 
+// Cuánto después de un toque puede llegar el mousemove que inventa el navegador (ms).
+const ESPERA_TOQUE = 1000
+
 /** Lo que los handlers del mapa necesitan saber de React en el momento de cada evento. */
 export interface EstadoInteracciones {
   lente: Lente
@@ -53,7 +56,12 @@ export function conectarInteracciones(map: maplibregl.Map, estado: () => EstadoI
     return { hechos, abre: rombo.properties.abre as number | undefined, donde: [hechos[0].lon, hechos[0].lat] as [number, number] }
   }
 
+  // Con el dedo no hay "pasar por encima", pero después de un toque el navegador manda un mousemove y el popup quedaría
+  // abierto. Se mira el toque y no si la pantalla es táctil: hay computadoras con las dos cosas.
+  let ultimoToque = -Infinity
+  map.getCanvasContainer().addEventListener('touchend', (e) => { ultimoToque = e.timeStamp }, { passive: true })
   map.on('mousemove', (e) => {
+    if (e.originalEvent.timeStamp - ultimoToque < ESPERA_TOQUE) return
     // Un rombo va antes que la región de abajo, salvo marcando: ahí el click es de la región.
     const rombo = estado().alClickearRegion ? undefined : romboEn(e.point)
     if (rombo) {
