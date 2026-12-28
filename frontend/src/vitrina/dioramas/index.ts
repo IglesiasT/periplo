@@ -7,20 +7,29 @@
  */
 import type { Constructor } from '../piezas'
 import { asiria } from './asiria'
+import { austria_hungria } from './austria_hungria'
+import { babilonia } from './babilonia'
+import { bizancio } from './bizancio'
 import { bosforo } from './bosforo'
 import { campania_libertadora } from './campania_libertadora'
 import { continentes } from './continentes'
 import { cuyo } from './cuyo'
+import { habsburgo } from './habsburgo'
 import { jurisdicciones } from './jurisdicciones'
 import { litoral } from './litoral'
 import { mercosur } from './mercosur'
 import { noa } from './noa'
+import { otomano } from './otomano'
 import { pacto_de_varsovia } from './pacto_de_varsovia'
 import { patagonia } from './patagonia'
 import { plata } from './plata'
+import { primer_reich } from './primer_reich'
 import { qhapaq_nan } from './qhapaq_nan'
+import { roma } from './roma'
 import { ruta_de_la_seda } from './ruta_de_la_seda'
+import { segundo_reich } from './segundo_reich'
 import { sudamerica } from './sudamerica'
+import { tercer_reich } from './tercer_reich'
 import { virreinato } from './virreinato'
 
 export const DIORAMAS: Record<string, Constructor> = {
@@ -40,6 +49,15 @@ export const DIORAMAS: Record<string, Constructor> = {
   campania_libertadora,
   pacto_de_varsovia,
   ruta_de_la_seda,
+  babilonia,
+  roma,
+  bizancio,
+  primer_reich,
+  habsburgo,
+  otomano,
+  austria_hungria,
+  segundo_reich,
+  tercer_reich,
 }
 
 /** Las piezas del diorama de un logro, sin las de objetivos que el logro no tiene. null si todavía no tiene diorama. */
