@@ -9,6 +9,7 @@
     "lint": "oxlint",
     "test": "vitest run",
     "e2e": "node e2e/recorrido.mjs",
+    "e2e:celular": "node e2e/celular.mjs",
     "banderas": "node scripts/banderas.mjs",
     "preview": "vite preview"
   },

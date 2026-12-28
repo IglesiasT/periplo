@@ -133,17 +133,19 @@ interface PisadasProps {
   /** Los años que cuenta este mapa, y los hechos de los personajes en ellos. */
   tramo: ReturnType<typeof tramoDe> | null
   hechos: Hecho[]
+  /** Arranca plegado en su título: en el celular, abierto taparía el mapa. */
+  plegado?: boolean
 }
 
 /** "En 1800 pisaste territorio de X entidades", y quién andaba por ahí: ocupa el lugar de la leyenda mientras se
  *  mira un año. */
-export function EntidadesPisadas({ epoca, tramo, hechos }: PisadasProps) {
+export function EntidadesPisadas({ epoca, tramo, hechos, plegado = false }: PisadasProps) {
   const { pisadas } = epoca
   const personas = andaban(hechos)
   const { tema } = useTema()
   return (
     // Se pliega para ver el mapa de abajo, y sigue plegado al cambiar de año.
-    <details className="epoca-panel" open>
+    <details className="epoca-panel" open={!plegado}>
       <summary className="leyenda-titulo">
         En {formatearAnio(epoca.anio)}<span className="epoca-panel-periodo"> · {periodoDe(epoca.anio)}</span>
       </summary>

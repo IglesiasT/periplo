@@ -1,5 +1,6 @@
 import { ETIQUETAS_NIVEL, etiquetaVisita } from '../etiquetas'
 import { useActualizarVisita, useBorrarVisita } from '../hooks/consultas'
+import { SOLO_LECTURA } from '../lectura'
 import type { Visita } from '../types'
 import { useConfirmar } from '../hooks/useConfirmar'
 
@@ -37,7 +38,7 @@ export default function VisitasLista({ visitas, onAviso }: Props) {
             <span className="tenue">{ETIQUETAS_NIVEL[visita.region_nivel]}</span>
             {visita.desde_notion && <span className="etiqueta">Notion</span>}
           </div>
-          {visita.desde_notion ? (
+          {visita.desde_notion || SOLO_LECTURA ? (
             <span className="tenue">
               {etiquetaVisita(visita)}
             </span>

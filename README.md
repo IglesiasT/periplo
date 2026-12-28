@@ -47,6 +47,7 @@ backend/     Django + Django REST Framework + SQLite
   mapa/      app: modelos, reglas de cada dominio (epocas, estadisticas, logros…) y management commands
   mapa/vistas/  la API, un archivo por dominio: viajes, regiones, fichas, historia y numeros
   mapa/tests/   los tests, también por dominio
+  mapa/middleware.py  quién puede escribir: solo esta máquina
   data/entidades_es.json  nombres en castellano de las entidades históricas (escritos a mano)
   data/colecciones/       personajes y hechos ubicados en el mapa, un JSON por tema (a mano o con investigar-personajes)
   data/provincias_es.json correcciones a los nombres en castellano de las provincias
@@ -55,6 +56,8 @@ backend/     Django + Django REST Framework + SQLite
 frontend/    React + TypeScript + Vite + MapLibre GL + TanStack Query + react-markdown
   src/tema/            temas visuales: todo color y toda fuente de la app ("Atlas de gabinete" por defecto)
   src/components/mapa/ el mapa: estilo (capas y expresiones), vista, fotos, leyenda y rosa de los vientos
+  src/sw.js            el service worker: la copia sin conexión del celular
+  e2e/                 los recorridos en Chrome: recorrido.mjs (la compu) y celular.mjs
   public/geo/{paises,provincias,departamentos}.geojson   geometrías simplificadas (generadas y commiteadas)
 ```
 
@@ -147,6 +150,37 @@ Vite reenvía las llamadas a `/api` hacia Django (ver `frontend/vite.config.ts`)
 
 > Si preferís activar el entorno con `.venv\Scripts\Activate.ps1` y PowerShell lo bloquea, corré una vez `Set-ExecutionPolicy -Scope CurrentUser RemoteSigned`. Los comandos de arriba no lo necesitan.
 
+## En el celular
+
+Periplo se puede leer en el teléfono, como una app instalada. **Desde ahí no se edita nada:** Django rechaza todo lo que escriba y el admin, aunque se arme el pedido a mano. Se llega por [Tailscale](https://tailscale.com), una red privada entre tus dispositivos: nada queda publicado en internet.
+
+Una sola vez:
+
+1. Instalá Tailscale en la compu y en el teléfono, con la misma cuenta.
+2. En la [consola de Tailscale](https://login.tailscale.com/admin/dns), prendé **MagicDNS** y **HTTPS Certificates**. El nombre de la compu queda en un registro público de certificados: si dice algo tuyo, cambialo antes.
+3. Poné ese nombre en `backend/.env` y reiniciá Django: `PERIPLO_HOSTS=compu.algo.ts.net` (sin `https://`).
+4. Compilá la app y publicala en tu red:
+
+   ```powershell
+   cd frontend
+   npm run build
+   tailscale serve --bg 8000
+   ```
+
+   `--bg` lo deja funcionando también después de reiniciar la compu. Si falta prender algo en la consola, el comando da el enlace.
+
+5. En el iPhone, abrí `https://compu.algo.ts.net` en Safari y elegí **Compartir → Agregar a inicio**.
+
+> Siempre `tailscale serve`, nunca `tailscale funnel`: `funnel` lo abre a todo internet.
+
+Después:
+
+- Con Django prendido, la app muestra lo de ahora. `npm run dev` no hace falta: Django sirve la app compilada.
+- Si cambia el código, hay que volver a correr `npm run build`. El teléfono toma la versión nueva la próxima vez que se abra.
+- **Con la compu apagada se ve igual**, con lo de la última vez que hubo conexión: el mapa, los viajes, las fichas de lo visitado, los logros y las miniaturas. El panel avisa de cuándo es. Las fotos en grande necesitan conexión, y de los mapas históricos quedan los años que ya miraste. Antes de salir, abrila una vez y esperá el "Guardado para verlo sin conexión" que aparece al final del panel.
+- Esa copia vive en el teléfono: quien lo desbloquee la puede ver. Se va al borrar la app.
+- Para dejar de compartirla: `tailscale serve reset` (saca todo lo que esa compu comparte con `serve`).
+
 ## Respaldos
 
 Las fichas, las fotos, las marcas y las visitas cargadas a mano viven solo en `db.sqlite3` y `media/`, que no están en git.
@@ -176,7 +210,7 @@ o lo descartes, pero no entra en estos respaldos.
 
 ## Tests
 
-Para correr todas las verificaciones de una vez (Ruff, migraciones, tests, el contrato entre la API y la app, TypeScript, Oxlint, build y un recorrido de la app en Chrome sin ventana, que solo mira y no guarda nada):
+Para correr todas las verificaciones de una vez (Ruff, migraciones, tests, el contrato entre la API y la app, TypeScript, Oxlint, build y dos recorridos de la app en Chrome sin ventana, uno en la compu y otro del tamaño de un iPhone, que solo miran y no guardan nada):
 
 ```powershell
 python verificar.py
