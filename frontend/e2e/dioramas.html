@@ -1,0 +1,21 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="utf-8" />
+    <title>Dioramas · capturas</title>
+    <style>
+      body { margin: 0; font: 15px 'JetBrains Mono', monospace; background: #fff; color: #222; }
+      .fila { display: inline-flex; vertical-align: top; }
+      figure { margin: 0; position: relative; }
+      figure canvas { display: block; }
+      figcaption { position: absolute; left: 8px; top: 6px; padding: 2px 6px; background: #fffc; color: #222; }
+      #hoja { position: absolute; top: 0; left: 0; }
+      #hoja img { display: block; }
+    </style>
+  </head>
+  <body>
+    <div id="fila" class="fila"></div>
+    <div id="hoja"></div>
+    <script type="module" src="./dioramas-pagina.mjs"></script>
+  </body>
+</html>
