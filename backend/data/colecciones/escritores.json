@@ -18,6 +18,37 @@
     },
     "cortazar": {
       "nombre": "Julio Cortázar"
+    },
+    "tolstoi": {
+      "nombre": "León Tolstói"
+    },
+    "hesse": {
+      "nombre": "Hermann Hesse"
+    },
+    "goethe": {
+      "nombre": "Johann Wolfgang von Goethe"
+    },
+    "turguenev": {
+      "nombre": "Iván Turguénev"
+    },
+    "melville": {
+      "nombre": "Herman Melville"
+    },
+    "calvino": {
+      "nombre": "Italo Calvino"
+    },
+    "lugones": {
+      "nombre": "Leopoldo Lugones"
+    },
+    "sabato": {
+      "nombre": "Ernesto Sabato"
+    },
+    "quiroga": {
+      "nombre": "Horacio Quiroga"
+    },
+    "machado-de-assis": {
+      "nombre": "Machado de Assis",
+      "corto": "Machado de Assis"
     }
   },
   "hechos": [
@@ -64,7 +95,7 @@
       "lugar": "Palma de Mallorca",
       "lat": 39.57,
       "lon": 2.65,
-      "texto": "Fue una de las paradas de su familia en España, después de Barcelona.",
+      "texto": "Fue una de las paradas de su familia en España, después de Barcelona. Escribió dos libros que no publicó.",
       "fuente": "https://es.wikipedia.org/wiki/Jorge_Luis_Borges",
       "region": "ES-PM"
     },
@@ -257,7 +288,7 @@
       "lugar": "Praga",
       "lat": 50.088,
       "lon": 14.421,
-      "texto": "Escribió La condena en ocho horas. A fines de ese año empezó La metamorfosis.",
+      "texto": "Escribió La condena en ocho horas. A fines de ese año empezó a tomar forma La metamorfosis.",
       "fuente": "https://es.wikipedia.org/wiki/Franz_Kafka",
       "region": "CZ-PR"
     },
@@ -678,6 +709,1008 @@
       "texto": "Está enterrado con Carol Dunlop. Le dejan billetes de metro con una rayuela dibujada.",
       "fuente": "https://es.wikipedia.org/wiki/Julio_Cortázar",
       "region": "FR-75"
+    },
+    {
+      "persona": "tolstoi",
+      "tipo": "nacimiento",
+      "desde": 1828,
+      "lugar": "Yásnaya Poliana",
+      "lat": 54.076,
+      "lon": 37.526,
+      "texto": "Acá nació Tolstói, en la finca de su familia. Era el cuarto de los cinco hijos de un conde.",
+      "fuente": "https://es.wikipedia.org/wiki/León_Tolstói",
+      "region": "RU-TUL"
+    },
+    {
+      "persona": "tolstoi",
+      "tipo": "estudio",
+      "desde": 1844,
+      "hasta": 1847,
+      "lugar": "Kazán",
+      "lat": 55.791,
+      "lon": 49.114,
+      "texto": "Empezó lenguas orientales, se pasó a Derecho y se fue sin título. Casi todo el tiempo tomaba y jugaba.",
+      "fuente": "https://es.wikipedia.org/wiki/León_Tolstói",
+      "region": "RU-TA"
+    },
+    {
+      "persona": "tolstoi",
+      "tipo": "curiosidad",
+      "desde": 1851,
+      "lugar": "Stary-Yurt",
+      "lat": 43.446,
+      "lon": 45.777,
+      "texto": "Vino con su hermano, que escoltaba un convoy de enfermos. En el viaje conoció a una cosaca: ese romance está en Los cosacos.",
+      "fuente": "https://es.wikipedia.org/wiki/León_Tolstói",
+      "region": "RU-CE"
+    },
+    {
+      "persona": "tolstoi",
+      "tipo": "obra",
+      "desde": 1852,
+      "lugar": "Piatigorsk",
+      "lat": 44.033,
+      "lon": 43.05,
+      "texto": "Vino a las termas por el reuma y, aburrido en su habitación, se dedicó a escribir. Así terminó Infancia, su primera novela.",
+      "fuente": "https://es.wikipedia.org/wiki/León_Tolstói",
+      "region": "RU-STA"
+    },
+    {
+      "persona": "tolstoi",
+      "tipo": "vivio",
+      "desde": 1854,
+      "hasta": 1855,
+      "lugar": "Sebastopol",
+      "lat": 44.605,
+      "lon": 33.523,
+      "texto": "Estuvo acá durante el asedio, que duró once meses. Después de la guerra dejó el ejército, espantado por tantas muertes.",
+      "fuente": "https://es.wikipedia.org/wiki/León_Tolstói",
+      "region": "UA-40"
+    },
+    {
+      "persona": "tolstoi",
+      "tipo": "curiosidad",
+      "desde": 1857,
+      "lugar": "París",
+      "lat": 48.857,
+      "lon": 2.352,
+      "texto": "Vio una ejecución pública que lo marcó para siempre. Le escribió a un amigo que nunca iba a servir a ningún gobierno.",
+      "fuente": "https://es.wikipedia.org/wiki/León_Tolstói",
+      "region": "FR-75"
+    },
+    {
+      "persona": "tolstoi",
+      "tipo": "curiosidad",
+      "desde": 1862,
+      "hasta": 1863,
+      "lugar": "Yásnaya Poliana",
+      "lat": 54.076,
+      "lon": 37.526,
+      "texto": "En su finca tenía una escuela para hijos de campesinos, y en un artículo se preguntó quién debía enseñarle a escribir a quién.",
+      "fuente": "https://es.wikipedia.org/wiki/León_Tolstói",
+      "region": "RU-TUL"
+    },
+    {
+      "persona": "tolstoi",
+      "tipo": "obra",
+      "desde": 1869,
+      "lugar": "Yásnaya Poliana",
+      "lat": 54.076,
+      "lon": 37.526,
+      "texto": "Salió Guerra y paz, que escribió acá durante años. Sofía, su mujer, le pasaba a mano los borradores una y otra vez.",
+      "fuente": "https://es.wikipedia.org/wiki/León_Tolstói",
+      "region": "RU-TUL"
+    },
+    {
+      "persona": "tolstoi",
+      "tipo": "muerte",
+      "desde": 1910,
+      "lugar": "Astápovo, hoy Lev Tolstói",
+      "lat": 53.217,
+      "lon": 39.45,
+      "texto": "Murió de neumonía en la estación de tren, a los pocos días de escaparse de su casa de incógnito.",
+      "fuente": "https://es.wikipedia.org/wiki/León_Tolstói",
+      "region": "RU-LIP"
+    },
+    {
+      "persona": "tolstoi",
+      "tipo": "tumba",
+      "desde": 1910,
+      "lugar": "Yásnaya Poliana",
+      "lat": 54.076,
+      "lon": 37.526,
+      "texto": "Está enterrado en el parque de su casa. La policía limitó el acceso al funeral, pero igual fueron miles de personas.",
+      "fuente": "https://es.wikipedia.org/wiki/León_Tolstói",
+      "region": "RU-TUL"
+    },
+    {
+      "persona": "hesse",
+      "tipo": "nacimiento",
+      "desde": 1877,
+      "lugar": "Calw",
+      "lat": 48.714,
+      "lon": 8.738,
+      "texto": "Acá nació Hesse, en una familia de misioneros que tenía su propia editorial religiosa.",
+      "fuente": "https://es.wikipedia.org/wiki/Hermann_Hesse",
+      "region": "DE-BW"
+    },
+    {
+      "persona": "hesse",
+      "tipo": "estudio",
+      "desde": 1891,
+      "hasta": 1892,
+      "lugar": "Maulbronn",
+      "lat": 49.0,
+      "lon": 8.811,
+      "texto": "Se escapó del seminario evangélico: la disciplina era muy rígida y no lo dejaba estudiar poesía.",
+      "fuente": "https://es.wikipedia.org/wiki/Hermann_Hesse",
+      "region": "DE-BW"
+    },
+    {
+      "persona": "hesse",
+      "tipo": "estudio",
+      "desde": 1892,
+      "hasta": 1893,
+      "lugar": "Bad Cannstatt",
+      "lat": 48.806,
+      "lon": 9.214,
+      "texto": "Entró al Gymnasium y consiguió el diploma de ingreso, pero igual largó los estudios.",
+      "fuente": "https://es.wikipedia.org/wiki/Hermann_Hesse",
+      "region": "DE-BW"
+    },
+    {
+      "persona": "hesse",
+      "tipo": "trabajo",
+      "desde": 1895,
+      "lugar": "Tubinga",
+      "lat": 48.52,
+      "lon": 9.056,
+      "texto": "Fue aprendiz en la librería Heckenhauer: ordenaba libros y, al salir, seguía leyendo por su cuenta.",
+      "fuente": "https://es.wikipedia.org/wiki/Hermann_Hesse",
+      "region": "DE-BW"
+    },
+    {
+      "persona": "hesse",
+      "tipo": "trabajo",
+      "desde": 1899,
+      "lugar": "Basilea",
+      "lat": 47.558,
+      "lon": 7.588,
+      "texto": "Trabajó en una librería de usados y, por los contactos de sus padres, se acercó a las familias cultas de la ciudad.",
+      "fuente": "https://es.wikipedia.org/wiki/Hermann_Hesse",
+      "region": "CH-BS"
+    },
+    {
+      "persona": "hesse",
+      "tipo": "vivio",
+      "desde": 1904,
+      "lugar": "Gaienhofen",
+      "lat": 47.683,
+      "lon": 8.982,
+      "texto": "Se mudó a la orilla del lago de Constanza con Maria Bernoulli, recién casados. Ya podía vivir de lo que escribía.",
+      "fuente": "https://es.wikipedia.org/wiki/Hermann_Hesse",
+      "region": "DE-BW"
+    },
+    {
+      "persona": "hesse",
+      "tipo": "trabajo",
+      "desde": 1914,
+      "lugar": "Berna",
+      "lat": 46.948,
+      "lon": 7.447,
+      "texto": "Se ofreció para la guerra y no lo aceptaron para combatir. Terminó a cargo de una librería para prisioneros alemanes.",
+      "fuente": "https://es.wikipedia.org/wiki/Hermann_Hesse",
+      "region": "CH-BE"
+    },
+    {
+      "persona": "hesse",
+      "tipo": "curiosidad",
+      "desde": 1933,
+      "lugar": "Montagnola",
+      "lat": 45.983,
+      "lon": 8.918,
+      "texto": "Bertolt Brecht y Thomas Mann pasaron por su casa cuando se iban al exilio.",
+      "fuente": "https://es.wikipedia.org/wiki/Hermann_Hesse",
+      "region": "CH-TI"
+    },
+    {
+      "persona": "hesse",
+      "tipo": "muerte",
+      "desde": 1962,
+      "lugar": "Montagnola",
+      "lat": 45.983,
+      "lon": 8.918,
+      "texto": "Acá murió Hesse, a los 85 años, mientras dormía.",
+      "fuente": "https://es.wikipedia.org/wiki/Hermann_Hesse",
+      "region": "CH-TI"
+    },
+    {
+      "persona": "goethe",
+      "tipo": "nacimiento",
+      "desde": 1749,
+      "lugar": "Fráncfort del Meno",
+      "lat": 50.111,
+      "lon": 8.682,
+      "texto": "Acá nació Goethe. Su padre, doctor en Derecho, se retiró de la vida pública y educó él mismo a sus hijos.",
+      "fuente": "https://es.wikipedia.org/wiki/Johann_Wolfgang_von_Goethe",
+      "region": "DE-HE"
+    },
+    {
+      "persona": "goethe",
+      "tipo": "estudio",
+      "desde": 1765,
+      "hasta": 1768,
+      "lugar": "Leipzig",
+      "lat": 51.341,
+      "lon": 12.375,
+      "texto": "Estudiaba Derecho, hasta que una enfermedad grave lo obligó a dejar y volverse a Fráncfort.",
+      "fuente": "https://es.wikipedia.org/wiki/Johann_Wolfgang_von_Goethe",
+      "region": "DE-SN"
+    },
+    {
+      "persona": "goethe",
+      "tipo": "estudio",
+      "desde": 1770,
+      "lugar": "Estrasburgo",
+      "lat": 48.573,
+      "lon": 7.752,
+      "texto": "Su tesis sobre el Estado y la Iglesia escandalizó a los teólogos, y el decano le recomendó retirarla.",
+      "fuente": "https://es.wikipedia.org/wiki/Johann_Wolfgang_von_Goethe",
+      "region": "FR-67"
+    },
+    {
+      "persona": "goethe",
+      "tipo": "curiosidad",
+      "desde": 1772,
+      "lugar": "Wetzlar",
+      "lat": 50.567,
+      "lon": 8.5,
+      "texto": "Hacía prácticas de abogacía y se enamoró de Charlotte Buff, la prometida de un colega. De ahí salió parte del Werther.",
+      "fuente": "https://es.wikipedia.org/wiki/Johann_Wolfgang_von_Goethe",
+      "region": "DE-HE"
+    },
+    {
+      "persona": "goethe",
+      "tipo": "obra",
+      "desde": 1774,
+      "lugar": "Fráncfort del Meno",
+      "lat": 50.111,
+      "lon": 8.682,
+      "texto": "Escribió Las penas del joven Werther. Pegó tanto en los jóvenes que provocó una ola de suicidios en el país.",
+      "fuente": "https://es.wikipedia.org/wiki/Johann_Wolfgang_von_Goethe",
+      "region": "DE-HE"
+    },
+    {
+      "persona": "goethe",
+      "tipo": "vivio",
+      "desde": 1775,
+      "hasta": 1832,
+      "lugar": "Weimar",
+      "lat": 50.981,
+      "lon": 11.329,
+      "texto": "Vino invitado por el heredero del ducado, escapando de un noviazgo y de la abogacía. Se quedó hasta su muerte.",
+      "fuente": "https://es.wikipedia.org/wiki/Johann_Wolfgang_von_Goethe",
+      "region": "DE-TH"
+    },
+    {
+      "persona": "goethe",
+      "tipo": "curiosidad",
+      "desde": 1788,
+      "lugar": "Roma",
+      "lat": 41.893,
+      "lon": 12.483,
+      "texto": "Acá terminó su viaje por Italia, metido de lleno en la cultura grecolatina. Dejó atrás lo romántico y se hizo clásico.",
+      "fuente": "https://es.wikipedia.org/wiki/Johann_Wolfgang_von_Goethe",
+      "region": "IT-RM"
+    },
+    {
+      "persona": "goethe",
+      "tipo": "curiosidad",
+      "desde": 1788,
+      "lugar": "Weimar",
+      "lat": 50.981,
+      "lon": 11.329,
+      "texto": "Empezó a vivir con Christiane Vulpius sin casarse. Cuando se supo, fue un escándalo. Al año siguiente tuvieron un hijo.",
+      "fuente": "https://es.wikipedia.org/wiki/Johann_Wolfgang_von_Goethe",
+      "region": "DE-TH"
+    },
+    {
+      "persona": "goethe",
+      "tipo": "curiosidad",
+      "desde": 1808,
+      "lugar": "Erfurt",
+      "lat": 50.978,
+      "lon": 11.029,
+      "texto": "Se entrevistó con Napoleón, mientras el ejército francés ocupaba parte del territorio prusiano.",
+      "fuente": "https://es.wikipedia.org/wiki/Johann_Wolfgang_von_Goethe",
+      "region": "DE-TH"
+    },
+    {
+      "persona": "goethe",
+      "tipo": "muerte",
+      "desde": 1832,
+      "lugar": "Weimar",
+      "lat": 50.981,
+      "lon": 11.329,
+      "texto": "Acá murió Goethe. La versión final del Fausto, que corrigió durante décadas, salió después de su muerte.",
+      "fuente": "https://es.wikipedia.org/wiki/Johann_Wolfgang_von_Goethe",
+      "region": "DE-TH"
+    },
+    {
+      "persona": "turguenev",
+      "tipo": "nacimiento",
+      "desde": 1818,
+      "lugar": "Oriol",
+      "lat": 52.969,
+      "lon": 36.069,
+      "texto": "Acá nació Turguénev, en una familia noble.",
+      "fuente": "https://en.wikipedia.org/wiki/Ivan_Turgenev",
+      "region": "RU-ORL"
+    },
+    {
+      "persona": "turguenev",
+      "tipo": "vivio",
+      "desde": 1827,
+      "lugar": "Moscú",
+      "lat": 55.756,
+      "lon": 37.618,
+      "texto": "Su familia se mudó acá para que los hijos tuvieran una buena educación.",
+      "fuente": "https://en.wikipedia.org/wiki/Ivan_Turgenev",
+      "region": "RU-MOS"
+    },
+    {
+      "persona": "turguenev",
+      "tipo": "estudio",
+      "desde": 1834,
+      "hasta": 1837,
+      "lugar": "San Petersburgo",
+      "lat": 59.938,
+      "lon": 30.309,
+      "texto": "Estudió letras clásicas y literatura rusa. En esos años murieron su padre y su hermano menor.",
+      "fuente": "https://en.wikipedia.org/wiki/Ivan_Turgenev",
+      "region": "RU-SPE"
+    },
+    {
+      "persona": "turguenev",
+      "tipo": "estudio",
+      "desde": 1838,
+      "hasta": 1841,
+      "lugar": "Berlín",
+      "lat": 52.52,
+      "lon": 13.405,
+      "texto": "Estudió historia y filosofía, sobre todo a Hegel, antes de volver a Rusia a terminar su examen de maestría.",
+      "fuente": "https://en.wikipedia.org/wiki/Ivan_Turgenev",
+      "region": "DE-BE"
+    },
+    {
+      "persona": "turguenev",
+      "tipo": "obra",
+      "desde": 1852,
+      "lugar": "Spásskoye-Lutovínovo",
+      "lat": 53.374,
+      "lon": 36.634,
+      "texto": "Cazaba en los bosques de esta finca, la de su madre. De lo que vio de los campesinos sacó Memorias de un cazador.",
+      "fuente": "https://en.wikipedia.org/wiki/Ivan_Turgenev",
+      "region": "RU-ORL"
+    },
+    {
+      "persona": "turguenev",
+      "tipo": "curiosidad",
+      "desde": 1852,
+      "lugar": "San Petersburgo",
+      "lat": 59.938,
+      "lon": 30.309,
+      "texto": "La censura de acá le prohibió la necrológica de Gógol. Salió en Moscú y le costó un mes preso y el destierro a su finca.",
+      "fuente": "https://en.wikipedia.org/wiki/Ivan_Turgenev",
+      "region": "RU-SPE"
+    },
+    {
+      "persona": "turguenev",
+      "tipo": "curiosidad",
+      "desde": 1867,
+      "lugar": "Baden-Baden",
+      "lat": 48.763,
+      "lon": 8.241,
+      "texto": "Publicó la novela Humo, que en Rusia cayó mal y acá le trajo una pelea con Dostoievski.",
+      "fuente": "https://en.wikipedia.org/wiki/Ivan_Turgenev",
+      "region": "DE-BW"
+    },
+    {
+      "persona": "turguenev",
+      "tipo": "curiosidad",
+      "desde": 1878,
+      "lugar": "París",
+      "lat": 48.857,
+      "lon": 2.352,
+      "texto": "Fue vicepresidente de un congreso literario, al lado de Victor Hugo.",
+      "fuente": "https://en.wikipedia.org/wiki/Ivan_Turgenev",
+      "region": "FR-75"
+    },
+    {
+      "persona": "turguenev",
+      "tipo": "muerte",
+      "desde": 1883,
+      "lugar": "Bougival",
+      "lat": 48.867,
+      "lon": 2.133,
+      "texto": "Murió en su casa, cerca de París. En el lecho de muerte le rogó a Tolstói que volviera a la literatura.",
+      "fuente": "https://en.wikipedia.org/wiki/Ivan_Turgenev",
+      "region": "FR-78"
+    },
+    {
+      "persona": "turguenev",
+      "tipo": "tumba",
+      "desde": 1883,
+      "lugar": "Cementerio Vólkovo, San Petersburgo",
+      "lat": 59.938,
+      "lon": 30.309,
+      "texto": "Murió en Francia, pero llevaron sus restos a Rusia y lo enterraron en este cementerio.",
+      "fuente": "https://en.wikipedia.org/wiki/Ivan_Turgenev",
+      "region": "RU-SPE"
+    },
+    {
+      "persona": "melville",
+      "tipo": "nacimiento",
+      "desde": 1819,
+      "lugar": "Nueva York",
+      "lat": 40.728,
+      "lon": -73.994,
+      "texto": "Acá nació Melville, el tercero de ocho hermanos. Sus dos abuelos eran héroes de la Guerra de Independencia.",
+      "fuente": "https://es.wikipedia.org/wiki/Herman_Melville",
+      "region": "US-NY"
+    },
+    {
+      "persona": "melville",
+      "tipo": "vivio",
+      "desde": 1830,
+      "lugar": "Albany",
+      "lat": 42.653,
+      "lon": -73.757,
+      "texto": "Se mudó acá con su familia y al poco tiempo dejó los estudios. Su padre, que gastaba de más, terminó en la quiebra.",
+      "fuente": "https://es.wikipedia.org/wiki/Herman_Melville",
+      "region": "US-NY"
+    },
+    {
+      "persona": "melville",
+      "tipo": "curiosidad",
+      "desde": 1844,
+      "lugar": "Boston",
+      "lat": 42.36,
+      "lon": -71.058,
+      "texto": "Bajó acá tras casi cuatro años de viaje. Vio que sus aventuras interesaban y decidió escribir un libro.",
+      "fuente": "https://es.wikipedia.org/wiki/Herman_Melville",
+      "region": "US-MA"
+    },
+    {
+      "persona": "melville",
+      "tipo": "obra",
+      "desde": 1846,
+      "lugar": "Nuku Hiva, islas Marquesas",
+      "lat": -8.867,
+      "lon": -140.133,
+      "texto": "En Taipi, su primer libro, contó cómo desertó acá de un ballenero y cayó en manos de una tribu de caníbales.",
+      "fuente": "https://es.wikipedia.org/wiki/Herman_Melville",
+      "region": "PYF-4967"
+    },
+    {
+      "persona": "melville",
+      "tipo": "trabajo",
+      "desde": 1866,
+      "lugar": "Nueva York",
+      "lat": 40.728,
+      "lon": -73.994,
+      "texto": "Fue inspector de aduanas durante diecinueve años. Tenía fama de ser el único honesto en un lugar lleno de corruptos.",
+      "fuente": "https://es.wikipedia.org/wiki/Herman_Melville",
+      "region": "US-NY"
+    },
+    {
+      "persona": "melville",
+      "tipo": "curiosidad",
+      "desde": 1867,
+      "lugar": "Boston",
+      "lat": 42.36,
+      "lon": -71.058,
+      "texto": "Un reverendo propuso secuestrar a su esposa y traerla acá para separarla de él. El hermano de ella pensó otro plan.",
+      "fuente": "https://es.wikipedia.org/wiki/Herman_Melville",
+      "region": "US-MA"
+    },
+    {
+      "persona": "melville",
+      "tipo": "obra",
+      "desde": 1876,
+      "lugar": "Jerusalén",
+      "lat": 31.777,
+      "lon": 35.234,
+      "texto": "En Clarel, su poema de 18.000 líneas, un estudiante de teología viaja acá para renovar su fe. Casi no se vendió.",
+      "fuente": "https://es.wikipedia.org/wiki/Herman_Melville",
+      "region": "PS-WBK"
+    },
+    {
+      "persona": "melville",
+      "tipo": "muerte",
+      "desde": 1891,
+      "lugar": "Nueva York",
+      "lat": 40.728,
+      "lon": -73.994,
+      "texto": "Acá murió Melville. En los obituarios escribieron mal su nombre y el de su novela: pusieron «Mobie Dick».",
+      "fuente": "https://es.wikipedia.org/wiki/Herman_Melville",
+      "region": "US-NY"
+    },
+    {
+      "persona": "melville",
+      "tipo": "tumba",
+      "desde": 1891,
+      "lugar": "Cementerio Woodlawn, Nueva York",
+      "lat": 40.889,
+      "lon": -73.873,
+      "texto": "Acá está enterrado, en el Bronx. Cuando murió, ya se habían olvidado de él como escritor.",
+      "fuente": "https://es.wikipedia.org/wiki/Herman_Melville",
+      "region": "US-NY"
+    },
+    {
+      "persona": "melville",
+      "tipo": "obra",
+      "desde": 1924,
+      "lugar": "Londres",
+      "lat": 51.507,
+      "lon": -0.128,
+      "texto": "Acá se publicó Billy Budd, la novela que dejó sin terminar. El manuscrito había aparecido recién en 1919.",
+      "fuente": "https://es.wikipedia.org/wiki/Herman_Melville",
+      "region": "GB-WSM"
+    },
+    {
+      "persona": "calvino",
+      "tipo": "nacimiento",
+      "desde": 1923,
+      "lugar": "Santiago de las Vegas",
+      "lat": 22.977,
+      "lon": -82.378,
+      "texto": "Acá nació Calvino. Su padre, un agrónomo italiano, había venido a Cuba a hacer experimentos científicos.",
+      "fuente": "https://es.wikipedia.org/wiki/Italo_Calvino",
+      "region": "CU-03"
+    },
+    {
+      "persona": "calvino",
+      "tipo": "estudio",
+      "desde": 1941,
+      "lugar": "Turín",
+      "lat": 45.079,
+      "lon": 7.676,
+      "texto": "Se anotó en Agronomía, en la misma universidad donde su padre daba clases de agricultura tropical.",
+      "fuente": "https://es.wikipedia.org/wiki/Italo_Calvino",
+      "region": "IT-TO"
+    },
+    {
+      "persona": "calvino",
+      "tipo": "obra",
+      "desde": 1949,
+      "lugar": "Turín",
+      "lat": 45.079,
+      "lon": 7.676,
+      "texto": "Publicó los cuentos de Por último, el cuervo en Einaudi, la editorial que lo contrató gracias a Pavese.",
+      "fuente": "https://es.wikipedia.org/wiki/Italo_Calvino",
+      "region": "IT-TO"
+    },
+    {
+      "persona": "calvino",
+      "tipo": "obra",
+      "desde": 1959,
+      "lugar": "Teatro La Fenice, Venecia",
+      "lat": 45.434,
+      "lon": 12.334,
+      "texto": "En este teatro se representó Allez-hop, un cuento mímico suyo con música de Luciano Berio.",
+      "fuente": "https://es.wikipedia.org/wiki/Italo_Calvino",
+      "region": "IT-VE"
+    },
+    {
+      "persona": "calvino",
+      "tipo": "curiosidad",
+      "desde": 1964,
+      "lugar": "La Habana",
+      "lat": 23.137,
+      "lon": -82.359,
+      "texto": "Se casó acá con la argentina Chichita Singer. En ese viaje a Cuba también se encontró con el Che Guevara.",
+      "fuente": "https://es.wikipedia.org/wiki/Italo_Calvino",
+      "region": "CU-03"
+    },
+    {
+      "persona": "calvino",
+      "tipo": "vivio",
+      "desde": 1964,
+      "lugar": "Roma",
+      "lat": 41.893,
+      "lon": 12.483,
+      "texto": "Se vino a vivir con Chichita después del casamiento. Al año siguiente nació acá su hija Giovanna.",
+      "fuente": "https://es.wikipedia.org/wiki/Italo_Calvino",
+      "region": "IT-RM"
+    },
+    {
+      "persona": "calvino",
+      "tipo": "vivio",
+      "desde": 1967,
+      "hasta": 1980,
+      "lugar": "París",
+      "lat": 48.857,
+      "lon": 2.352,
+      "texto": "Entró en contacto con el Oulipo, y eso se nota en Las ciudades invisibles y en las novelas que armó con el tarot.",
+      "fuente": "https://es.wikipedia.org/wiki/Italo_Calvino",
+      "region": "FR-75"
+    },
+    {
+      "persona": "calvino",
+      "tipo": "vivio",
+      "desde": 1980,
+      "lugar": "Roma",
+      "lat": 41.893,
+      "lon": 12.483,
+      "texto": "Volvió con su familia, después de los años en París. Tres años más tarde publicó Palomar.",
+      "fuente": "https://es.wikipedia.org/wiki/Italo_Calvino",
+      "region": "IT-RM"
+    },
+    {
+      "persona": "calvino",
+      "tipo": "curiosidad",
+      "desde": 1985,
+      "lugar": "Castiglione della Pescaia",
+      "lat": 42.766,
+      "lon": 10.881,
+      "texto": "Tuvo un ataque cerebral mientras pasaba acá las vacaciones. Estaba preparando unas conferencias para Harvard.",
+      "fuente": "https://es.wikipedia.org/wiki/Italo_Calvino",
+      "region": "IT-GR"
+    },
+    {
+      "persona": "calvino",
+      "tipo": "muerte",
+      "desde": 1985,
+      "lugar": "Siena",
+      "lat": 43.318,
+      "lon": 11.331,
+      "texto": "Murió en el hospital de Santa Maria della Scala, dos semanas después de un ataque cerebral.",
+      "fuente": "https://es.wikipedia.org/wiki/Italo_Calvino",
+      "region": "IT-SI"
+    },
+    {
+      "persona": "lugones",
+      "tipo": "nacimiento",
+      "desde": 1874,
+      "lugar": "Villa de María del Río Seco",
+      "lat": -29.905,
+      "lon": -63.722,
+      "texto": "Acá nació Lugones. Por su cumpleaños, el 13 de junio es el Día del Escritor en la Argentina.",
+      "fuente": "https://es.wikipedia.org/wiki/Leopoldo_Lugones",
+      "region": "AR-14112"
+    },
+    {
+      "persona": "lugones",
+      "tipo": "curiosidad",
+      "desde": 1892,
+      "lugar": "Córdoba",
+      "lat": -31.417,
+      "lon": -64.183,
+      "texto": "Su familia se mudó acá. Por esa época él empezó a probar con el periodismo y la literatura.",
+      "fuente": "https://es.wikipedia.org/wiki/Leopoldo_Lugones",
+      "region": "AR-14014"
+    },
+    {
+      "persona": "lugones",
+      "tipo": "vivio",
+      "desde": 1896,
+      "lugar": "Buenos Aires",
+      "lat": -34.6,
+      "lon": -58.382,
+      "texto": "Se mudó acá con su mujer, Juana González. Al año siguiente nació Polo, su único hijo.",
+      "fuente": "https://es.wikipedia.org/wiki/Leopoldo_Lugones",
+      "region": "AR-02007"
+    },
+    {
+      "persona": "lugones",
+      "tipo": "curiosidad",
+      "desde": 1913,
+      "lugar": "Teatro Odeón",
+      "lat": -34.604,
+      "lon": -58.377,
+      "texto": "Dio acá las conferencias de El Payador, sobre el Martín Fierro y el gaucho. Fue a oírlo el presidente Sáenz Peña.",
+      "fuente": "https://es.wikipedia.org/wiki/Leopoldo_Lugones",
+      "region": "AR-02007"
+    },
+    {
+      "persona": "lugones",
+      "tipo": "trabajo",
+      "desde": 1915,
+      "lugar": "Biblioteca Nacional de Maestros",
+      "lat": -34.598,
+      "lon": -58.391,
+      "texto": "Empezó a dirigir esta biblioteca y no dejó el cargo hasta que murió.",
+      "fuente": "https://es.wikipedia.org/wiki/Leopoldo_Lugones",
+      "region": "AR-02007"
+    },
+    {
+      "persona": "lugones",
+      "tipo": "curiosidad",
+      "desde": 1923,
+      "lugar": "Teatro Coliseo, Buenos Aires",
+      "lat": -34.597,
+      "lon": -58.383,
+      "texto": "Dio la conferencia Ante la doble amenaza, y los políticos del campo democrático lo repudiaron.",
+      "fuente": "https://es.wikipedia.org/wiki/Leopoldo_Lugones",
+      "region": "AR-02007"
+    },
+    {
+      "persona": "lugones",
+      "tipo": "muerte",
+      "desde": 1938,
+      "lugar": "El Tropezón, Delta de San Fernando",
+      "lat": -34.44,
+      "lon": -58.558,
+      "texto": "Se quitó la vida en este recreo del Delta. Dejó escrito que no le pusieran su nombre a ningún sitio público.",
+      "fuente": "https://es.wikipedia.org/wiki/Leopoldo_Lugones",
+      "region": "AR-06749"
+    },
+    {
+      "persona": "lugones",
+      "tipo": "tumba",
+      "desde": 1938,
+      "hasta": 1994,
+      "lugar": "Cementerio de la Recoleta, Buenos Aires",
+      "lat": -34.588,
+      "lon": -58.393,
+      "texto": "Lo enterraron acá, aunque había pedido que fuera en tierra, sin cajón y sin nada que marcara el lugar.",
+      "fuente": "https://es.wikipedia.org/wiki/Leopoldo_Lugones",
+      "region": "AR-02014"
+    },
+    {
+      "persona": "lugones",
+      "tipo": "tumba",
+      "desde": 1994,
+      "lugar": "Cerro del Romero, Villa de María del Río Seco",
+      "lat": -29.905,
+      "lon": -63.722,
+      "texto": "Trajeron sus restos de la Recoleta a su pueblo natal, y acá siguen, al pie del cerro.",
+      "fuente": "https://es.wikipedia.org/wiki/Leopoldo_Lugones",
+      "region": "AR-14112"
+    },
+    {
+      "persona": "sabato",
+      "tipo": "nacimiento",
+      "desde": 1911,
+      "lugar": "Rojas",
+      "lat": -34.183,
+      "lon": -60.733,
+      "texto": "Acá nació Sabato, décimo de once hermanos. Le pusieron Ernesto por un hermano que había muerto poco antes.",
+      "fuente": "https://es.wikipedia.org/wiki/Ernesto_Sabato",
+      "region": "AR-06686"
+    },
+    {
+      "persona": "sabato",
+      "tipo": "estudio",
+      "desde": 1924,
+      "lugar": "Colegio Nacional, La Plata",
+      "lat": -34.933,
+      "lon": -57.95,
+      "texto": "Vino a hacer el secundario y conoció a Pedro Henríquez Ureña, el profesor que después nombraba como inspiración para escribir.",
+      "fuente": "https://es.wikipedia.org/wiki/Ernesto_Sabato",
+      "region": "AR-06441"
+    },
+    {
+      "persona": "sabato",
+      "tipo": "curiosidad",
+      "desde": 1939,
+      "lugar": "París",
+      "lat": 48.857,
+      "lon": 2.352,
+      "texto": "Se fue antes de que empezara la guerra. Había venido becado al Laboratorio Curie, y acá se acercó a los surrealistas.",
+      "fuente": "https://es.wikipedia.org/wiki/Ernesto_Sabato",
+      "region": "FR-75"
+    },
+    {
+      "persona": "sabato",
+      "tipo": "trabajo",
+      "desde": 1940,
+      "lugar": "Universidad Nacional de La Plata, La Plata",
+      "lat": -34.933,
+      "lon": -57.95,
+      "texto": "Ya había decidido dejar la ciencia, pero dio clases acá para cumplir con quienes le habían dado la beca.",
+      "fuente": "https://es.wikipedia.org/wiki/Ernesto_Sabato",
+      "region": "AR-06441"
+    },
+    {
+      "persona": "sabato",
+      "tipo": "vivio",
+      "desde": 1945,
+      "lugar": "Santos Lugares",
+      "lat": -34.598,
+      "lon": -58.565,
+      "texto": "Se instaló acá con su familia y desde acá hizo toda su carrera de escritor. Su casa ahora es un museo.",
+      "fuente": "https://es.wikipedia.org/wiki/Ernesto_Sabato",
+      "region": "AR-06840"
+    },
+    {
+      "persona": "sabato",
+      "tipo": "obra",
+      "desde": 1948,
+      "lugar": "Buenos Aires",
+      "lat": -34.6,
+      "lon": -58.382,
+      "texto": "Llevó El túnel a las editoriales de la ciudad y todas se lo rechazaron. Terminó saliendo en la revista Sur.",
+      "fuente": "https://es.wikipedia.org/wiki/Ernesto_Sabato",
+      "region": "AR-02007"
+    },
+    {
+      "persona": "sabato",
+      "tipo": "curiosidad",
+      "desde": 1990,
+      "lugar": "Santos Lugares",
+      "lat": -34.598,
+      "lon": -58.565,
+      "texto": "Se casó por iglesia con Matilde en su casa, con dos obispos. Por civil estaban casados desde 1936.",
+      "fuente": "https://es.wikipedia.org/wiki/Ernesto_Sabato",
+      "region": "AR-06840"
+    },
+    {
+      "persona": "sabato",
+      "tipo": "muerte",
+      "desde": 2011,
+      "lugar": "Santos Lugares",
+      "lat": -34.598,
+      "lon": -58.565,
+      "texto": "Murió en su casa, 55 días antes de cumplir cien años. Lo velaron en el club de enfrente.",
+      "fuente": "https://es.wikipedia.org/wiki/Ernesto_Sabato",
+      "region": "AR-06840"
+    },
+    {
+      "persona": "sabato",
+      "tipo": "tumba",
+      "desde": 2011,
+      "lugar": "Cementerio Jardín de Paz, Pilar",
+      "lat": -34.45,
+      "lon": -58.917,
+      "texto": "Había pedido que lo enterraran en el jardín de su casa, pero está acá, junto a su esposa y su hijo mayor.",
+      "fuente": "https://es.wikipedia.org/wiki/Ernesto_Sabato",
+      "region": "AR-06638"
+    },
+    {
+      "persona": "quiroga",
+      "tipo": "nacimiento",
+      "desde": 1878,
+      "lugar": "Salto, Uruguay",
+      "lat": -31.383,
+      "lon": -57.95,
+      "texto": "Acá nació Quiroga. La casa de veraneo de su familia hoy es un museo y guarda su urna, tallada en algarrobo.",
+      "fuente": "https://es.wikipedia.org/wiki/Horacio_Quiroga",
+      "region": "UY-SA"
+    },
+    {
+      "persona": "quiroga",
+      "tipo": "curiosidad",
+      "desde": 1900,
+      "lugar": "París",
+      "lat": 48.857,
+      "lon": 2.352,
+      "texto": "Vino en primera clase con la plata de una herencia y volvió en tercera, con hambre y la barba que no se sacó más.",
+      "fuente": "https://es.wikipedia.org/wiki/Horacio_Quiroga",
+      "region": "FR-75"
+    },
+    {
+      "persona": "quiroga",
+      "tipo": "vivio",
+      "desde": 1900,
+      "hasta": 1902,
+      "lugar": "Montevideo",
+      "lat": -34.906,
+      "lon": -56.191,
+      "texto": "En su pieza de pensión fundó con unos amigos el Consistorio del Gaya Saber, un grupo para experimentar con la literatura.",
+      "fuente": "https://es.wikipedia.org/wiki/Horacio_Quiroga",
+      "region": "UY-MO"
+    },
+    {
+      "persona": "quiroga",
+      "tipo": "vivio",
+      "desde": 1902,
+      "lugar": "Buenos Aires",
+      "lat": -34.6,
+      "lon": -58.382,
+      "texto": "Se vino después de matar por accidente a su amigo Federico Ferrando, al revisarle el revólver para un duelo.",
+      "fuente": "https://es.wikipedia.org/wiki/Horacio_Quiroga",
+      "region": "AR-02007"
+    },
+    {
+      "persona": "quiroga",
+      "tipo": "trabajo",
+      "desde": 1903,
+      "lugar": "Buenos Aires",
+      "lat": -34.6,
+      "lon": -58.382,
+      "texto": "Lo nombraron profesor en el Colegio Británico. A los tres meses ya se iba de fotógrafo de Lugones a las ruinas de Misiones.",
+      "fuente": "https://es.wikipedia.org/wiki/Horacio_Quiroga",
+      "region": "AR-02007"
+    },
+    {
+      "persona": "quiroga",
+      "tipo": "trabajo",
+      "desde": 1911,
+      "lugar": "San Ignacio, Misiones",
+      "lat": -27.25,
+      "lon": -55.517,
+      "texto": "Lo nombraron juez de paz el mismo año en que nació su hija Eglé y empezó a explotar sus yerbatales.",
+      "fuente": "https://es.wikipedia.org/wiki/Horacio_Quiroga",
+      "region": "AR-54098"
+    },
+    {
+      "persona": "quiroga",
+      "tipo": "vivio",
+      "desde": 1917,
+      "lugar": "Buenos Aires",
+      "lat": -34.6,
+      "lon": -58.382,
+      "texto": "Vivió con sus hijos en un sótano de la avenida Canning, hoy Scalabrini Ortiz, donde también se armó un taller.",
+      "fuente": "https://es.wikipedia.org/wiki/Horacio_Quiroga",
+      "region": "AR-02007"
+    },
+    {
+      "persona": "quiroga",
+      "tipo": "obra",
+      "desde": 1918,
+      "lugar": "Buenos Aires",
+      "lat": -34.6,
+      "lon": -58.382,
+      "texto": "Publicó Cuentos de la selva, con animales de Misiones como protagonistas, y se lo dedicó a sus hijos.",
+      "fuente": "https://es.wikipedia.org/wiki/Horacio_Quiroga",
+      "region": "AR-02007"
+    },
+    {
+      "persona": "quiroga",
+      "tipo": "vivio",
+      "desde": 1926,
+      "lugar": "Vicente López, Buenos Aires",
+      "lat": -34.517,
+      "lon": -58.483,
+      "texto": "Alquiló una quinta. Al año siguiente se casó con María Elena Bravo, compañera de escuela de su hija Eglé.",
+      "fuente": "https://es.wikipedia.org/wiki/Horacio_Quiroga",
+      "region": "AR-06861"
+    },
+    {
+      "persona": "quiroga",
+      "tipo": "muerte",
+      "desde": 1937,
+      "lugar": "Hospital de Clínicas, Buenos Aires",
+      "lat": -34.599,
+      "lon": -58.4,
+      "texto": "Acá se suicidó cuando supo que su cáncer no tenía cura. Lo acompañó Vicente Batistessa, un paciente del que se hizo amigo.",
+      "fuente": "https://es.wikipedia.org/wiki/Horacio_Quiroga",
+      "region": "AR-02014"
+    },
+    {
+      "persona": "machado-de-assis",
+      "tipo": "nacimiento",
+      "desde": 1839,
+      "lugar": "Morro do Livramento, Río de Janeiro",
+      "lat": -22.911,
+      "lon": -43.206,
+      "texto": "Acá nació Machado de Assis. Su padre descendía de esclavos liberados y pintaba paredes; su madre lavaba ropa.",
+      "fuente": "https://es.wikipedia.org/wiki/Machado_de_Assis",
+      "region": "BR-RJ"
+    },
+    {
+      "persona": "machado-de-assis",
+      "tipo": "trabajo",
+      "desde": 1851,
+      "lugar": "San Cristóbal, Río de Janeiro",
+      "lat": -22.9,
+      "lon": -43.222,
+      "texto": "Vendía dulces. Su madrastra era dulcera en un colegio del barrio, y quizás él iba a clase en los ratos libres.",
+      "fuente": "https://es.wikipedia.org/wiki/Machado_de_Assis",
+      "region": "BR-RJ"
+    },
+    {
+      "persona": "machado-de-assis",
+      "tipo": "muerte",
+      "desde": 1908,
+      "lugar": "Cosme Velho, Río de Janeiro",
+      "lat": -22.943,
+      "lon": -43.2,
+      "texto": "Acá murió Machado de Assis, en su casa. Cuatro años antes, al quedar viudo, le había escrito un poema a Carolina, su mujer.",
+      "fuente": "https://es.wikipedia.org/wiki/Machado_de_Assis",
+      "region": "BR-RJ"
     }
   ]
 }

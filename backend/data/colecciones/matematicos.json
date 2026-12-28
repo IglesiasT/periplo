@@ -209,7 +209,7 @@
       "lugar": "San Petersburgo",
       "lat": 59.94,
       "lon": 30.314,
-      "texto": "Volvió invitado por Catalina la Grande y se quedó el resto de su vida.",
+      "texto": "Volvió después de que subiera al trono Catalina la Grande y se quedó el resto de su vida.",
       "fuente": "https://es.wikipedia.org/wiki/Leonhard_Euler",
       "region": "RU-SPE"
     },
@@ -254,7 +254,7 @@
       "lugar": "Luneburgo",
       "lat": 53.245,
       "lon": 10.43,
-      "texto": "Hizo el secundario en el Johanneum.",
+      "texto": "Hizo el secundario en el Johanneum, después de dos años en el Lyceum de Hannover.",
       "fuente": "https://es.wikipedia.org/wiki/Bernhard_Riemann",
       "region": "DE-NI"
     },
