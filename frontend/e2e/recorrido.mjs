@@ -3,91 +3,13 @@
 // Solo mira: no guarda nada, así que se puede correr contra la base de siempre.
 //
 // Uso: npm run e2e
-import { spawn } from 'node:child_process'
-import { existsSync, mkdtempSync, rmSync } from 'node:fs'
-import { tmpdir } from 'node:os'
-import { join } from 'node:path'
+import { abrirChrome, comprobar, espera, fallas } from './navegador.mjs'
 
 const BASE = process.env.PERIPLO_URL ?? 'http://localhost:5173'
-const PUERTO = 9335
-const CHROMES = [
-  process.env.CHROME,
-  'C:/Program Files/Google/Chrome/Application/chrome.exe',
-  'C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe',
-  '/usr/bin/google-chrome',
-  '/usr/bin/chromium',
-  '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome',
-]
 
-const chromePath = CHROMES.find((ruta) => ruta && existsSync(ruta))
-if (!chromePath) {
-  console.log('omitido: no hay Chrome en esta máquina (se puede indicar con CHROME=ruta)')
-  process.exit(0)
-}
-
-const espera = (ms) => new Promise((r) => setTimeout(r, ms))
-const perfil = mkdtempSync(join(tmpdir(), 'periplo-recorrido-'))
-const chrome = spawn(chromePath, [
-  '--headless=new', `--remote-debugging-port=${PUERTO}`, `--user-data-dir=${perfil}`, '--window-size=1400,900',
-  ...(process.platform === 'win32' ? ['--use-angle=d3d11', '--ignore-gpu-blocklist'] : []),
-  // En Linux sin GPU (el CI de GitHub), WebGL por software: sin esto MapLibre no arranca.
-  ...(process.platform === 'linux' ? ['--use-angle=swiftshader', '--enable-unsafe-swiftshader'] : []),
-  '--no-first-run', '--disable-extensions', 'about:blank',
-], { stdio: 'ignore' })
-
-async function conectar() {
-  for (let i = 0; i < 80; i++) {
-    try {
-      const pestanas = await (await fetch(`http://127.0.0.1:${PUERTO}/json`)).json()
-      const pagina = pestanas.find((t) => t.type === 'page')
-      if (pagina) return pagina.webSocketDebuggerUrl
-    } catch { /* todavía no levantó */ }
-    await espera(250)
-  }
-  throw new Error('Chrome no levantó')
-}
-
-let fallas = 0
-function comprobar(nombre, condicion, detalle = '') {
-  console.log(`${condicion ? 'ok   ' : 'FALLA'}  ${nombre}${!condicion && detalle ? `: ${detalle}` : ''}`)
-  if (!condicion) fallas++
-}
+const { cdp, evaluar, hasta, excepciones, cerrar } = await abrirChrome({ puerto: 9335, ventana: '1400,900' })
 
 try {
-  const ws = new WebSocket(await conectar())
-  await new Promise((r) => { ws.onopen = r })
-  let id = 0
-  const pendientes = new Map()
-  const excepciones = []
-  ws.onmessage = (evento) => {
-    const m = JSON.parse(evento.data)
-    if (m.id && pendientes.has(m.id)) {
-      pendientes.get(m.id)(m)
-      pendientes.delete(m.id)
-    }
-    if (m.method === 'Runtime.exceptionThrown') {
-      const { text, exception } = m.params.exceptionDetails
-      excepciones.push(exception?.description ?? text)
-    }
-  }
-  const cdp = (method, params = {}) => new Promise((r) => {
-    const n = ++id
-    pendientes.set(n, r)
-    ws.send(JSON.stringify({ id: n, method, params }))
-  })
-  const evaluar = async (expression) => {
-    const r = await cdp('Runtime.evaluate', { expression, returnByValue: true, awaitPromise: true })
-    if (r.result?.exceptionDetails) throw new Error(`${expression}: ${r.result.exceptionDetails.exception?.description}`)
-    return r.result?.result?.value
-  }
-  const hasta = async (expression, ms = 30000) => {
-    const inicio = Date.now()
-    while (Date.now() - inicio < ms) {
-      if (await evaluar(`Boolean(${expression})`)) return true
-      await espera(50)
-    }
-    return false
-  }
   const abrir = async (ruta) => {
     await cdp('Page.navigate', { url: BASE + ruta })
     await espera(200)
@@ -110,9 +32,6 @@ try {
   // Los estados se aplican a todas las fuentes: con mirar una alcanza.
   const resaltado = (codigo) =>
     evaluar(`window.__mapaPeriplo.getFeatureState({ source: 'paises', id: ${JSON.stringify(codigo)} }).resaltada ?? null`)
-
-  await cdp('Page.enable')
-  await cdp('Runtime.enable')
 
   comprobar('el mapa carga', await abrir('/'))
   comprobar('arranca con solo el mapa: el panel plegado en su cartela', await evaluar("Boolean(document.querySelector('.panel.plegado .desplegar-panel')) && !document.querySelector('.panel .pestanias')"), await evaluar("location.href + ' | ' + document.querySelector('.panel')?.className + ' | ' + document.querySelector('.panel h2')?.textContent"))
@@ -156,7 +75,7 @@ try {
   const viaje = viajes?.find((v) => v.visitas.length > 0)
   if (!viaje) {
     console.log('omitido el resto: la base no tiene viajes con regiones')
-    chrome.kill()
+    await cerrar()
     process.exit(0)
   }
   const regiones = viaje.visitas.map((v) => v.region)
@@ -338,14 +257,10 @@ try {
   await cdp('Network.setBlockedURLs', { urls: [] })
 
   comprobar('sin excepciones en la página', excepciones.length === 0, excepciones.slice(0, 3).join(' | '))
-  ws.close()
 } catch (error) {
-  console.log(`FALLA  el recorrido se cortó: ${error.message}`)
-  fallas++
+  comprobar(`el recorrido se cortó: ${error.message}`, false)
 } finally {
-  chrome.kill()
-  await espera(800)
-  try { rmSync(perfil, { recursive: true, force: true }) } catch { /* Chrome todavía lo tiene tomado */ }
+  await cerrar()
 }
 
-process.exit(fallas ? 1 : 0)
+process.exit(fallas() ? 1 : 0)

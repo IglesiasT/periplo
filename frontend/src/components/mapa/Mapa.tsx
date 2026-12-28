@@ -14,8 +14,8 @@ import { entintar, regionesNuevas, sinMovimiento } from './tinta'
 import { respirar } from './respiracion'
 import RosaDeLosVientos from './RosaDeLosVientos'
 import {
-  type Encuadre, guardarVistaEnHash, MARGEN_PANEL, margenEncuadre, VISTA_INICIAL, vistaDesdeHash,
-  ZOOM_MAXIMO_ENCUADRE,
+  type Encuadre, guardarArranque, guardarVistaEnHash, margenDelPanel, margenEncuadre, vistaInicial,
+  ZOOM_MAXIMO_ARRANQUE, ZOOM_MAXIMO_ENCUADRE,
 } from './vista'
 
 export type { Lente } from './estilo'
@@ -65,6 +65,8 @@ interface Props {
   children?: ReactNode
   /** El panel plegado a una cartela chica: no tapa el mapa. */
   panelPlegado?: boolean
+  /** Pantalla de celular: el panel tapa desde abajo, el mapa no gira y no hay rosa. */
+  celular?: boolean
   /** Con un viaje elegido, su resaltado respira (ver respiracion.ts). */
   respira?: boolean
   /** Avisa qué mapa está cargado (null mientras carga): el de exportar lee de ahí lo que se está viendo. */
@@ -72,7 +74,7 @@ interface Props {
 }
 
 export default function Mapa({
-  tema, panelPlegado = false, lente, estados, resaltadas, encuadre, alClickearRegion, alElegirRegion, fichas, fotos, personajes, epoca, children, alCargar, respira = false,
+  tema, panelPlegado = false, celular = false, lente, estados, resaltadas, encuadre, alClickearRegion, alElegirRegion, fichas, fotos, personajes, epoca, children, alCargar, respira = false,
 }: Props) {
   const contenedor = useRef<HTMLDivElement>(null)
   const mapRef = useRef<maplibregl.Map | null>(null)
@@ -90,6 +92,9 @@ export default function Mapa({
   // Las ondas que se están abriendo, en píxeles del mapa. Cada una se borra sola al terminar su animación.
   const [ondas, setOndas] = useState<{ id: number; x: number; y: number }[]>([])
   const cerrarPopup = useRef<() => void>(null)
+  // Para el efecto que crea el mapa: que cambie el ancho no tiene que crear otro.
+  const celularAlCrear = useRef(celular)
+  useEffect(() => { celularAlCrear.current = celular }, [celular])
   // `listo` es estado (no ref) para que los efectos de abajo se vuelvan a correr cuando el mapa termina de cargar.
   const [listo, setListo] = useState(false)
   // Faltó un GeoJSON: MapLibre termina de cargar igual, con esa capa vacía, y no se entendería por qué.
@@ -115,7 +120,7 @@ export default function Mapa({
     const map = new maplibregl.Map({
       container: contenedor.current!,
       style: crearEstilo(tema, window.location.href, interacciones.current.lente, Boolean(interacciones.current.epoca)),
-      ...(vistaDesdeHash() ?? VISTA_INICIAL),
+      ...vistaInicial(celularAlCrear.current),
       renderWorldCopies: false,
     })
     mapRef.current = map
@@ -123,7 +128,7 @@ export default function Mapa({
     map.addControl(new maplibregl.ScaleControl({ maxWidth: 120 }), 'bottom-right')
     map.on('moveend', () => guardarVistaEnHash(map))
     // Atrás y Adelante también vuelven a la posición que tenía esa entrada del historial.
-    const alNavegar = () => map.jumpTo(vistaDesdeHash() ?? VISTA_INICIAL)
+    const alNavegar = () => map.jumpTo(vistaInicial(celularAlCrear.current))
     window.addEventListener('popstate', alNavegar)
     map.on('error', (evento) => {
       console.error('MapLibre:', evento.error)
@@ -158,9 +163,26 @@ export default function Mapa({
   // Lo que tapa el panel: el centro y los encuadres quedan en la parte que se ve. Corre después de
   // crear el mapa (también al cambiar de tema) y cada vez que el panel se pliega o se despliega.
   useEffect(() => {
-    const margen = panelPlegado ? 0 : MARGEN_PANEL
-    mapRef.current?.setPadding({ left: margen, top: 0, right: 0, bottom: 0 })
-  }, [tema, panelPlegado])
+    const map = mapRef.current
+    map?.setPadding(margenDelPanel({ celular, plegado: panelPlegado, alto: map.getContainer().clientHeight }))
+  }, [tema, panelPlegado, celular])
+
+  // Con los dedos es fácil girarlo sin querer, y en el celular no hay rosa para volver al norte.
+  useEffect(() => {
+    const map = mapaListo(listo, mapRef.current, cargado.current)
+    if (!map || !celular) return
+    map.touchZoomRotate.disableRotation()
+    map.touchPitch.disable()
+    map.resetNorthPitch({ duration: 0 })
+    // Los créditos arrancan plegados en su ⓘ: desplegados ocupan dos renglones.
+    const creditos = map.getContainer().querySelector('.maplibregl-ctrl-attrib')
+    creditos?.classList.remove('maplibregl-compact-show')
+    creditos?.removeAttribute('open')
+    return () => {
+      map.touchZoomRotate.enableRotation()
+      map.touchPitch.enable()
+    }
+  }, [celular, listo])
 
   // React es declarativo ("el mapa tiene estos estados") y MapLibre imperativo ("pintá esta región"):
   // cada vez que cambian las props se aplica solo la diferencia con lo que ya está pintado.
@@ -211,9 +233,12 @@ export default function Mapa({
     encuadreAplicado.current = encuadre
     const [oeste, sur, este, norte] = encuadre.limites
     map.fitBounds([[oeste, sur], [este, norte]], {
-      padding: margenEncuadre(map), maxZoom: ZOOM_MAXIMO_ENCUADRE, duration: 1200,
+      padding: margenEncuadre(map, celular),
+      maxZoom: encuadre.arranque ? ZOOM_MAXIMO_ARRANQUE : ZOOM_MAXIMO_ENCUADRE,
+      duration: encuadre.arranque ? 0 : 1200,
     })
-  }, [encuadre, listo])
+    if (encuadre.arranque) guardarArranque(map)
+  }, [encuadre, listo, celular])
 
   // Cambiar de lente, o entrar a un año o salir de él, reescribe las capas del mapa que ya está cargado, sin
   // volver a bajar los GeoJSON.
@@ -276,7 +301,7 @@ export default function Mapa({
           onAnimationEnd={() => setOndas((actuales) => actuales.filter((onda) => onda.id !== id))}
         />
       ))}
-      {tema.rasgos.rosa && <RosaDeLosVientos tema={tema} mapa={mapaCargado} />}
+      {tema.rasgos.rosa && !celular && <RosaDeLosVientos tema={tema} mapa={mapaCargado} />}
       {children}
     </div>
   )

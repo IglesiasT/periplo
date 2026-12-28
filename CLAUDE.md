@@ -6,7 +6,7 @@ Definicion de la RAE: Periplo (del griego períplous, que significa «navegació
 
 Registro personal que acompaña mis viajes y cruza tres intereses: los juegos de "pintar mapas" (grand strategy tipo Victoria 3), la historia y la geografía, y viajar por el mundo.
 
-- Uso **personal y local**: lo veo en la compu, sin usuarios, sin deploy ni perfil público por ahora.
+- Uso **personal y local**: lo veo en la compu, sin usuarios, sin deploy ni perfil público por ahora. En el celular se lee, por Tailscale, y no se edita (ver "En el celular").
 - **Notion sigue siendo donde planifico** los viajes (base "Destinations" dentro de Travel Planner). Este proyecto es el "después": el mapa, el diario y la capa histórica.
 - Se construye en 3 capas o fases, en orden: **mapa que se pinta → diario → historia**.
 
@@ -20,6 +20,11 @@ Registro personal que acompaña mis viajes y cruza tres intereses: los juegos de
   - La vitrina de logros la pinta **Three.js** en un canvas, así que sus colores y letras salen de `tema.vitrina`. Tiene cuatro estilos: `gabinete` (madera, latón y dioramas pintados; el Atlas), `holograma` (una sala de proyección; Órbita y Consola, cada uno con su paleta), `maqueta` (maquetas blancas con vidrio de color, en una galería clara; Cristal) y `plano` (un plano técnico, sin luces ni sombras; Matriz).
   - Temas: Atlas de gabinete (por defecto), Órbita, Consola, Cristal y Matriz. Se cambian a mano con los puntos al pie del panel; la elección se recuerda en el navegador. Cambiar de tema crea otro mapa en la misma posición.
   - **Cuando algo falla, se rompe solo esa zona:** cada parte grande de la pantalla va adentro de una `BarreraDeErrores` con su `zona` (el mapa, sus mandos, la vitrina, lo que muestra el panel); la de `main.tsx` es la última red. Los errores se cuentan en castellano y con qué hacer (`src/fallos.ts`), nunca con el texto del navegador, y lo que no cargó lleva su Reintentar (`ErrorDeCarga`). Una respuesta con otra forma es un error de ese pedido (`pedirLista` y `pedirObjeto`, en `api.ts`), no algo que llegue a los componentes. Lo que se lee de `localStorage` se valida antes de usarlo: puede ser de una versión anterior.
+- **En el celular** (el diseño, en `DESIGN.md`; cómo llega al teléfono, en el `README.md`). Son dos cosas distintas que no hay que mezclar:
+  - **El ancho decide el diseño.** Hasta 640px (`useCelular` y el `@media` de `index.css`) el panel es una hoja que sube desde abajo (`hoja.ts`), sin vitrina ni Exportar. Desde 641px no cambia nada.
+  - **Por dónde se entra decide si se puede editar.** Fuera de `localhost`, `SOLO_LECTURA` (`lectura.ts`) saca todo lo que edita, y `SoloLecturaDesdeAfueraMiddleware` rechaza lo que escriba y el admin. Un botón o un formulario nuevo que guarda algo tiene que mirar `SOLO_LECTURA`; un POST que no guarda nada se suma a `LECTURAS_POR_POST` y a `sw.js`.
+  - Django sirve la app compilada (`mapa/vistas/app.py`) y el service worker (`src/sw.js`) guarda una copia para verla con la compu apagada: primero la compu, y si no contesta en 4 segundos, lo guardado, con aviso. Qué se guarda de antemano lo decide `copia.ts`. En la compu no se registra.
+  - `tailscale serve`, nunca `funnel`.
 - **Procesamiento geográfico:** scripts Python con **geopandas / shapely**, ejecutados como *management commands* de Django. Precalculan una sola vez los datos pesados (áreas, intersecciones con fronteras históricas) y guardan el resultado en la base. **No usar PostGIS ni GeoDjango.**
 - **Notion:** la sincronización la hace el backend. La API de Notion no admite llamadas desde el navegador (CORS) y el token tiene que quedar del lado del servidor, en una variable de entorno.
 
@@ -197,7 +202,7 @@ Cuando eso se vea en pantalla, se suman las capas en el orden de las fases.
 
 ## Verificar
 
-`python verificar.py` corre Ruff, el chequeo de migraciones, los tests de los dos lados, el contrato con la API, TypeScript, Oxlint, el build y un recorrido de la app en un Chrome sin ventana (`frontend/e2e/recorrido.mjs`), que solo mira y no guarda nada.
+`python verificar.py` corre Ruff, el chequeo de migraciones, los tests de los dos lados, el contrato con la API, TypeScript, Oxlint, el build y dos recorridos de la app en un Chrome sin ventana: `frontend/e2e/recorrido.mjs`, en la compu, y `frontend/e2e/celular.mjs`, a 402×681, entrando como entra el celular. Solo miran: no guardan nada.
 Antes de dar algo por terminado, tiene que pasar entero.
 
 El **contrato con la API** (`backend/mapa/tests/contrato.py`) le pide a Django todo lo que pide `frontend/src/api.ts` y compila las respuestas contra `types.ts`. Una función nueva en `api.ts` se suma ahí; si falta, el test lo dice.

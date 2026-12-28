@@ -1,4 +1,7 @@
-import { type KeyboardEvent, useEffect, useRef } from 'react'
+import { type KeyboardEvent, useEffect, useRef, useState } from 'react'
+import type { Posicion } from '../hoja'
+import { useArrastrarHoja } from '../hooks/useArrastrarHoja'
+import { SOLO_LECTURA } from '../lectura'
 import { useEstadisticas } from '../hooks/consultas'
 import { useContador } from '../hooks/useContador'
 import {
@@ -9,6 +12,7 @@ import { useTema } from '../tema/contexto'
 import type { Foto, Logro, Viaje } from '../types'
 import BarreraDeErrores from './BarreraDeErrores'
 import ErrorDeCarga from './ErrorDeCarga'
+import { AvisoDeCopia, CopiaLista } from './EstadoDeLaCopia'
 import Estadisticas from './Estadisticas'
 import FichasLista from './FichasLista'
 import { LogrosLista } from './Logros'
@@ -39,10 +43,12 @@ interface Props {
   /** Plegado a una franja angosta, para que el mapa ocupe casi toda la pantalla. Se recuerda en el navegador. */
   plegado: boolean
   onPlegar: (plegado: boolean) => void
+  /** En el celular es una hoja que sube desde abajo (ver hoja.ts): `plegado` es la hoja cerrada. */
+  celular: boolean
 }
 
 export default function Panel({
-  viajes, fotos, logros, errorLogros, cargando, error, seleccion, onSeleccionar, marcando, onCambiarMarcando, aviso, onAviso, plegado, onPlegar,
+  viajes, fotos, logros, errorLogros, cargando, error, seleccion, onSeleccionar, marcando, onCambiarMarcando, aviso, onAviso, plegado, onPlegar, celular,
 }: Props) {
   const { tema } = useTema()
   const { pestania, viaje: idViaje, logro, region } = seleccion
@@ -56,6 +62,17 @@ export default function Panel({
   useEffect(() => {
     contenido.current?.scrollTo(0, 0)
   }, [pestania, idViaje, region])
+
+  // La hoja abre siempre a media altura, con el mapa a la vista.
+  const [entera, setEntera] = useState(false)
+  if (plegado && entera) setEntera(false)
+  const hoja = useRef<HTMLElement>(null)
+  const ponerHoja = (posicion: Posicion) => {
+    onPlegar(posicion === 'cerrada')
+    setEntera(posicion === 'entera')
+  }
+  const arrastre = useArrastrarHoja(hoja, ponerHoja)
+  const inicioDelToque = useRef<number | null>(null)
 
   const cambiarPestania = (nueva: Pestania) => {
     if (nueva !== pestania || region) onSeleccionar(irAPestania(seleccion, nueva), { acercar: false })
@@ -75,7 +92,12 @@ export default function Panel({
   if (plegado) {
     return (
       <aside className="panel plegado">
-        <button type="button" className="desplegar-panel" onClick={() => onPlegar(false)} title="Mostrar el panel">
+        <button
+          type="button" className="desplegar-panel" onClick={() => onPlegar(false)} title="Mostrar el panel"
+          // En el celular también se la puede subir con el dedo.
+          onPointerDown={(e) => { inicioDelToque.current = e.clientY }}
+          onPointerUp={(e) => { if (celular && inicioDelToque.current! - e.clientY > 20) onPlegar(false) }}
+        >
           <span className="desplegar-nombre">Periplo</span>
           {estadisticas && (
             <>
@@ -93,14 +115,31 @@ export default function Panel({
     )
   }
 
+  const pie = (
+    <>
+      {SOLO_LECTURA && <CopiaLista />}
+      <SelectorTema />
+    </>
+  )
+
   return (
-    <aside className="panel">
-      <button
-        type="button" className="plegar-panel" onClick={() => onPlegar(true)}
-        aria-label="Plegar el panel" title="Plegar el panel: más lugar para el mapa"
-      >
-        <span aria-hidden="true">‹</span>
-      </button>
+    <aside className={entera ? 'panel entera' : 'panel'} ref={hoja}>
+      {celular ? (
+        <div className="hoja-asa" {...arrastre}>
+          <button
+            type="button" className="hoja-manija" aria-expanded={entera} aria-label={entera ? 'Achicar el panel' : 'Agrandar el panel'}
+            onClick={() => setEntera(!entera)}
+          />
+          <button type="button" className="hoja-cerrar" aria-label="Cerrar el panel" onClick={() => onPlegar(true)}>×</button>
+        </div>
+      ) : (
+        <button
+          type="button" className="plegar-panel" onClick={() => onPlegar(true)}
+          aria-label="Plegar el panel" title="Plegar el panel: más lugar para el mapa"
+        >
+          <span aria-hidden="true">‹</span>
+        </button>
+      )}
       <div className="panel-contenido" ref={contenido}>
         <header className="encabezado">
           <div>
@@ -127,6 +166,8 @@ export default function Panel({
             </button>
           ))}
         </nav>
+
+        {SOLO_LECTURA && <AvisoDeCopia />}
 
         {/* La key hace que otra pestaña, otro viaje u otra ficha entren con un fundido (ver .aparecer). Desplegar un
             logro no: se lo está mirando. */}
@@ -169,7 +210,7 @@ export default function Panel({
               {logros && (
                 <p className="cursiva">
                   {logros.filter((l) => l.completo).length} de {logros.length} {tema.voz.completos}.
-                  {' '}Elegí uno para verlo de cerca.
+                  {' '}Elegí uno para verlo {celular ? 'en el mapa' : 'de cerca'}.
                 </p>
               )}
               {logros ? (
@@ -186,8 +227,10 @@ export default function Panel({
           )}
           </BarreraDeErrores>
         </div>
+        {/* En la hoja el alto no sobra: el tema va al final de lo que se lee y no siempre a la vista. */}
+        {celular && pie}
       </div>
-      <SelectorTema />
+      {!celular && pie}
     </aside>
   )
 }

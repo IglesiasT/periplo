@@ -2001,11 +2001,6 @@ textarea {
 }
 
 @media (max-width: 640px) {
-  /* Centrada en la barra y no en su chip: si no, se sale de la pantalla. */
-  .personajes-chip {
-    position: static;
-  }
-
   .exportar-cuerpo {
     grid-template-columns: 1fr;
   }
@@ -2564,6 +2559,274 @@ textarea {
   }
 }
 
+/* Las notas de un viaje cuando no se las edita: con los renglones como se escribieron. */
+.notas {
+  white-space: pre-line;
+}
+
+/* Un enlace largo se corta donde haga falta; un bloque de código se desplaza solo. Si no, el panel entero se corre. */
+.notas,
+.ficha-texto {
+  overflow-wrap: anywhere;
+}
+
+.ficha-texto pre {
+  overflow-x: auto;
+}
+
+.ficha-texto img {
+  max-width: 100%;
+}
+
+.estado-copia {
+  margin: 14px 0;
+  color: var(--tenue);
+  font-size: 0.875rem;
+}
+
+.panel > .estado-copia {
+  margin: 0;
+  padding: 0 20px 8px;
+}
+
+/* --- En el celular (useCelular.ts, el mismo ancho): el mapa ocupa todo y el panel es una hoja que sube desde abajo, con
+   tres alturas (hoja.ts): cerrada, media y entera. Con la hoja cerrada, los chips van en una fila encima de ella; al
+   abrirla se van. Todo lo que se toca mide 44px. --- */
+
+.hoja-asa {
+  position: relative;
+  flex: none;
+  display: flex;
+  height: 44px;
+  /* El dedo mueve la hoja, no la página. */
+  touch-action: none;
+}
+
+.panel .hoja-manija {
+  flex: 1;
+  padding: 0;
+  border: none;
+  background: none;
+}
+
+.hoja-manija::before {
+  content: '';
+  display: block;
+  width: 40px;
+  height: 4px;
+  margin: 0 auto;
+  border-radius: 2px;
+  background: var(--borde);
+}
+
+.panel .hoja-cerrar {
+  position: absolute;
+  top: 0;
+  right: 6px;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border: none;
+  background: none;
+  color: var(--tenue);
+  font-size: 1.5rem;
+  line-height: 1;
+}
+
+.panel .hoja-manija:focus-visible,
+.panel .hoja-cerrar:focus-visible {
+  outline: 2px solid var(--carmin);
+  outline-offset: -4px;
+}
+
+@media (max-width: 640px) {
+  .app {
+    position: fixed;
+    inset: 0;
+    height: auto;
+    overflow: hidden;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  .panel,
+  .panel.plegado {
+    top: auto;
+    right: 0;
+    bottom: 0;
+    left: 0;
+    width: auto;
+    border-width: 1px 0 0;
+    border-radius: var(--radio) var(--radio) 0 0;
+  }
+
+  .panel {
+    /* MEDIA_HOJA */
+    height: 50%;
+    max-height: calc(100% - env(safe-area-inset-top, 0px) - 44px);
+  }
+
+  .panel.entera {
+    height: 100%;
+  }
+
+  .panel.plegado {
+    /* Más la barra del iPhone, que queda sobre la hoja. */
+    height: calc(56px + env(safe-area-inset-bottom, 0px));
+  }
+
+  .panel.plegado .desplegar-panel {
+    align-items: center;
+    width: 100%;
+    height: 56px;
+    padding: 0 20px;
+    border: none;
+    border-radius: 0;
+    touch-action: none;
+  }
+
+  .desplegar-flecha {
+    margin-left: auto;
+    font-size: 1.5rem;
+    rotate: -90deg;
+  }
+
+  .panel-contenido {
+    padding: 0 20px calc(20px + env(safe-area-inset-bottom, 0px));
+    overscroll-behavior: contain;
+  }
+
+  /* El nombre y los países ya están en la hoja cerrada. */
+  .encabezado {
+    display: none;
+  }
+
+  .panel .pestanias {
+    margin: 0 0 4px;
+  }
+
+  .panel .pestanias button {
+    min-height: 44px;
+  }
+
+  .panel .volver {
+    min-height: 44px;
+  }
+
+  .pie-panel {
+    margin-top: 28px;
+    padding: 12px 0 0;
+  }
+
+  .selector-tema {
+    gap: 16px;
+  }
+
+  .selector-tema label {
+    width: 28px;
+    height: 28px;
+  }
+
+  .app .controles-mapa,
+  .app.panel-plegado .controles-mapa,
+  .app .controles-mapa:has(.tarjeta-control) {
+    right: 12px;
+    /* Encima de la hoja cerrada. */
+    bottom: calc(68px + env(safe-area-inset-bottom, 0px));
+    left: 12px;
+    width: auto;
+    max-width: none;
+    transform: none;
+    gap: 8px;
+  }
+
+  /* Con la hoja abierta quedan solo los avisos de que algo no cargó, encima de ella. */
+  .app:not(.panel-plegado) .controles-mapa {
+    bottom: calc(50% + 12px);
+  }
+
+  .app:not(.panel-plegado) .controles-mapa > :not(.aviso-datos),
+  .app:not(.panel-plegado) .epoca-panel {
+    display: none;
+  }
+
+  .chip {
+    height: 44px;
+  }
+
+  .chip-icono {
+    width: 44px;
+  }
+
+  .chip.repeticion {
+    padding-right: 6px;
+  }
+
+  .epoca-mandos button,
+  .chip.repeticion button,
+  .plegar-control {
+    min-width: 36px;
+    min-height: 36px;
+  }
+
+  /* Centradas en la barra y no en su chip: si no, se salen de la pantalla. */
+  .lentes-chip {
+    position: static;
+  }
+
+  .lentes,
+  .personajes-tarjeta {
+    width: min(320px, 100%);
+    max-height: calc(100dvh - 180px);
+    overflow-y: auto;
+  }
+
+  .lentes .leyenda {
+    gap: 6px 16px;
+    margin-top: 6px;
+    padding: 10px 6px 4px;
+    border-width: 1px 0 0;
+    border-radius: 0;
+    background: none;
+    backdrop-filter: none;
+    opacity: 1;
+  }
+
+  .app .epoca-panel,
+  .app.panel-plegado .epoca-panel {
+    top: calc(env(safe-area-inset-top, 0px) + 16px);
+    bottom: auto;
+    left: 16px;
+    width: auto;
+    max-width: calc(100% - 76px);
+    max-height: 40%;
+  }
+
+  /* El zoom y el giro son con los dedos; la escala no entra. Los créditos, plegados, en la esquina de arriba. */
+  .maplibregl-ctrl-top-right,
+  .maplibregl-ctrl-scale {
+    display: none;
+  }
+
+  .maplibregl-ctrl-bottom-right {
+    top: calc(env(safe-area-inset-top, 0px) + 16px);
+    right: 16px;
+    bottom: auto;
+    max-width: calc(100% - 32px);
+  }
+
+  .app > .fallo-zona,
+  .mapa > .fallo-zona,
+  .fallo-aviso {
+    left: 50%;
+  }
+
+  .cartel-logro,
+  .panel-plegado .cartel-logro {
+    left: 50%;
+    max-width: calc(100% - 32px);
+  }
+}
+
 @media (prefers-reduced-motion: no-preference) {
   .vitrina-ficha {
     animation: fundir 0.25s ease-out;
@@ -2639,5 +2902,11 @@ textarea {
 
   .linea-viajes .marca {
     transition: transform 0.15s ease-out, background-color 0.15s;
+  }
+
+  @media (max-width: 640px) {
+    .panel {
+      transition: height 0.25s cubic-bezier(0.2, 0.7, 0.3, 1);
+    }
   }
 }

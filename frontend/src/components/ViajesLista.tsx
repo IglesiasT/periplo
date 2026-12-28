@@ -4,6 +4,7 @@ import { urlBandera } from '../banderas'
 import { agruparViajes, paisesDeViaje } from '../diario'
 import { mesCorto } from '../fechas'
 import { useMarcas, useVisitasSueltas } from '../hooks/consultas'
+import { SOLO_LECTURA } from '../lectura'
 import type { Viaje } from '../types'
 import ErrorDeCarga from './ErrorDeCarga'
 
@@ -47,15 +48,17 @@ export default function ViajesLista({
             </button>
           ))}
         </div>
-        <span className="acciones-lista">
-          <button
-            className={marcando ? 'activa' : ''} onClick={() => onCambiarMarcando(!marcando)}
-            title="Sin viaje: corregir lo que dice el mapa o marcar donde viviste"
-          >
-            {marcando ? 'Listo' : 'Marcar'}
-          </button>
-          <button onClick={onNuevo}>+ Viaje</button>
-        </span>
+        {!SOLO_LECTURA && (
+          <span className="acciones-lista">
+            <button
+              className={marcando ? 'activa' : ''} onClick={() => onCambiarMarcando(!marcando)}
+              title="Sin viaje: corregir lo que dice el mapa o marcar donde viviste"
+            >
+              {marcando ? 'Listo' : 'Marcar'}
+            </button>
+            <button onClick={onNuevo}>+ Viaje</button>
+          </span>
+        )}
       </div>
       {marcando && (
         <p className="aviso">
