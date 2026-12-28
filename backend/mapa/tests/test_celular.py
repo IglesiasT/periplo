@@ -1,4 +1,5 @@
 """Lo que pasa cuando se entra desde otro dispositivo (el celular, por Tailscale): se lee todo y no se escribe nada."""
+import gzip
 import tempfile
 from pathlib import Path
 
@@ -72,6 +73,8 @@ class AppCompiladaTests(TestCase):
         codigo = self.client.get('/assets/index-abc.mjs', HTTP_ACCEPT_ENCODING='gzip')
         self.assertEqual(codigo['Content-Type'], 'text/javascript')
         self.assertEqual(codigo['Content-Encoding'], 'gzip')
+        # Leerla entera también cierra el archivo: abierto, Windows no deja borrar la carpeta temporal.
+        self.assertEqual(gzip.decompress(b''.join(codigo.streaming_content)), b'x' * 500)
         self.assertIn('immutable', codigo['Cache-Control'])
 
     def test_no_sirve_nada_de_afuera_de_dist(self):
