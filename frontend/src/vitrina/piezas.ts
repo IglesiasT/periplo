@@ -41,12 +41,17 @@ export type Constructor = (logro: Logro, colores: Colores) => Diorama
 export const pieza = (g: THREE.BufferGeometry, c: string, p: Pieza['p'], o: Duenio, r: Pieza['r'] = [0, 0, 0],
   extra: Partial<Pieza> = {}): Pieza => ({ g, c, p, r, o, ...extra })
 
+export const PI = Math.PI
+
 export const caja = (ancho: number, alto: number, prof: number) => new THREE.BoxGeometry(ancho, alto, prof)
 export const cilindro = (arriba: number, abajo: number, alto: number, lados = 8) =>
   new THREE.CylinderGeometry(arriba, abajo, alto, lados)
 export const cono = (radio: number, alto: number, lados = 6) => new THREE.ConeGeometry(radio, alto, lados)
 export const esfera = (radio: number, ancho = 10, alto = 6, ...arco: number[]) =>
   new THREE.SphereGeometry(radio, ancho, alto, ...arco)
+
+/** La URL de la bandera de un país de hoy, por su código en el mapa (`ARG`). */
+export const bandera = (codigo: string) => `/banderas/${codigo}.svg`
 
 /** El suelo redondo de casi todos los dioramas. */
 export const suelo = (color: string) => pieza(cilindro(0.72, 0.76, 0.06, 24), color, [0, 0.03, 0], 'escena')
@@ -58,10 +63,11 @@ export function objetivoDe(logro: Logro, codigo: string): number {
 
 /**
  * El objetivo que corresponde a un país, aunque se cumpla con regiones suyas: el del país entero (`ARG`) o uno de
- * provincias (`AR-A`). -1 si el logro no lo tiene.
+ * provincias, por el país que las contiene o por su código (`iso2`, `AR` para `AR-A`). -1 si el logro no lo tiene.
  */
-export function objetivoDelPais(logro: Logro, adm0: string, iso2: string): number {
-  return logro.objetivos.findIndex((objetivo) => objetivo.regiones.some((r) => r === adm0 || r.startsWith(`${iso2}-`)))
+export function objetivoDelPais(logro: Logro, adm0: string, iso2?: string): number {
+  return logro.objetivos.findIndex(({ regiones, contenedoras }) => contenedoras.includes(adm0)
+    || regiones.some((r) => r === adm0 || (iso2 !== undefined && r.startsWith(`${iso2}-`))))
 }
 
 /** Si la pieza se ve construida: su objetivo está cumplido, o es escenografía. */

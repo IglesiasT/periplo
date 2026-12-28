@@ -1,6 +1,7 @@
 /* Lo que comparten los estilos de la vitrina: las medidas de los estantes, las curvas de las animaciones,
    las banderas que flamean y lo que cada estilo le entrega a la escena. */
 import * as THREE from 'three'
+import type { Vitrina } from '../tema/tipos'
 import type { Logro } from '../types'
 import type { Duenio } from './piezas'
 import type { Novedades } from './vistos'
@@ -11,6 +12,14 @@ export const FILAS = 3
 export const ANCHO = 2.45
 export const ALTO = 2.2
 export const ESCALA_DIORAMA = 1.3
+
+/** Las letras que la escena pinta en canvas (placas, rótulos): hay que esperarlas, o saldrían en otra fuente. */
+export function fuentesDe(vitrina: Vitrina): string[] {
+  if (vitrina.estilo === 'gabinete') return [`40px ${vitrina.fuentes.placa}`, `italic 30px ${vitrina.fuentes.placaCursiva}`]
+  if (vitrina.estilo === 'maqueta') return [`700 40px ${vitrina.fuentes.tarjeta}`, `600 30px ${vitrina.fuentes.tarjeta}`]
+  if (vitrina.estilo === 'plano') return [`500 40px ${vitrina.fuentes.etiqueta}`, `900 40px ${vitrina.fuentes.cifra}`]
+  return [`500 40px ${vitrina.fuentes.rotulo}`, `400 30px ${vitrina.fuentes.rotulo}`]
+}
 
 export const suavizar = (t: number) => 1 - (1 - Math.min(Math.max(t, 0), 1)) ** 3
 export const rebotar = (t: number) => {

@@ -1,8 +1,8 @@
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import { ordenarVitrina } from '../logros'
 import { useTema } from '../tema/contexto'
-import type { Vitrina as ColoresVitrina } from '../tema/tipos'
 import type { Logro } from '../types'
+import { fuentesDe } from '../vitrina/comun'
 import { type Escena, montarVitrina } from '../vitrina/escena'
 import { guardarVistos, leerVistos, type Novedades, novedadesDe, vistosDe } from '../vitrina/vistos'
 
@@ -12,14 +12,6 @@ interface Props {
   elegido: string | null
   onElegir: (id: string | null) => void
   onVerMapa: () => void
-}
-
-/** Las letras que la escena pinta en canvas (placas, rótulos): hay que esperarlas, o saldrían en otra fuente. */
-function fuentesDe(vitrina: ColoresVitrina): string[] {
-  if (vitrina.estilo === 'gabinete') return [`40px ${vitrina.fuentes.placa}`, `italic 30px ${vitrina.fuentes.placaCursiva}`]
-  if (vitrina.estilo === 'maqueta') return [`700 40px ${vitrina.fuentes.tarjeta}`, `600 30px ${vitrina.fuentes.tarjeta}`]
-  if (vitrina.estilo === 'plano') return [`500 40px ${vitrina.fuentes.etiqueta}`, `900 40px ${vitrina.fuentes.cifra}`]
-  return [`500 40px ${vitrina.fuentes.rotulo}`, `400 30px ${vitrina.fuentes.rotulo}`]
 }
 
 /** Lo que tapa el canvas: el panel, que flota encima, y el ancho de la ficha con su margen. */
