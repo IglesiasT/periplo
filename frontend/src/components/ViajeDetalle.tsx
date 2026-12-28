@@ -1,7 +1,21 @@
+import { ETIQUETAS_ESTADO_VIAJE } from '../etiquetas'
+import { rangoMeses } from '../fechas'
+import { SOLO_LECTURA } from '../lectura'
 import type { Foto, Viaje } from '../types'
 import FotosLista from './FotosLista'
 import ViajeForm from './ViajeForm'
 import VisitasLista from './VisitasLista'
+
+/** Lo del formulario, para leer: cuándo fue y las notas. */
+function Datos({ viaje }: { viaje: Viaje }) {
+  const cuando = rangoMeses(viaje.fecha_inicio, viaje.fecha_fin)
+  return (
+    <>
+      <p className="cursiva">{[ETIQUETAS_ESTADO_VIAJE[viaje.estado], cuando].filter(Boolean).join(' · ')}</p>
+      {viaje.notas && <p className="notas">{viaje.notas}</p>}
+    </>
+  )
+}
 
 interface Props {
   viaje: Viaje
@@ -19,15 +33,19 @@ export default function ViajeDetalle({ viaje, fotos, onVolver, marcando, onCambi
     <>
       <button className="volver" onClick={onVolver}>← Viajes</button>
       <h2>{viaje.nombre}</h2>
-      {/* key: si cambia el viaje elegido, el formulario se vuelve a montar con sus datos. */}
-      <ViajeForm key={viaje.id} viaje={viaje} cantidadFotos={fotosDelViaje?.length ?? null} onBorrado={onVolver} />
+      {SOLO_LECTURA ? <Datos viaje={viaje} /> : (
+        // key: si cambia el viaje elegido, el formulario se vuelve a montar con sus datos.
+        <ViajeForm key={viaje.id} viaje={viaje} cantidadFotos={fotosDelViaje?.length ?? null} onBorrado={onVolver} />
+      )}
       {aviso && <p className="aviso-accion">{aviso}</p>}
 
       <div className="encabezado-seccion">
         <h3>Regiones</h3>
-        <button className={marcando ? 'activa' : ''} onClick={() => onCambiarMarcando(!marcando)}>
-          {marcando ? 'Listo' : 'Marcar en el mapa'}
-        </button>
+        {!SOLO_LECTURA && (
+          <button className={marcando ? 'activa' : ''} onClick={() => onCambiarMarcando(!marcando)}>
+            {marcando ? 'Listo' : 'Marcar en el mapa'}
+          </button>
+        )}
       </div>
       {marcando && (
         <p className="aviso">

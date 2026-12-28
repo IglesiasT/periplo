@@ -7,15 +7,17 @@ import { EntidadesPisadas, SelectorEpoca } from './components/Epoca'
 import Exportar from './components/Exportar'
 import Leyenda from './components/mapa/Leyenda'
 import Mapa from './components/mapa/Mapa'
+import { paisDeArranque } from './components/mapa/vista'
 import Panel from './components/Panel'
 import Personajes from './components/Personajes'
 import SelectorRepeticion from './components/Repeticion'
 import SelectorLente from './components/SelectorLente'
 import { hechosEnTramo, tramoDe } from './colecciones'
 import {
-  useAniosHistoricos, useColecciones, useEpoca, useEstados, useFichas, useFotos, useLogros, useReintentarFallidas, useRepeticion,
-  useViajes,
+  useAniosHistoricos, useColecciones, useEpoca, useEstadisticas, useEstados, useFichas, useFotos, useLogros,
+  useReintentarFallidas, useRepeticion, useViajes,
 } from './hooks/consultas'
+import { useCelular } from './hooks/useCelular'
 import { useAcercar } from './hooks/useAcercar'
 import { useEstadoUrl } from './hooks/useEstadoUrl'
 import { useMarcarRegion } from './hooks/useMarcarRegion'
@@ -95,7 +97,11 @@ export default function App() {
     return tramo ? hechosEnTramo(todos, tramo) : todos
   }, [visibles, tramo])
 
-  const { encuadre, irA } = useAcercar(seleccion, viajes.data, logros.data)
+  const celular = useCelular()
+  const estadisticas = useEstadisticas().data
+  // En la compu el mundo entra entero. En el celular no, y arrancar en el centro es arrancar en medio del Atlántico.
+  const arranque = celular ? estadisticas && paisDeArranque(estadisticas.paises) : null
+  const { encuadre, irA } = useAcercar(seleccion, viajes.data, logros.data, arranque)
 
   /** `acercar: false` para lo que se elige haciendo click en el mapa (ya se está mirando ahí) o no lleva a ningún lado. */
   const seleccionar = (nueva: Seleccion, { acercar = true } = {}) => {
@@ -125,7 +131,11 @@ export default function App() {
   const consultaFallida = [estados, fotos, logros, anios, epocaConsulta, repeticion, colecciones].find((consulta) => consulta.error)
   const reintentarFallidas = useReintentarFallidas()
   const enLogros = seleccion.pestania === 'logros'
-  const conVitrina = enLogros && vistaLogros === 'vitrina' && logros.data !== undefined
+  // En el celular no hay vitrina: es pesada y no entra. Los logros se ven en la lista y en el mapa.
+  const conVitrina = !celular && enLogros && vistaLogros === 'vitrina' && logros.data !== undefined
+
+  // En un año histórico, el panel de la época ocupa el lugar de la leyenda.
+  const leyenda = !epoca && <Leyenda tema={tema} personajes={enMapa && !enRepeticion && hechos.length > 0} />
 
   return (
     <div className={panelPlegado ? 'app panel-plegado' : 'app'}>
@@ -143,6 +153,7 @@ export default function App() {
         onCambiarMarcando={cambiarMarcando}
         aviso={aviso}
         onAviso={setAviso}
+        celular={celular}
         plegado={panelPlegado}
         onPlegar={setPanelPlegado}
       />
@@ -154,13 +165,15 @@ export default function App() {
       <Mapa
         tema={tema}
         panelPlegado={panelPlegado}
+        celular={celular}
         lente={lente}
         estados={estadosRepeticion ?? estados.data}
         resaltadas={resaltadas}
         respira={Boolean(viaje) && !enRepeticion}
         encuadre={encuadre}
         alClickearRegion={marcando ? alClickearRegion : undefined}
-        alElegirRegion={(codigo) => seleccionar(abrirFicha(seleccion, codigo), { acercar: false })}
+        // En la compu, la región clickeada ya se está mirando; en el celular la hoja le sube encima.
+        alElegirRegion={(codigo) => seleccionar(abrirFicha(seleccion, codigo), { acercar: celular })}
         fichas={fichas}
         fotos={fotos.data}
         // En la repetición no van: el mapa es el de antes, y los rombos dicen dónde estuve hasta hoy.
@@ -186,7 +199,7 @@ export default function App() {
         <BarreraDeErrores zona="los mandos del mapa">
         {/* La barra del pie: la leyenda y los mandos del mapa. Lo que se despliega sube desde ahí como tarjeta. */}
         <div className="controles-mapa">
-          {enLogros && (
+          {enLogros && !celular && (
             <button type="button" className="chip" onClick={() => setVistaLogros('vitrina')}>Volver a la vitrina</button>
           )}
           {consultaFallida?.error && (
@@ -221,15 +234,18 @@ export default function App() {
               onElegirRegion={(codigo) => seleccionar(abrirFicha(seleccion, codigo))}
             />
           )}
-          <SelectorLente lente={lente} onCambiar={(nueva) => cambiar({ lente: nueva }, 'reemplazar')} />
-          <Exportar
-            tema={tema} lente={lente} estados={estados.data} resaltadas={resaltadas} epoca={epoca} fotos={fotos.data}
-            viaje={viaje} mapa={mapa}
+          <SelectorLente
+            lente={lente} onCambiar={(nueva) => cambiar({ lente: nueva }, 'reemplazar')} leyenda={celular && leyenda}
           />
-          {/* En un año histórico, el panel de la época ocupa el lugar de la leyenda. */}
-          {!epoca && <Leyenda tema={tema} personajes={enMapa && !enRepeticion && hechos.length > 0} />}
+          {!celular && (
+            <Exportar
+              tema={tema} lente={lente} estados={estados.data} resaltadas={resaltadas} epoca={epoca} fotos={fotos.data}
+              viaje={viaje} mapa={mapa}
+            />
+          )}
+          {!celular && leyenda}
         </div>
-        {epoca && <EntidadesPisadas epoca={epoca} tramo={tramo} hechos={hechos} />}
+        {epoca && <EntidadesPisadas epoca={epoca} tramo={tramo} hechos={hechos} plegado={celular} />}
         </BarreraDeErrores>
         )}
         {logroCelebrado && (

@@ -1,6 +1,10 @@
+import { SOLO_LECTURA } from './lectura'
+
 /** Lo que se le dice a quien usa la app cuando algo falla: qué pasó y qué puede hacer, no el error del navegador. */
 
-export const SIN_SERVIDOR = 'El servidor de Periplo no responde. Fijate que Django esté prendido.'
+export const SIN_SERVIDOR = SOLO_LECTURA
+  ? 'Tu compu no responde. Fijate que esté prendida, y que Tailscale esté conectado en los dos lados.'
+  : 'El servidor de Periplo no responde. Fijate que Django esté prendido.'
 export const SERVIDOR_FALLO = 'El servidor falló al responder. El detalle está en la consola de Django.'
 export const YA_NO_EXISTE = 'Ya no existe: puede ser que se haya borrado en otro lado.'
 export const TARDA_DEMASIADO = 'El servidor tarda demasiado en contestar.'

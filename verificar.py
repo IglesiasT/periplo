@@ -112,6 +112,8 @@ def main() -> int:
     # Último: es lo que más tarda. Solo mira, no guarda nada en la base.
     with servidores():
         resultados.append(correr('Recorrido en Chrome', FRONTEND, ['node', 'e2e/recorrido.mjs']))
+        # Con la app que dejó el paso Build: es la que abre el celular.
+        resultados.append(correr('Recorrido en el celular', FRONTEND, ['node', 'e2e/celular.mjs']))
     return 0 if all(resultados) else 1
 
 

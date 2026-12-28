@@ -1,4 +1,5 @@
 import { type Lente, UMBRALES } from './components/mapa/estilo'
+import { SOLO_LECTURA } from './lectura'
 import { type Pestania, PESTANIAS, type Seleccion, SIN_SELECCION } from './seleccion'
 
 /** Lo que se guarda en la URL: al recargar o abrir un enlace se vuelve a lo mismo.
@@ -15,7 +16,8 @@ const LENTE_POR_DEFECTO: Lente = 'automatica'
 const VIAJE_NUEVO = 'nuevo'
 
 function leerViaje(viaje: string | null): Seleccion['viaje'] {
-  if (viaje === VIAJE_NUEVO) return 'nuevo'
+  // De solo lectura no hay formulario: el enlace lleva a la lista.
+  if (viaje === VIAJE_NUEVO) return SOLO_LECTURA ? null : 'nuevo'
   return viaje && ENTERO.test(viaje) ? Number(viaje) : null
 }
 

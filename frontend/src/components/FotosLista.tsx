@@ -2,6 +2,7 @@ import { useRef, useState } from 'react'
 import { avisar } from '../avisos'
 import { formatearFecha } from '../etiquetas'
 import { useBorrarFoto, useCrearVisita, useSubirFoto } from '../hooks/consultas'
+import { SOLO_LECTURA } from '../lectura'
 import type { Foto, Viaje } from '../types'
 import { useConfirmar } from '../hooks/useConfirmar'
 
@@ -59,11 +60,15 @@ export default function FotosLista({ viaje, fotos, onAviso }: Props) {
     <>
       <div className="encabezado-seccion">
         <h3>Fotos</h3>
-        <button onClick={() => selector.current?.click()} disabled={progreso !== null}>
-          {progreso ?? 'Subir'}
-        </button>
-        <input ref={selector} type="file" accept="image/jpeg,image/png,image/webp" multiple hidden
-               onChange={(e) => subirTodas(e.target.files)} />
+        {!SOLO_LECTURA && (
+          <>
+            <button onClick={() => selector.current?.click()} disabled={progreso !== null}>
+              {progreso ?? 'Subir'}
+            </button>
+            <input ref={selector} type="file" accept="image/jpeg,image/png,image/webp" multiple hidden
+                   onChange={(e) => subirTodas(e.target.files)} />
+          </>
+        )}
       </div>
 
       {fotos === undefined ? <p className="vacio">Las fotos de este viaje no se cargaron.</p> : fotos.length ? (
@@ -79,13 +84,15 @@ export default function FotosLista({ viaje, fotos, onAviso }: Props) {
                   {[foto.region_nombre ?? 'Sin GPS', formatearFecha(foto.tomada_en?.slice(0, 10) ?? null)]
                     .filter(Boolean).join(' · ')}
                 </span>
-                <button type="button" className="icono" title="Borrar foto"
-                        onClick={async () => await confirmar({
-                          titulo: '¿Borrar esta foto?', mensaje: 'Se borra del disco y no se puede recuperar.',
-                          aceptar: 'Borrar',
-                        }) && borrar.mutate(foto.id, { onError: (e) => onAviso(e.message) })}>×</button>
+                {!SOLO_LECTURA && (
+                  <button type="button" className="icono" title="Borrar foto"
+                          onClick={async () => await confirmar({
+                            titulo: '¿Borrar esta foto?', mensaje: 'Se borra del disco y no se puede recuperar.',
+                            aceptar: 'Borrar',
+                          }) && borrar.mutate(foto.id, { onError: (e) => onAviso(e.message) })}>×</button>
+                )}
               </div>
-              {foto.region_en_viaje === false && (
+              {foto.region_en_viaje === false && !SOLO_LECTURA && (
                 <button type="button" className="sugerencia" onClick={() => agregarRegion(foto)}>
                   + Sumar {foto.region_nombre} al viaje
                 </button>
@@ -94,7 +101,7 @@ export default function FotosLista({ viaje, fotos, onAviso }: Props) {
           ))}
         </ul>
       ) : (
-        <p className="vacio">Sin fotos todavía. Las que tengan GPS se ubican solas en el mapa.</p>
+        <p className="vacio">Sin fotos todavía.{!SOLO_LECTURA && ' Las que tengan GPS se ubican solas en el mapa.'}</p>
       )}
     </>
   )
