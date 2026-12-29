@@ -2,7 +2,7 @@ import type {
   Coleccion, DatosViaje, DatosVisita, Epoca, EstadoMarca, Estadisticas, EstadosRegiones, Ficha, FichaResumen, Foto,
   Logro, Marca, MarcaResumen, RegionDetalle, Repeticion, Viaje, Visita,
 } from './types'
-import { anotarRespuesta } from './copia'
+import { anotarRespuesta, SIN_COPIA } from './copia'
 import {
   QUIZAS_SE_GUARDO, RESPUESTA_ILEGIBLE, SERVIDOR_FALLO, SIN_SERVIDOR, TARDA_DEMASIADO, YA_NO_EXISTE,
 } from './fallos'
@@ -28,9 +28,10 @@ export class ErrorApi extends Error {
 /** Lo que se iba a pisar cambió en otro lado (otra pestaña, el sync) desde que se empezó a escribir. */
 export const cambioEnOtroLado = (error: unknown): error is ErrorApi => error instanceof ErrorApi && error.status === 409
 
-/** Reintentar sirve con la red y el servidor; lo que el servidor rechazó (un 404, un 400) va a volver a fallar. */
+/** Reintentar sirve con la red y el servidor; lo que el servidor rechazó (un 404, un 400) va a volver a fallar, y lo que
+ *  no está en la copia del celular tampoco va a aparecer. */
 export function reintentar(fallos: number, error: Error): boolean {
-  return fallos < 3 && !(error instanceof ErrorApi && error.status < 500)
+  return fallos < 3 && !(error instanceof ErrorApi && (error.status < 500 || error.status === SIN_COPIA))
 }
 
 /** El cuerpo de una respuesta con error. Un 5xx sin JSON se cuenta en palabras: con Django apagado, el proxy de Vite
@@ -62,7 +63,7 @@ export async function pedir<T>(metodo: string, url: string, cuerpo?: unknown): P
     headers: cuerpo === undefined || esFormulario ? {} : { 'Content-Type': 'application/json' },
     body: cuerpo === undefined ? undefined : esFormulario ? cuerpo : JSON.stringify(cuerpo),
   }).catch((causa: unknown) => contarCorte(causa, SIN_SERVIDOR))
-  anotarRespuesta(respuesta)
+  if (leer) anotarRespuesta(respuesta)
   if (!respuesta.ok) {
     throw new ErrorApi(respuesta.status, await cuerpoDeError(respuesta))
   }

@@ -1,5 +1,5 @@
 import { useSyncExternalStore } from 'react'
-import { escucharCopia, estadoCopia } from '../copia'
+import { type EstadoCopia, escucharCopia, estadoCopia } from '../copia'
 
 const useCopia = () => useSyncExternalStore(escucharCopia, estadoCopia)
 
@@ -13,13 +13,16 @@ export function AvisoDeCopia() {
   return <p className="estado-copia" role="status">Sin conexión con tu compu. Esto es de la última vez, el {cuando}.</p>
 }
 
+const ESTADOS: Record<Exclude<EstadoCopia['lista'], 'no'>, string> = {
+  guardando: 'Guardando para verlo sin conexión…',
+  si: 'Guardado para verlo sin conexión.',
+  incompleta: 'No se pudo guardar todo para verlo sin conexión. Se vuelve a intentar al abrir la app.',
+  'sin-lugar': 'No hay lugar en el teléfono para guardarlo y verlo sin conexión.',
+}
+
 /** Al pie del panel: si ya se lo puede llevar para ver sin conexión. */
 export function CopiaLista() {
   const { de, lista } = useCopia()
   if (de || lista === 'no') return null
-  return (
-    <p className="estado-copia" role="status">
-      {lista === 'si' ? 'Guardado para verlo sin conexión.' : 'Guardando para verlo sin conexión…'}
-    </p>
-  )
+  return <p className="estado-copia" role="status">{ESTADOS[lista]}</p>
 }

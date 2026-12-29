@@ -8,6 +8,10 @@ describe('reintentar', () => {
     expect(reintentar(0, new ErrorApi(400, null))).toBe(false)
   })
 
+  it('no insiste con lo que no quedó en la copia del celular', () => {
+    expect(reintentar(0, new ErrorApi(504, { detail: 'No quedó guardado' }))).toBe(false)
+  })
+
   it('insiste con los errores del servidor y de la red, hasta tres veces', () => {
     expect(reintentar(0, new ErrorApi(502, null))).toBe(true)
     expect(reintentar(2, new TypeError('Failed to fetch'))).toBe(true)

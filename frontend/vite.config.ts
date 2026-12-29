@@ -5,9 +5,9 @@ import { join, relative, sep } from 'node:path'
 import react from '@vitejs/plugin-react'
 import { defineConfig, type Plugin } from 'vite'
 
-/** Qué se lleva el celular al instalar la app: todo dist/ menos lo que ahí no se usa (la vitrina en 3D y las fuentes en
- *  el formato viejo) y las banderas, que son muchas y se guardan a medida que hacen falta. */
-const seLleva = (ruta: string) => ruta !== 'sw.js' && !ruta.startsWith('banderas/') && !/\.woff$|^assets\/Vitrina-/.test(ruta)
+/** Qué no se lleva el celular al instalar la app: las banderas, que son muchas y se guardan a medida que hacen falta, la
+ *  vitrina en 3D, que ahí no está, y las fuentes en el formato viejo o de otros alfabetos. */
+const NO_SE_LLEVA = /^sw\.js$|^banderas\/|^assets\/Vitrina-|\.woff$|-(cyrillic|greek|vietnamese)-.*\.woff2$/
 
 /** Deja dist/sw.js: src/sw.js con la lista de archivos de esta compilación y una versión que cambia con cualquiera. */
 function serviceWorker(): Plugin {
@@ -18,7 +18,7 @@ function serviceWorker(): Plugin {
       const rutas = readdirSync(dir!, { recursive: true, withFileTypes: true })
         .filter((archivo) => archivo.isFile())
         .map((archivo) => relative(dir!, join(archivo.parentPath, archivo.name)).split(sep).join('/'))
-        .filter(seLleva).sort()
+        .filter((ruta) => !NO_SE_LLEVA.test(ruta)).sort()
       const plantilla = readFileSync('src/sw.js', 'utf8')
       const version = createHash('sha256').update(plantilla)
       for (const ruta of rutas) version.update(ruta).update(readFileSync(join(dir!, ruta)))

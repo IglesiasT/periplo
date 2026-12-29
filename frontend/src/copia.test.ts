@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { anotarRespuesta, encuadresParaLlevar, estadoCopia, regionesParaLlevar } from './copia'
+import { anotarRespuesta, encuadresParaLlevar, estadoCopia, regionesParaLlevar, sobrantes } from './copia'
 import { regionesDe, SIN_SELECCION } from './seleccion'
 import type { Logro, Viaje, Visita } from './types'
 
@@ -33,6 +33,19 @@ describe('lo que se guarda para ver sin conexión', () => {
 it('se sabe si lo que se ve es de la copia, hasta que la compu vuelve a contestar', () => {
   anotarRespuesta(new Response('[]', { headers: { 'X-Periplo-Copia': '2026-12-28T10:00:00.000Z' } }))
   expect(estadoCopia().de).toBe('2026-12-28T10:00:00.000Z')
+  // Algo que no estaba guardado no quiere decir que la compu haya vuelto.
+  anotarRespuesta(new Response('{}', { status: 504 }))
+  expect(estadoCopia().de).toBe('2026-12-28T10:00:00.000Z')
   anotarRespuesta(new Response('[]'))
   expect(estadoCopia().de).toBeNull()
+})
+
+it('de lo guardado sobran las fotos borradas y las regiones que ya no están en el diario', () => {
+  const base = 'https://compu.ejemplo.ts.net'
+  const guardadas = [
+    '/api/viajes/', '/api/historia/1815/', '/api/regiones/AR-A/', '/api/regiones/ATA%2B00%3F/', '/api/regiones/DEU/',
+    '/media/fotos/miniaturas/a.jpg', '/media/fotos/miniaturas/borrada.jpg', '/banderas/ARG.svg',
+  ].map((ruta) => base + ruta)
+  expect(sobrantes(guardadas, [{ miniatura: '/media/fotos/miniaturas/a.jpg' }, { miniatura: null }], ['AR-A', 'ATA+00?']))
+    .toEqual([`${base}/api/regiones/DEU/`, `${base}/media/fotos/miniaturas/borrada.jpg`])
 })

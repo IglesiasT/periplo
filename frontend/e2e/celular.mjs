@@ -20,8 +20,14 @@ const ALTO = 681
 // Lo mismo que hace `tailscale serve`: pasa el pedido con su Host y agrega X-Forwarded-Host. Con la compu "apagada" no
 // contesta, que es lo que ve el celular: ni un error, solo silencio.
 let prendida = true
-const proxy = createServer((pedido, respuesta) => {
+// Rutas que fallan o tardan: { '/api/logros/': 500 } o { '/api/logros/': 6000 } (ms).
+let fallan = {}
+let tardan = {}
+const proxy = createServer(async (pedido, respuesta) => {
   if (!prendida) return
+  const [ruta] = pedido.url.split('?')
+  if (fallan[ruta]) return respuesta.writeHead(fallan[ruta]).end()
+  if (tardan[ruta]) await espera(tardan[ruta])
   pedido.pipe(request({
     host: '127.0.0.1', port: DJANGO, method: pedido.method, path: pedido.url,
     headers: { ...pedido.headers, 'x-forwarded-host': pedido.headers.host, 'x-forwarded-proto': 'https' },
@@ -245,24 +251,59 @@ try {
   }
   await medir(ANCHO, ALTO)
 
+  // La copia para verla sin conexión dice la verdad: si algo no se guardó, no dice que está guardada.
+  const copiaDice = (texto, ms = 30000) => hasta(`document.querySelector('.estado-copia')?.textContent.startsWith('${texto}')`, ms)
+  const loQueDice = () => evaluar("document.querySelector('.estado-copia')?.textContent ?? 'nada'")
+  const ficha = '/?region=DE-NI'
+  fallan = { '/api/marcas/': 500 }
+  await abrir(ficha)
+  comprobar('si algo no se pudo guardar, lo dice', await copiaDice('No se pudo guardar todo'), await loQueDice())
+  fallan = {}
+  // Sin lugar en el teléfono no se guarda nada, pero lo que contesta la compu se ve igual.
+  await cdp('Storage.overrideQuotaForOrigin', { origin: BASE, quotaSize: 1 })
+  await abrir(ficha)
+  comprobar('sin lugar en el teléfono también lo dice', await copiaDice('No hay lugar'), await loQueDice())
+  comprobar('y la app se ve igual', await evaluar("Boolean(document.querySelector('.panel h2')) && !document.querySelector('.error')"))
+  await cdp('Storage.overrideQuotaForOrigin', { origin: BASE })
+  // Una foto que se borró en la compu no queda en el teléfono.
+  const borrada = '/media/fotos/miniaturas/borrada-en-la-compu.jpg'
+  await evaluar(`caches.open('periplo-imagenes').then((c) => c.put('${borrada}', new Response('x')))`)
+  await abrir(ficha)
+  comprobar('se guarda para verlo sin conexión', await copiaDice('Guardado', 60000), await loQueDice())
+  comprobar('lo borrado en la compu se va del teléfono', await evaluar(`caches.match('${borrada}').then((r) => r === undefined)`))
+  // Que un pedido tarde no quiere decir que la compu esté apagada.
+  tardan = { '/api/logros/': 7000 }
+  await abrir(ficha)
+  await espera(6000)
+  comprobar('un pedido lento no es estar sin conexión', !(await loQueDice()).startsWith('Sin conexión'), await loQueDice())
+  tardan = {}
+
   // La compu se apaga: la app abre igual, con lo de la última vez.
-  comprobar('se guarda para verlo sin conexión', await hasta("document.querySelector('.estado-copia')?.textContent.startsWith('Guardado')", 60000))
   prendida = false
   proxy.closeAllConnections()
   comprobar('con la compu apagada abre igual', await abrir('/'))
-  // Antes de los 4 segundos que el service worker espera a la compu.
+  // Antes de lo que tarda el service worker en darse cuenta de que la compu no está.
   if (enElPais) comprobar('y arranca donde la última vez, sin esperar los datos', await hasta(enElPais, 2500), await evaluar('location.hash'))
   await abrir(viaje ? `/?viaje=${viaje.id}` : '/?region=ARG')
   comprobar('muestra lo guardado', await hasta(viaje ? `document.querySelector('.panel h2')?.textContent === ${JSON.stringify(viaje.nombre)}`
     : "document.querySelector('.panel h2')", 10000))
-  comprobar('y avisa de cuándo es', await hasta("document.querySelector('.estado-copia')?.textContent.startsWith('Sin conexión')", 10000))
+  comprobar('y avisa de cuándo es', await copiaDice('Sin conexión', 10000))
   await nadaSeRompe('sin conexión')
   if (viaje) {
     await abrir(`/?region=${viaje.visitas[0].region}`)
     comprobar('las fichas también', await hasta(`document.querySelector('.panel h2')?.textContent === ${JSON.stringify(viaje.visitas[0].region_nombre)}`, 10000))
     comprobar('y el mapa se acerca', await hasta("Number(location.hash.slice(1).split('/')[0]) > 3", 8000), await evaluar('location.hash'))
   }
+  // Un lugar que no visité no está en la copia: se dice enseguida, en vez de quedar cargando.
+  await abrir('/?region=JPN')
+  comprobar('lo que no está guardado lo dice enseguida', await hasta("document.querySelector('#pestania-contenido')?.textContent.includes('No quedó guardado')", 10000),
+    await evaluar("document.querySelector('#pestania-contenido')?.textContent"))
+  comprobar('y sigue avisando que no hay conexión', await copiaDice('Sin conexión', 1000))
+  // La compu vuelve con la app abierta: se actualiza sola.
   prendida = true
+  comprobar('cuando la compu vuelve, se actualiza sola', await hasta(
+    "!document.querySelector('.estado-copia')?.textContent.startsWith('Sin conexión') && document.querySelector('.panel h2')?.textContent === 'Japón'", 60000,
+  ), await loQueDice())
 
   comprobar('sin excepciones en la página', excepciones.length === 0, excepciones.slice(0, 3).join(' | '))
 } catch (error) {
