@@ -2,8 +2,11 @@
 import gzip
 import tempfile
 from pathlib import Path
+from unittest import mock
 
-from django.test import TestCase, override_settings
+from django.test import SimpleTestCase, TestCase, override_settings
+
+from config.hosts import leer_hosts
 
 from ..models import Region, Viaje
 
@@ -51,6 +54,42 @@ class DesdeElCelularTests(TestCase):
         respuesta = self.client.post('/api/viajes/', '{"nombre": "Sur"}', content_type='application/json',
                                      HTTP_HOST='localhost:8000', HTTP_ORIGIN='http://localhost:5173')
         self.assertEqual(respuesta.status_code, 201)
+
+
+@override_settings(DEBUG=True, HOSTS_LECTURA=[CELULAR], ALLOWED_HOSTS=['localhost', CELULAR])
+class ErroresTests(TestCase):
+    """La página de error de desarrollo muestra los ajustes, con datos personales: solo en esta máquina."""
+
+    def fallar(self, **extra):
+        self.client.raise_request_exception = False
+        with mock.patch('mapa.vistas.numeros.calcular_logros', side_effect=RuntimeError('se rompió')), \
+                self.assertLogs('django.request', 'ERROR'):
+            return self.client.get('/api/logros/', **extra)
+
+    def test_desde_el_celular_no_se_ve_el_detalle(self):
+        for extra in ({}, {'HTTP_ACCEPT': 'application/json'}):
+            respuesta = self.fallar(HTTP_HOST=CELULAR, **PROXY, **extra)
+            self.assertContains(respuesta, 'El detalle está en su consola', status_code=500)
+            self.assertNotContains(respuesta, 'se rompió', status_code=500)
+            self.assertLess(len(respuesta.content), 500)
+
+    def test_en_la_compu_si(self):
+        self.assertContains(self.fallar(HTTP_HOST='localhost'), 'se rompió', status_code=500)
+
+    def test_un_nombre_que_falta_en_el_env_dice_que_hacer(self):
+        with self.assertLogs('django.security.DisallowedHost', 'ERROR'):
+            respuesta = self.client.get('/', HTTP_HOST='otra.ts.net', HTTP_X_FORWARDED_HOST='otra.ts.net')
+        self.assertContains(respuesta, 'PERIPLO_HOSTS', status_code=400)
+        self.assertNotContains(respuesta, 'NOTION', status_code=400)
+
+
+class LeerHostsTests(SimpleTestCase):
+    def test_acepta_la_direccion_entera(self):
+        for texto in ('compu.algo.ts.net', 'https://compu.algo.ts.net/', ' Compu.Algo.ts.net ',
+                      'compu.algo.ts.net:443'):
+            self.assertEqual(leer_hosts(texto), ['compu.algo.ts.net'], texto)
+        self.assertEqual(leer_hosts('a.ts.net, https://b.ts.net/,'), ['a.ts.net', 'b.ts.net'])
+        self.assertEqual(leer_hosts(''), [])
 
 
 class AppCompiladaTests(TestCase):
