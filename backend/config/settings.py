@@ -18,6 +18,8 @@ from pathlib import Path
 from django.core.exceptions import ImproperlyConfigured
 from dotenv import load_dotenv
 
+from .hosts import leer_hosts
+
 # Build paths inside the project like this: BASE_DIR / 'subdir'.
 BASE_DIR = Path(__file__).resolve().parent.parent
 
@@ -40,8 +42,11 @@ DEBUG = os.environ.get('DJANGO_DEBUG', 'False').lower() in ('1', 'true', 'yes')
 
 # Los nombres con los que se entra desde otro dispositivo, separados por comas (el de la compu en Tailscale). Por ahí la
 # app es de solo lectura: ver mapa/middleware.py. Vacío, solo se entra desde esta máquina.
-HOSTS_LECTURA = [host.strip().lower() for host in os.environ.get('PERIPLO_HOSTS', '').split(',') if host.strip()]
+HOSTS_LECTURA = leer_hosts(os.environ.get('PERIPLO_HOSTS', ''))
 ALLOWED_HOSTS = ['.localhost', '127.0.0.1', '[::1]', *HOSTS_LECTURA]
+
+# En desarrollo la página de error de Django muestra los ajustes: desde otro dispositivo, no.
+DEFAULT_EXCEPTION_REPORTER = 'mapa.errores.ReporteDeErrores'
 
 
 # Application definition

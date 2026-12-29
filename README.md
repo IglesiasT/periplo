@@ -158,7 +158,7 @@ Una sola vez:
 
 1. Instalá Tailscale en la compu y en el teléfono, con la misma cuenta.
 2. En la [consola de Tailscale](https://login.tailscale.com/admin/dns), prendé **MagicDNS** y **HTTPS Certificates**. El nombre de la compu queda en un registro público de certificados: si dice algo tuyo, cambialo antes.
-3. Poné ese nombre en `backend/.env` y reiniciá Django: `PERIPLO_HOSTS=compu.algo.ts.net` (sin `https://`).
+3. Poné ese nombre en `backend/.env`: `PERIPLO_HOSTS=compu.algo.ts.net`. Después **cortá Django con Ctrl+C y volvé a prenderlo**: con guardar el archivo no alcanza, y daría un error 400.
 4. Compilá la app y publicala en tu red:
 
    ```powershell
@@ -177,8 +177,8 @@ Después:
 
 - Con Django prendido, la app muestra lo de ahora. `npm run dev` no hace falta: Django sirve la app compilada.
 - Si cambia el código, hay que volver a correr `npm run build`. El teléfono toma la versión nueva la próxima vez que se abra.
-- **Con la compu apagada se ve igual**, con lo de la última vez que hubo conexión: el mapa, los viajes, las fichas de lo visitado, los logros y las miniaturas. El panel avisa de cuándo es. Las fotos en grande necesitan conexión, y de los mapas históricos quedan los años que ya miraste. Antes de salir, abrila una vez y esperá el "Guardado para verlo sin conexión" que aparece al final del panel.
-- Esa copia vive en el teléfono: quien lo desbloquee la puede ver. Se va al borrar la app.
+- **Con la compu apagada se ve igual**, con lo de la última vez que hubo conexión: el mapa, los viajes, las fichas de lo visitado, los logros y las miniaturas. El panel avisa de cuándo es y, cuando la compu vuelve, se actualiza solo. Las fotos en grande necesitan conexión, y de los mapas históricos quedan los años que ya miraste. Antes de salir, abrila una vez y esperá el "Guardado para verlo sin conexión" que aparece al final del panel. Si no pudo guardar todo, o no hay lugar en el teléfono, lo dice ahí mismo.
+- Esa copia vive en el teléfono: quien lo desbloquee la puede ver. Se va al borrar la app. Lo que borres en la compu, una foto por ejemplo, se va del teléfono la próxima vez que se conecte.
 - Para dejar de compartirla: `tailscale serve reset` (saca todo lo que esa compu comparte con `serve`).
 
 ## Respaldos
