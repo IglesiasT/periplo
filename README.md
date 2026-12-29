@@ -48,6 +48,7 @@ backend/     Django + Django REST Framework + SQLite
   mapa/vistas/  la API, un archivo por dominio: viajes, regiones, fichas, historia y numeros
   mapa/tests/   los tests, también por dominio
   mapa/middleware.py  quién puede escribir: solo esta máquina
+  mapa/pantallas.py   cambia los errores de Django por las pantallas de Periplo (mapa/paginas_error/, generadas)
   data/entidades_es.json  nombres en castellano de las entidades históricas (escritos a mano)
   data/colecciones/       personajes y hechos ubicados en el mapa, un JSON por tema (a mano o con investigar-personajes)
   data/provincias_es.json correcciones a los nombres en castellano de las provincias
@@ -58,6 +59,8 @@ frontend/    React + TypeScript + Vite + MapLibre GL + TanStack Query + react-ma
   src/components/mapa/ el mapa: estilo (capas y expresiones), vista, fotos, leyenda y rosa de los vientos
   src/sw.js            el service worker: la copia sin conexión del celular
   e2e/                 los recorridos en Chrome: recorrido.mjs (la compu) y celular.mjs
+  src/globo/           el globo terráqueo que aparece cuando algo falla
+  src/pantallas/       las pantallas enteras de error; `npm run pantallas` genera las de Django y la de arranque
   public/geo/{paises,provincias,departamentos}.geojson   geometrías simplificadas (generadas y commiteadas)
 ```
 
@@ -210,7 +213,7 @@ o lo descartes, pero no entra en estos respaldos.
 
 ## Tests
 
-Para correr todas las verificaciones de una vez (Ruff, migraciones, tests, el contrato entre la API y la app, TypeScript, Oxlint, build y dos recorridos de la app en Chrome sin ventana, uno en la compu y otro del tamaño de un iPhone, que solo miran y no guardan nada):
+Para correr todas las verificaciones de una vez (Ruff, migraciones, tests, el contrato entre la API y la app, las pantallas de error al día, TypeScript, Oxlint, build y dos recorridos de la app en Chrome sin ventana, uno en la compu y otro del tamaño de un iPhone, que solo miran y no guardan nada):
 
 ```powershell
 python verificar.py

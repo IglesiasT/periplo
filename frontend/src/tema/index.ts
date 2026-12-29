@@ -34,6 +34,8 @@ export function variablesCss(tema: Tema): Record<string, string> {
     '--cursiva': cursiva,
     '--etiqueta': etiqueta,
     '--fuente-cifra': cifra,
+    '--globo-mar': tema.globo.mar,
+    '--globo-tierra': tema.globo.tierra,
     ...variablesTextura(tema.textura),
   }
 }

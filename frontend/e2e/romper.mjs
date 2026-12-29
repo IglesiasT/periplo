@@ -46,6 +46,7 @@ const momento = (regiones) => ({ regiones, paises: 1, provincias: 0 })
  * Un escenario:
  * - url: qué se abre (por defecto '/').
  * - guardado: lo que ya había en localStorage, { clave: texto }.
+ * - antes: código que corre en la página antes que el suyo.
  * - responder({ ruta, metodo, vez }): 'cortar', 'colgar' (no contesta nunca), una respuesta { status, tipo, cuerpo, demora? (ms) } o undefined para
  *   dejarlo pasar.
  *   `vez` cuenta los pedidos a esa ruta con ese método, desde 0.
@@ -53,7 +54,9 @@ const momento = (regiones) => ({ regiones, paises: 1, provincias: 0 })
  * - esperar: expresión que tiene que cumplirse en la página; si no, es una falla.
  * - nunca: expresión que no se tiene que cumplir en ningún momento, para lo malo que dura un instante.
  * - sinWebgl: true para abrirlo en un Chrome sin WebGL.
- * - appEntera: true si lo esperado es la pantalla de la app entera ("Perdimos el rumbo").
+ * - appEntera: true si lo esperado es la pantalla de la app entera ("Se nos cayó el mundo").
+ * - sinApp: true si lo esperado es la pantalla que trae index.html, porque la app no llega a arrancar.
+ * - excepcion: el texto de una excepción que se provoca a propósito, para no contarla como falla.
  */
 const ESCENARIOS = {
   normal: { esperar: "document.querySelector('.controles-mapa')" },
@@ -86,6 +89,33 @@ const ESCENARIOS = {
   },
   // La forma de afuera es buena y lo de adentro no: se escapa del control de api.ts y prueba la última red.
   basuraAdentro: { responder: ({ ruta }) => (ruta === '/api/fichas/' ? json([null]) : undefined), appEntera: true },
+  // La app no llega a existir: queda la pantalla que trae index.html.
+  noBajaLaApp: { sinApp: true, responder: ({ ruta }) => (ruta === '/src/App.tsx' ? 'cortar' : undefined) },
+  noTerminaDeBajar: { sinApp: true, responder: ({ ruta }) => (ruta === '/src/App.tsx' ? 'colgar' : undefined) },
+  seRompeElTema: {
+    sinApp: true, excepcion: 'tema roto',
+    antes: "CSSStyleDeclaration.prototype.setProperty = () => { throw new Error('tema roto') }",
+  },
+  errorSuelto: {
+    excepcion: 'suelto',
+    hacer: async ({ evaluar, hasta }) => {
+      await hasta("document.querySelector('.cargando.listo')")
+      await evaluar("setTimeout(() => { throw new Error('suelto') })")
+    },
+    esperar: "document.querySelector('.aviso-flotante')?.textContent.includes('no sabemos qué') && document.querySelector('.controles-mapa')",
+  },
+  promesaSuelta: {
+    excepcion: 'suelto',
+    hacer: async ({ evaluar, hasta }) => {
+      await hasta("document.querySelector('.cargando.listo')")
+      await evaluar("void Promise.reject(new Error('suelto'))")
+    },
+    esperar: "document.querySelector('.aviso-flotante')?.textContent.includes('no sabemos qué')",
+  },
+  servidorDescompuesto: {
+    responder: ({ ruta }) => (ruta.startsWith('/api/') ? json({ detail: 'El servidor falló al responder.' }, 500) : undefined),
+    esperar: "document.querySelector('.aviso-datos')?.textContent.includes('se descompuso')",
+  },
   epocaIncompleta: {
     url: '/?anio=1800',
     responder: ({ ruta }) => (ruta === '/api/historia/' ? json([1500, 1800]) : ruta === '/api/historia/1800/' ? json({ anio: 1800 }) : undefined),
@@ -249,6 +279,12 @@ const ESCENARIOS = {
   },
 }
 
+// La pantalla de arranque, de borde a borde: que esté en la página no alcanza, puede haber quedado abajo de todo.
+const TAPA_TODO = `(() => {
+  const caja = document.getElementById('no-arranca')?.getBoundingClientRect()
+  return caja?.top === 0 && caja.left === 0 && caja.width === innerWidth && caja.height === innerHeight
+})()`
+
 // Mensajes del navegador, de React o de las librerías: no tienen que verse fuera del "Detalle técnico".
 const EN_CRUDO = 'Failed to fetch|Unexpected token|Cannot read|is not a function|is not valid JSON|undefined|is required to|matches the given|La API respondió'
 
@@ -301,7 +337,7 @@ async function abrirChrome(ruta, sinWebgl, puerto) {
 
 /** Corre un escenario y devuelve qué salió mal; vacío si todo quedó contenido. */
 async function correr({ cdp, oyentes }, nombre, escenario, capturas) {
-  const { url = '/', guardado = {}, responder = () => undefined, hacer, esperar, nunca, appEntera = false } = escenario
+  const { url = '/', guardado = {}, responder = () => undefined, hacer, esperar, nunca, appEntera = false, sinApp = false, excepcion, antes = '' } = escenario
   const evaluar = async (expression) => {
     const { result } = await cdp('Runtime.evaluate', { expression, returnByValue: true, awaitPromise: true })
     if (result?.exceptionDetails) throw new Error(result.exceptionDetails.exception?.description ?? 'falló en la página')
@@ -362,12 +398,16 @@ async function correr({ cdp, oyentes }, nombre, escenario, capturas) {
     source: `if (location.origin === ${JSON.stringify(new URL(BASE).origin)}) {
       localStorage.clear()
       for (const [clave, texto] of Object.entries(${JSON.stringify(guardado)})) localStorage.setItem(clave, texto)
+      ${antes}
     }`,
   })
   const problemas = []
   try {
     await cdp('Page.navigate', { url: BASE + url })
-    if (!await hasta("document.querySelector('#root > *')")) problemas.push('la página quedó en blanco')
+    if (sinApp) {
+      // Más que ESPERA_ARRANQUE (src/pantallas/generar.tsx), por si el archivo ni falla ni llega.
+      if (!await hasta(TAPA_TODO, 25000)) problemas.push('no apareció la pantalla de arranque')
+    } else if (!await hasta("document.querySelector('#root > *')")) problemas.push('la página quedó en blanco')
     if (nunca) {
       await evaluar(`(() => {
         window.__pasoAlgo = false
@@ -378,25 +418,26 @@ async function correr({ cdp, oyentes }, nombre, escenario, capturas) {
     }
     if (hacer) await hacer({ evaluar, hasta, click, boton, escribir })
     if (esperar && !await hasta(esperar)) problemas.push(`no se cumplió: ${esperar}`)
-    if (appEntera && !await hasta("document.querySelector('.fallo-pagina')")) problemas.push('no apareció la pantalla de la app entera')
+    if (appEntera && !await hasta("document.querySelector('#root .fallo-pagina')")) problemas.push('no apareció la pantalla de la app entera')
     await espera(1500) // que se vea si algo se rompe un poco después
     if (nunca && await evaluar('window.__pasoAlgo')) problemas.push(`pasó lo que no tenía que pasar: ${nunca}`)
     const vista = await evaluar(`(() => {
-      const copia = document.getElementById('root')?.cloneNode(true)
-      copia?.querySelectorAll('details').forEach((d) => d.closest('.fallo') && d.remove())
+      const copia = document.getElementById(${sinApp} ? 'no-arranca' : 'root')?.cloneNode(true)
+      copia?.querySelectorAll('details').forEach((d) => d.closest('.fallo, .fallo-pagina') && d.remove())
       // Lo escrito en los campos también se ve, y no es parte del texto.
       copia?.append(...[...document.querySelectorAll('input, textarea')].map((campo) => ' ' + campo.value + ' '))
       return {
         vacia: !copia?.textContent.trim(),
-        entera: document.querySelector('.fallo-pagina')?.innerText ?? null,
-        detalle: document.querySelector('.fallo details p')?.textContent ?? null,
+        entera: document.querySelector('#root .fallo-pagina')?.innerText ?? null,
+        detalle: document.querySelector('#root :is(.fallo, .fallo-pagina) details p')?.textContent ?? null,
         crudo: copia?.textContent.match(/.{0,40}(${EN_CRUDO}).{0,60}/)?.[0] ?? null,
       }
     })()`)
     if (vista.vacia) problemas.push('la página quedó en blanco')
     if (vista.entera && !appEntera) problemas.push(`se perdió la app entera: ${vista.detalle}`)
     if (vista.crudo) problemas.push(`se ve un mensaje técnico: "${vista.crudo.trim()}"`)
-    if (excepciones.length) problemas.push(`excepciones sin atrapar: ${excepciones[0].split('\n')[0]}`)
+    const inesperadas = excepciones.filter((e) => !excepcion || !e.includes(excepcion))
+    if (inesperadas.length) problemas.push(`excepciones sin atrapar: ${inesperadas[0].split('\n')[0]}`)
   } catch (error) {
     problemas.push(`el escenario se cortó: ${error.message}`)
   }

@@ -1,5 +1,6 @@
 import { lazy, Suspense, useCallback, useMemo, useState } from 'react'
 import type * as maplibregl from 'maplibre-gl'
+import AvisoDeDatos from './components/AvisoDeDatos'
 import AvisoFlotante from './components/AvisoFlotante'
 import BarreraDeErrores from './components/BarreraDeErrores'
 import CartelLogro from './components/CartelLogro'
@@ -202,12 +203,7 @@ export default function App() {
           {enLogros && !celular && (
             <button type="button" className="chip" onClick={() => setVistaLogros('vitrina')}>Volver a la vitrina</button>
           )}
-          {consultaFallida?.error && (
-            <div className="aviso-datos" role="alert">
-              <span>No se pudieron cargar los datos del mapa: {consultaFallida.error.message}</span>
-              <button onClick={reintentarFallidas}>Reintentar</button>
-            </div>
-          )}
+          {consultaFallida?.error && <AvisoDeDatos error={consultaFallida.error} onReintentar={reintentarFallidas} />}
           {/* Sin años cruzados (no se corrió cruzar_historia) no hay nada que elegir. */}
           {anios.data && anios.data.length > 0 && (
             <SelectorEpoca

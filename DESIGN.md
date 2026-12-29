@@ -172,6 +172,7 @@ Roles que todo tema llena (el tipo `Tema` en `tipos.ts`):
 - `forma`: tamaño base, radios, peso y caso de títulos y etiquetas, estilo de las aclaraciones, desenfoque del panel. Son variables CSS, igual que `ui`.
 - `rasgos`: lo que cambia el layout o qué se dibuja: pestañas `filete`, `pastilla` o `caja`, sello `lacre` o `disco`, rosa de los vientos sí o no. También cómo se enmarca la imagen exportada: `lamina` `cartela` o `hud`.
 - `textura`: la superficie del tema, además de sus colores (`tema/textura.ts` la arma con el color del tema). Va como una imagen quieta encima del mapa, debajo de los controles: `grano`, `vineta`, `reticula`, `trama` o `ninguna`, con su opacidad sobre el mapa y sobre el panel, su mezcla y, si se quiere, un filete doble alrededor del mapa. No va en la lámina exportada.
+- `globo`: el mar y la tierra del globo de los errores. Después de cambiar un tema, `npm run pantallas`.
 - `voz`: los textos que dependen de la personalidad del tema.
 
 Los ornamentos que son solo de un tema van al final de `index.css`, bajo `:root[data-tema='…']`. Los tests también fallan si el texto no se lee sobre el papel o si lo visitado no se separa de la tierra.
@@ -351,6 +352,23 @@ La imagen que se comparte (PNG de 2160 px de lado corto). Arriba el mapa, rendid
 - **Cartela** (Atlas, Órbita, Cristal): marco doble en `marco`, filete en `borde` alrededor del mapa y rosa de los vientos si el tema la tiene.
 - **HUD** (Consola, Matriz): esquinas en ángulo en `carmin`, el título en `carmin-oscuro` y la acotación en `cifra`.
 - Sin nada elegido, el título es `voz.tituloLamina` de cada tema.
+### El globo (signature)
+Cuando algo falla aparece un globo terráqueo con cara (`frontend/src/globo/Globo.tsx`), y su escena dice qué pasó. Es la mascota de los errores y de nada más: el ícono de la app sigue siendo la brújula.
+
+| Escena | Qué pasó | Dónde |
+|---|---|---|
+| `caido`: se soltó del soporte y se rajó | Un error que nadie esperaba se llevó la app entera | Pantalla entera |
+| `perdido`: con una bandera de pregunta | La dirección no existe, o por ahí no se pasa | Pantalla entera |
+| `enfermo`: termómetro y bolsa de hielo | El servidor contestó con un error | Pantalla entera y aviso del mapa |
+| `caja`: a medio desembalar | La app no llegó a abrirse, o falta compilarla | Pantalla entera |
+| `dormido` | El servidor no responde | Aviso del mapa y pantalla entera |
+| `curita` | Se rompió una zona y el resto sigue andando | Tarjeta de la zona y aviso del mapa |
+
+- **Colores:** trazo en `tinta`, mar y tierra en `tema.globo`. El acento (`carmin`) va en un solo detalle de la escena: la rajadura, la bandera, el termómetro.
+- **La cara** va sobre el Atlántico, con América y África de mejillas. La tierra sale de las fronteras del mapa (`npm run globo`).
+- **El texto** dice qué pasó y qué hacer, en ese orden, y si lo escrito está a salvo. El chiste va en el título; la explicación es seria. El mensaje técnico, solo en "Detalle técnico".
+- **Lo que no lleva globo:** un error en un renglón del panel o de un formulario, y el aviso flotante.
+
 ## Motion
 
 Poco y con sentido: el movimiento celebra lo vivido o acompaña un cambio, nunca decora. Todo se apaga con `prefers-reduced-motion`.

@@ -1877,6 +1877,36 @@ textarea {
   font-size: 0.875rem;
 }
 
+.aviso-datos .fallo-globo {
+  flex: none;
+  width: auto;
+  height: 76px;
+}
+
+.aviso-datos strong {
+  color: var(--tinta);
+  font-family: var(--titulo);
+  font-weight: var(--peso-titulo);
+  font-size: 1.125rem;
+  text-transform: var(--caso-titulo);
+}
+
+.aviso-datos p {
+  margin: 2px 0 0;
+}
+
+.aviso-datos button {
+  flex: none;
+  min-height: 32px;
+  margin-left: auto;
+  padding: 4px 12px;
+  border: 1px solid var(--marco);
+  border-radius: var(--radio);
+  background: var(--panel);
+  color: var(--tinta);
+  cursor: pointer;
+}
+
 /* El modal que pregunta antes de pisar o borrar algo (Confirmacion.tsx): una tarjeta del panel sobre el mapa. */
 .confirmacion {
   max-width: min(440px, calc(100vw - 32px));
@@ -2008,24 +2038,21 @@ textarea {
 
 /* --- Cuando algo falla (BarreraDeErrores.tsx) --- */
 
-/* La app entera: la última red. */
-.fallo-pagina {
-  max-width: 520px;
-  margin: 0 auto;
-  padding: 14vh 16px 0;
-}
-
-.fallo-brujula {
-  color: var(--tinta);
-}
-
-.fallo-aguja {
-  fill: var(--carmin);
-}
+/* La app entera, la última red, está en pantallas/pantalla.css: la comparten las páginas que no son de la app. */
 
 /* Una zona: el mapa, sus mandos, la vitrina o lo que muestra el panel. El resto sigue andando. */
+.fallo-zona .fallo-globo {
+  width: auto;
+  height: 104px;
+}
+
 .fallo-zona h2 {
-  margin-top: 0;
+  margin: 4px 0 0;
+  font-family: var(--titulo);
+  font-weight: var(--peso-titulo);
+  font-size: 1.375rem;
+  line-height: 1.15;
+  text-transform: var(--caso-titulo);
 }
 
 .fallo .acciones {

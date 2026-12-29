@@ -3,7 +3,7 @@ import { createHash } from 'node:crypto'
 import { readdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { join, relative, sep } from 'node:path'
 import react from '@vitejs/plugin-react'
-import { defineConfig, type Plugin } from 'vite'
+import { defineConfig, type Plugin, type ProxyOptions } from 'vite'
 
 /** Qué se lleva el celular al instalar la app: todo dist/ menos lo que ahí no se usa (la vitrina en 3D y las fuentes en
  *  el formato viejo) y las banderas, que son muchas y se guardan a medida que hacen falta. */
@@ -30,18 +30,42 @@ function serviceWorker(): Plugin {
   }
 }
 
+/** Suma a index.html la pantalla que se ve si la app no llega a arrancar. Va escrita ahí adentro y no como un archivo
+ *  aparte porque lo que falla puede ser justamente bajar archivos. La genera `npm run pantallas`. */
+function pantallaDeArranque(): Plugin {
+  return {
+    name: 'periplo-pantalla-de-arranque',
+    // post: la pantalla ya está lista, que Vite no la procese.
+    transformIndexHtml: {
+      order: 'post',
+      handler: (html) => html.replace('<div id="root"></div>', (raiz) => raiz + readFileSync('src/pantallas/arranque.html', 'utf8')),
+    },
+  }
+}
+
+/** Con Django apagado, Vite contesta un error vacío. La app lo sabe leer (ver api.ts), pero abierto en una pestaña (una foto
+ *  en grande) sería una página en blanco: ahí va la pantalla del servidor apagado. */
+const aDjango: ProxyOptions = {
+  target: 'http://127.0.0.1:8000',
+  configure: (proxy) => proxy.on('error', (_error, pedido, respuesta) => {
+    if (!('writeHead' in respuesta) || respuesta.headersSent || !pedido.headers.accept?.includes('text/html')) return
+    respuesta.writeHead(502, { 'Content-Type': 'text/html; charset=utf-8' })
+      .end(readFileSync('../backend/mapa/paginas_error/sin-servidor.html'))
+  }),
+}
+
 // https://vite.dev/config/
 export default defineConfig({
-  plugins: [react(), serviceWorker()],
+  plugins: [react(), pantallaDeArranque(), serviceWorker()],
   // Vitest vacía los .css por defecto, también con ?raw: los tests del tema leen index.css, así que ese se carga.
-  test: { css: { include: [/index\.css/] } },
+  test: { css: { include: [/index\.css/, /pantalla\.css/] } },
   server: {
     // El navegador le pide /api (y las fotos y las banderas históricas) a Vite y Vite se lo reenvía a Django:
     // mismo origen, sin CORS.
     proxy: {
-      '/api': 'http://127.0.0.1:8000',
-      '/media': 'http://127.0.0.1:8000',
-      '/banderas-historicas': 'http://127.0.0.1:8000',
+      '/api': aDjango,
+      '/media': aDjango,
+      '/banderas-historicas': aDjango,
     },
   },
 })

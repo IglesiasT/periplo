@@ -47,6 +47,8 @@ ALLOWED_HOSTS = ['.localhost', '127.0.0.1', '[::1]', *HOSTS_LECTURA]
 # Application definition
 
 INSTALLED_APPS = [
+    # Primero: su runserver reemplaza al de staticfiles (ver mapa/management/commands/runserver.py).
+    'mapa',
     'django.contrib.admin',
     'django.contrib.auth',
     'django.contrib.contenttypes',
@@ -54,10 +56,11 @@ INSTALLED_APPS = [
     'django.contrib.messages',
     'django.contrib.staticfiles',
     'rest_framework',
-    'mapa',
 ]
 
 MIDDLEWARE = [
+    # Primero: reemplaza las páginas de error de todo lo que viene después.
+    'mapa.pantallas.PantallasDeErrorMiddleware',
     'django.middleware.security.SecurityMiddleware',
     'mapa.middleware.SoloLecturaDesdeAfueraMiddleware',
     'mapa.middleware.SoloOrigenLocalMiddleware',
@@ -160,6 +163,16 @@ for extension, tipo in {
 
 DEFAULT_AUTO_FIELD = 'django.db.models.BigAutoField'
 
+
+# Con DEBUG apagado, Django no escribe en la consola el detalle de lo que falla, y las pantallas de error mandan a
+# buscarlo ahí. Con DEBUG prendido ya lo escribe él.
+LOGGING = {
+    'version': 1,
+    'disable_existing_loggers': False,
+    'filters': {'sin_debug': {'()': 'django.utils.log.RequireDebugFalse'}},
+    'handlers': {'consola': {'class': 'logging.StreamHandler', 'level': 'ERROR', 'filters': ['sin_debug']}},
+    'loggers': {'django.request': {'handlers': ['consola']}},
+}
 
 # Respaldos (ver mapa/respaldos.py). Conviene que RESPALDOS_DIR apunte a otro disco o a una carpeta sincronizada.
 RESPALDOS_DIR = Path(os.environ.get('RESPALDOS_DIR') or BASE_DIR / 'respaldos')

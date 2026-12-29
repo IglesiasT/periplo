@@ -31,6 +31,7 @@ PASOS = [
     ('Tests del backend', BACKEND, [PYTHON, 'manage.py', 'test', 'mapa']),
     ('Contrato con la API', BACKEND, [PYTHON, 'manage.py', 'test', 'mapa.tests.contrato']),
     ('Tests del frontend', FRONTEND, [NPX, 'vitest', 'run']),
+    ('Pantallas de error al día', FRONTEND, ['node', 'scripts/pantallas.mjs', '--comprobar']),
     ('TypeScript', FRONTEND, [NPX, 'tsc', '-b']),
     ('Oxlint', FRONTEND, [NPX, 'oxlint', '--deny-warnings', 'src']),
     ('Build', FRONTEND, [NPX, 'vite', 'build']),

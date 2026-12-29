@@ -20,6 +20,11 @@ Registro personal que acompaña mis viajes y cruza tres intereses: los juegos de
   - La vitrina de logros la pinta **Three.js** en un canvas, así que sus colores y letras salen de `tema.vitrina`. Tiene cuatro estilos: `gabinete` (madera, latón y dioramas pintados; el Atlas), `holograma` (una sala de proyección; Órbita y Consola, cada uno con su paleta), `maqueta` (maquetas blancas con vidrio de color, en una galería clara; Cristal) y `plano` (un plano técnico, sin luces ni sombras; Matriz).
   - Temas: Atlas de gabinete (por defecto), Órbita, Consola, Cristal y Matriz. Se cambian a mano con los puntos al pie del panel; la elección se recuerda en el navegador. Cambiar de tema crea otro mapa en la misma posición.
   - **Cuando algo falla, se rompe solo esa zona:** cada parte grande de la pantalla va adentro de una `BarreraDeErrores` con su `zona` (el mapa, sus mandos, la vitrina, lo que muestra el panel); la de `main.tsx` es la última red. Los errores se cuentan en castellano y con qué hacer (`src/fallos.ts`), nunca con el texto del navegador, y lo que no cargó lleva su Reintentar (`ErrorDeCarga`). Una respuesta con otra forma es un error de ese pedido (`pedirLista` y `pedirObjeto`, en `api.ts`), no algo que llegue a los componentes. Lo que se lee de `localStorage` se valida antes de usarlo: puede ser de una versión anterior.
+  - **Nunca se ve una pantalla de error que no sea la nuestra** (el globo terráqueo; sus escenas, en `DESIGN.md`):
+    - Lo que contesta Django: `PantallasDeErrorMiddleware` (`mapa/pantallas.py`), el primero de `MIDDLEWARE`, cambia cualquier error por la pantalla o, si lo pidió la app, por un JSON. No depende de `DEBUG`, y el detalle sigue saliendo en la consola. `/static/` pasa por las URLs (`mapa/management/commands/runserver.py`) para que tampoco se escape.
+    - La app que no arranca: la pantalla va escrita en `index.html` (la suma Vite) y se ve si `#root` queda vacío.
+    - Un error suelto, fuera del dibujo (un click, algo de fondo): aviso flotante (`avisarSueltos`, en `avisos.ts`).
+    - Las pantallas de fuera de la app son HTML generado desde los mismos componentes y temas (`src/pantallas/generar.tsx`). Después de cambiar un tema, el globo o `src/pantallas/`, correr `npm run pantallas`; `verificar.py` falla si quedaron viejas. No se editan a mano.
 - **En el celular** (el diseño, en `DESIGN.md`; cómo llega al teléfono, en el `README.md`). Son dos cosas distintas que no hay que mezclar:
   - **El ancho decide el diseño.** Hasta 640px (`useCelular` y el `@media` de `index.css`) el panel es una hoja que sube desde abajo (`hoja.ts`), sin vitrina ni Exportar. Desde 641px no cambia nada.
   - **Por dónde se entra decide si se puede editar.** Fuera de `localhost`, `SOLO_LECTURA` (`lectura.ts`) saca todo lo que edita, y `SoloLecturaDesdeAfueraMiddleware` rechaza lo que escriba y el admin. Un botón o un formulario nuevo que guarda algo tiene que mirar `SOLO_LECTURA`; un POST que no guarda nada se suma a `LECTURAS_POR_POST` y a `sw.js`.
@@ -202,7 +207,7 @@ Cuando eso se vea en pantalla, se suman las capas en el orden de las fases.
 
 ## Verificar
 
-`python verificar.py` corre Ruff, el chequeo de migraciones, los tests de los dos lados, el contrato con la API, TypeScript, Oxlint, el build y dos recorridos de la app en un Chrome sin ventana: `frontend/e2e/recorrido.mjs`, en la compu, y `frontend/e2e/celular.mjs`, a 402×681, entrando como entra el celular. Solo miran: no guardan nada.
+`python verificar.py` corre Ruff, el chequeo de migraciones, los tests de los dos lados, el contrato con la API, que las pantallas de error estén al día, TypeScript, Oxlint, el build y dos recorridos de la app en un Chrome sin ventana: `frontend/e2e/recorrido.mjs`, en la compu, y `frontend/e2e/celular.mjs`, a 402×681, entrando como entra el celular. Solo miran: no guardan nada.
 Antes de dar algo por terminado, tiene que pasar entero.
 
 El **contrato con la API** (`backend/mapa/tests/contrato.py`) le pide a Django todo lo que pide `frontend/src/api.ts` y compila las respuestas contra `types.ts`. Una función nueva en `api.ts` se suma ahí; si falta, el test lo dice.

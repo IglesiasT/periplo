@@ -159,6 +159,8 @@ export interface Tema {
       escala: number
     }
   }
+  /** El globo terráqueo que aparece cuando algo falla (src/globo/). La cara va en tinta, encima de los dos. */
+  globo: { mar: string; tierra: string }
   /** El relleno de lo visitado y del hogar; el deseo es el color de su contorno. */
   estados: Record<EstadoRegion, string>
   /** Paleta de las épocas: [entintada, diluida]. Cada entidad toma una según su nombre (ver historia.ts). */
