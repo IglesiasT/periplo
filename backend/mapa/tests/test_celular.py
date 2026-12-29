@@ -58,12 +58,12 @@ class DesdeElCelularTests(TestCase):
 
 @override_settings(DEBUG=True, HOSTS_LECTURA=[CELULAR], ALLOWED_HOSTS=['localhost', CELULAR])
 class ErroresTests(TestCase):
-    """La página de error de desarrollo muestra los ajustes, con datos personales: solo en esta máquina."""
+    """La página de error de desarrollo muestra los ajustes, con datos personales: no se ve nunca."""
 
     def fallar(self, **extra):
         self.client.raise_request_exception = False
         with mock.patch('mapa.vistas.numeros.calcular_logros', side_effect=RuntimeError('se rompió')), \
-                self.assertLogs('django.request', 'ERROR'):
+                self.assertLogs('django.request', 'ERROR') as self.consola:
             return self.client.get('/api/logros/', **extra)
 
     def test_desde_el_celular_no_se_ve_el_detalle(self):
@@ -73,8 +73,16 @@ class ErroresTests(TestCase):
             self.assertNotContains(respuesta, 'se rompió', status_code=500)
             self.assertLess(len(respuesta.content), 500)
 
-    def test_en_la_compu_si(self):
-        self.assertContains(self.fallar(HTTP_HOST='localhost'), 'se rompió', status_code=500)
+    def test_en_la_compu_tampoco_y_queda_en_la_consola(self):
+        self.assertNotContains(self.fallar(HTTP_HOST='localhost'), 'se rompió', status_code=500)
+        self.assertIn('RuntimeError: se rompió', '\n'.join(self.consola.output))
+
+    def test_si_falla_la_pantalla_el_celular_igual_no_ve_el_detalle(self):
+        with mock.patch('mapa.pantallas.cual', side_effect=RuntimeError('se rompió')):
+            for extra in ({}, {'HTTP_ACCEPT': 'text/html'}):
+                respuesta = self.fallar(HTTP_HOST=CELULAR, **PROXY, **extra)
+                self.assertContains(respuesta, 'El detalle está en su consola', status_code=500)
+                self.assertNotContains(respuesta, 'se rompió', status_code=500)
 
     def test_un_nombre_que_falta_en_el_env_dice_que_hacer(self):
         with self.assertLogs('django.security.DisallowedHost', 'ERROR'):

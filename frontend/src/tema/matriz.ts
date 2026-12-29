@@ -98,6 +98,7 @@ export const matriz: Tema = {
     haloRotulo: 'rgba(247, 246, 243, 0.85)',
     rotulos: { mayusculas: true, mayusculasAgua: true, espaciado: 0.6, escala: 0.8 },
   },
+  globo: { mar, tierra: '#d2d0c8' },
   estados: {
     visitada: rojo,
     // Hogar: rojo quemado, más oscuro que lo visitado.

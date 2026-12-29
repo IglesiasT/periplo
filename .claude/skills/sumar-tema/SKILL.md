@@ -27,9 +27,10 @@ Crear `frontend/src/tema/<id>.ts` tomando como molde el tema existente más pare
 - Comentario de una línea arriba con el mundo del tema.
 - **Fuentes** con `@fontsource/<familia>`: `npm install` en `frontend/`, importar los pesos que se usan, y para `fuentes.mapa` importar los `.woff2` con `?url` (MapLibre los rasteriza, no hay servidor de glyphs).
 - Colores como constantes arriba del objeto cuando se repiten (`papel`, `tinta`, `mar`, `tierra`).
-- Completar **todas** las claves de `ui`, `fuentes`, `forma`, `rasgos`, `voz`, `mapa`, `estados` y `aguadas`. TypeScript avisa si falta alguna.
+- Completar **todas** las claves de `ui`, `fuentes`, `forma`, `rasgos`, `voz`, `mapa`, `globo`, `estados` y `aguadas`. TypeScript avisa si falta alguna.
 - `forma.filtroIconos`: `invert(1)` si el tema es oscuro.
 - `forma.filtroBandera`: el filtro que envejece o apaga las banderas según el mundo (sepia en Atlas, gris en Consola y Matriz).
+- `globo`: mar y tierra del globo de los errores. La `tinta` tiene que leerse sobre los dos (≥ 4,5) y separarse entre sí (ΔE ≥ 0,05).
 - `voz`: `lema`, `cargando`, `completos` ("1 de 13 conseguidos"), `completo` y `tituloLamina`, en la voz del tema.
 
 ### Las aguadas
@@ -52,6 +53,7 @@ Los colores que miden los tests tienen que ser `#rrggbb`: las funciones de contr
 ## 3. Registrarlo
 
 - Una línea en `TEMAS` de `frontend/src/tema/index.ts` (y su import). Los puntos del pie del panel salen solos de `TEMAS`.
+- Correr `npm run pantallas` en `frontend/`: las pantallas de error de fuera de la app llevan los colores de todos los temas y copian sus letras.
 - No cambiar `TEMA_POR_DEFECTO` salvo que el usuario lo pida: el Atlas es el de por defecto y un test lo controla.
 
 ## 4. Ornamentos propios (opcional)

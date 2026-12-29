@@ -26,3 +26,14 @@ export function explicarFallo(error: Error): string | null {
   }
   return null
 }
+
+/** Qué contar de un error suelto, de los que no pasan al dibujar (un click, algo que corre de fondo): la app sigue
+ *  andando y nadie más lo avisa. null si no hay nada que contar. `archivo`, de dónde salió, si se sabe. */
+export function contarSuelto(error: unknown, archivo = ''): string | null {
+  // Un pedido que se cortó a propósito, porque ya no hacía falta.
+  if (error instanceof Error && error.name === 'AbortError') return null
+  // De una extensión del navegador, o de otro sitio, que no dice qué fue: no es de Periplo.
+  if (!error || /^[a-z-]+-extension:/.test(archivo)) return null
+  const explicacion = error instanceof Error ? explicarFallo(error) : null
+  return explicacion ?? 'Algo falló y no sabemos qué. Lo guardado está a salvo; si ves algo raro, recargá la página.'
+}

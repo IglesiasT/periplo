@@ -1,10 +1,12 @@
 import { describe, expect, it } from 'vitest'
 import css from '../index.css?raw'
+import globo from '../globo/Globo.tsx?raw'
+import cssPantalla from '../pantallas/pantalla.css?raw'
 import { TEMA_POR_DEFECTO, TEMAS, variablesCss } from '.'
 import { atlas } from './atlas'
 import { conAlfa, variablesTextura } from './textura'
 
-const usadas = [...new Set([...css.matchAll(/var\((--[a-z-]+)\)/g)].map((m) => m[1]))]
+const usadas = [...new Set([...(css + cssPantalla + globo).matchAll(/var\((--[a-z-]+)\)/g)].map((m) => m[1]))]
 
 /** Luminancia relativa y contraste de WCAG, de colores `#rrggbb`. */
 function luminancia(hex: string): number {
@@ -116,6 +118,13 @@ describe.each(Object.values(TEMAS))('tema $id', (tema) => {
     expect(distancia(personaje, tema.estados.visitada)).toBeGreaterThanOrEqual(0.15)
   })
 
+  it('el globo de los errores se entiende: la cara sobre el mar y la tierra, y una separada del otro', () => {
+    const { mar, tierra } = tema.globo
+    expect(contraste(tema.ui.tinta, mar)).toBeGreaterThanOrEqual(4.5)
+    expect(contraste(tema.ui.tinta, tierra)).toBeGreaterThanOrEqual(4.5)
+    expect(distancia(mar, tierra)).toBeGreaterThanOrEqual(0.05)
+  })
+
   describe('las aguadas de las épocas', () => {
     const entintadas = tema.aguadas.map(([entintada]) => entintada)
     const diluidas = tema.aguadas.map(([, diluida]) => diluida)
@@ -159,6 +168,15 @@ const COLOR_LITERAL = /#[0-9a-f]{3,8}\b|rgba?\(|hsla?\(/gi
 
 it('index.css no define colores propios: todos vienen del tema', () => {
   expect(css.match(COLOR_LITERAL)).toBeNull()
+})
+
+it('el globo y las pantallas de error tampoco', () => {
+  const archivos = import.meta.glob<string>(
+    ['../globo/*.{ts,tsx}', '../pantallas/*.{ts,tsx}'], { query: '?raw', import: 'default', eager: true },
+  )
+  expect(Object.keys(archivos).length).toBeGreaterThan(3)
+  for (const [ruta, codigo] of Object.entries(archivos)) expect(codigo.match(COLOR_LITERAL), ruta).toBeNull()
+  expect(cssPantalla.match(COLOR_LITERAL)).toBeNull()
 })
 
 // La imagen exportada se dibuja en un canvas, sin CSS: también tiene que sacar todo color del tema.

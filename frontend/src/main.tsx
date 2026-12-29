@@ -3,9 +3,10 @@ import { createRoot } from 'react-dom/client'
 import { MutationCache, QueryClient, QueryClientProvider } from '@tanstack/react-query'
 // La hoja de MapLibre va antes que la nuestra: si no, sus reglas pisan las del tema en la escala y los créditos.
 import 'maplibre-gl/dist/maplibre-gl.css'
+import './pantallas/pantalla.css'
 import './index.css'
 import { ErrorApi, reintentar } from './api'
-import { avisar } from './avisos'
+import { avisar, avisarSueltos } from './avisos'
 import App from './App.tsx'
 import { cuidarCopia } from './copia'
 import { SOLO_LECTURA } from './lectura'
@@ -31,6 +32,10 @@ const clienteConsultas = new QueryClient({
 // En el celular, una copia para verlo con la compu apagada. Solo en la app compilada: Vite cambia sus archivos todo el tiempo.
 if (SOLO_LECTURA && import.meta.env.PROD) cuidarCopia(() => clienteConsultas.invalidateQueries())
 
+avisarSueltos()
+
+// Si algo falla antes de que se vea la app, o se la lleva puesta entera, se ve la pantalla que trae index.html
+// (src/pantallas/arranque.html).
 createRoot(document.getElementById('root')!).render(
   <StrictMode>
     <ProveedorTema>

@@ -96,6 +96,7 @@ export const consola: Tema = {
     haloRotulo: 'rgba(11, 13, 11, 0.85)',
     rotulos: { mayusculas: true, mayusculasAgua: false, espaciado: 0.5, escala: 0.85 },
   },
+  globo: { mar, tierra: borde },
   estados: {
     visitada: lima,
     // Hogar: rosa de fósforo.

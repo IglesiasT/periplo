@@ -100,6 +100,7 @@ export const cristal: Tema = {
     haloRotulo: 'rgba(248, 247, 244, 0.85)',
     rotulos: { mayusculas: false, mayusculasAgua: false, espaciado: 0.3, escala: 1 },
   },
+  globo: { mar, tierra: '#ffffff' },
   estados: {
     visitada: cobalto,
     // Hogar: verde agua.

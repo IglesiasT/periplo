@@ -15,9 +15,10 @@ Including another URLconf
     2. Add a URL to urlpatterns:  path('blog/', include('blog.urls'))
 """
 from django.conf import settings
-from django.conf.urls.static import static
 from django.contrib import admin
+from django.contrib.staticfiles.views import serve as servir_estatico
 from django.urls import include, path, re_path
+from django.views.static import serve
 
 from mapa.vistas.app import app
 
@@ -26,13 +27,17 @@ urlpatterns = [
     path('api/', include('mapa.urls')),
 ]
 
-# En desarrollo Django sirve las fotos subidas (en producción lo haría el servidor web).
-urlpatterns += static(settings.MEDIA_URL, document_root=settings.MEDIA_ROOT)
-urlpatterns += static(settings.BANDERAS_URL, document_root=settings.BANDERAS_DIR)
+# Django sirve también los archivos: es de uso local y no hay otro servidor web. A mano y no con static(), que con DEBUG
+# apagado no hace nada; por eso también `insecure`, que solo quiere decir "aunque DEBUG esté apagado".
+urlpatterns += [
+    re_path(r'^media/(?P<path>.*)$', serve, {'document_root': settings.MEDIA_ROOT}),
+    re_path(r'^banderas-historicas/(?P<path>.*)$', serve, {'document_root': settings.BANDERAS_DIR}),
+    re_path(r'^static/(?P<path>.*)$', servir_estatico, {'insecure': True}),
+]
 
 # La app compilada, para entrar desde el celular. En la compu se sigue usando la de Vite (localhost:5173). Solo lo que
 # hay en dist/, para que lo demás (/admin sin la barra, por ejemplo) lo siga resolviendo Django.
 urlpatterns += [
     path('', app, name='app'),
-    re_path(r'^(?P<archivo>(?:assets|geo|banderas)/.+|[\w-]+\.\w+)$', app),
+    re_path(r'^(?P<archivo>(?:assets|geo|banderas|letras)/.+|[\w-]+\.\w+)$', app),
 ]

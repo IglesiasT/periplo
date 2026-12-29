@@ -101,6 +101,7 @@ export const orbita: Tema = {
     haloRotulo: 'rgba(7, 9, 12, 0.8)',
     rotulos: { mayusculas: true, mayusculasAgua: true, espaciado: 1, escala: 0.85 },
   },
+  globo: { mar, tierra: '#3a414d' },
   estados: {
     visitada: ambar,
     // Hogar: rosa, cálido como lo visitado pero aparte.

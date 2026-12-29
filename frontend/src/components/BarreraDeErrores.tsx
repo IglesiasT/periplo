@@ -1,6 +1,8 @@
 import { QueryClientContext } from '@tanstack/react-query'
 import { Component, type ContextType, type ReactNode } from 'react'
 import { explicarFallo } from '../fallos'
+import Globo from '../globo/Globo'
+import Pantalla from '../pantallas/Pantalla'
 
 interface Props {
   children: ReactNode
@@ -44,6 +46,7 @@ export default class BarreraDeErrores extends Component<Props, { error: Error | 
     if (zona) {
       return (
         <section className="fallo fallo-zona" role="alert">
+          <Globo chico escena="curita" className="fallo-globo" />
           <h2>No se pudo mostrar {zona}</h2>
           <p className="cursiva">{explicacion ?? 'El resto de Periplo sigue andando.'}</p>
           <div className="acciones">
@@ -67,35 +70,21 @@ export default class BarreraDeErrores extends Component<Props, { error: Error | 
       )
     }
     return (
-      <main className="fallo fallo-pagina" role="alert">
-        <Brujula />
-        <h1>Perdimos el rumbo</h1>
-        <p className="cursiva">
-          {explicacion ?? 'Algo falló al dibujar la página.'} Tus viajes y tus fichas están a salvo, y lo que
-          estabas escribiendo sigue guardado.
-        </p>
-        <div className="acciones">
-          <button type="button" onClick={() => window.location.reload()}>Recargar</button>
-          {/* Sin lo elegido en la URL: si es eso lo que falla, recargar volvería a romperse. */}
-          <button type="button" onClick={() => window.location.assign(window.location.pathname)}>Volver al inicio</button>
-        </div>
-        {detalle}
-      </main>
+      <Pantalla
+        escena="caido"
+        titulo="Se nos cayó el mundo"
+        acciones={(
+          <>
+            <button type="button" onClick={() => window.location.reload()}>Recargar</button>
+            {/* Sin lo elegido en la URL: si es eso lo que falla, recargar volvería a romperse. */}
+            <button type="button" onClick={() => window.location.assign(window.location.pathname)}>Volver al inicio</button>
+          </>
+        )}
+        detalle={detalle}
+      >
+        {explicacion ?? 'Algo falló y no sabemos qué.'} Tus viajes y tus fichas están a salvo, y lo que estabas
+        escribiendo sigue guardado.
+      </Pantalla>
     )
   }
-}
-
-// Dibujada acá y sin depender de nada: lo que se rompió puede ser cualquier otra cosa.
-function Brujula() {
-  return (
-    <svg className="fallo-brujula" viewBox="-40 -40 80 80" width="96" height="96" aria-hidden="true">
-      <circle r="36" fill="none" stroke="currentColor" />
-      <circle r="31" fill="none" stroke="currentColor" strokeWidth="0.5" />
-      <path d="M0 -36V-30M0 36V30M-36 0H-30M36 0H30" stroke="currentColor" />
-      <g transform="rotate(128)">
-        <path className="fallo-aguja" d="M0 -27L6 0H-6Z" />
-        <path d="M0 27L6 0H-6Z" fill="none" stroke="currentColor" />
-      </g>
-    </svg>
-  )
 }

@@ -1,0 +1,89 @@
+/* Una pantalla entera de error (Pantalla.tsx). Va también adentro de las páginas sueltas, que no cargan index.css: todo lo
+   que necesita está acá, y mide en em porque ahí el rem no es el del tema. */
+.fallo-pagina {
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  min-height: 100vh;
+  min-height: 100dvh;
+  padding: 1.5em 1em;
+  background: var(--papel);
+  color: var(--tinta);
+  font: 400 var(--tam-base) / 1.4 var(--texto);
+  text-align: center;
+}
+
+.fallo-pagina .fallo-globo {
+  width: min(24em, 100%);
+  height: auto;
+}
+
+.fallo-pagina h1 {
+  max-width: 100%;
+  margin: 0.4em 0 0;
+  font-family: var(--titulo);
+  font-weight: var(--peso-titulo);
+  font-size: 2.1em;
+  line-height: 1.1;
+  text-transform: var(--caso-titulo);
+  overflow-wrap: break-word;
+}
+
+.fallo-pagina p {
+  max-width: 30em;
+  margin: 0.8em 0 0;
+  color: var(--tenue);
+  font-family: var(--cursiva);
+  font-style: var(--estilo-cursiva);
+  text-wrap: balance;
+}
+
+.fallo-pagina code {
+  color: var(--tinta);
+  font-style: normal;
+}
+
+.fallo-acciones {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.6em;
+  margin-top: 1.4em;
+}
+
+.fallo-pagina :is(button, a) {
+  box-sizing: border-box;
+  min-height: 2.75em;
+  padding: 0.6em 1.2em;
+  border: 1px solid var(--marco);
+  border-radius: var(--radio-control);
+  background: var(--panel);
+  color: var(--tinta);
+  font: inherit;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.fallo-pagina :is(button, a, summary):focus-visible {
+  outline: 2px solid var(--carmin);
+  outline-offset: 2px;
+}
+
+.fallo-pagina details {
+  max-width: 34em;
+  margin-top: 1.4em;
+  color: var(--tenue);
+  font-size: 0.875em;
+  overflow-wrap: anywhere;
+}
+
+.fallo-pagina summary {
+  cursor: pointer;
+}
+
+.fallo-pagina details p {
+  font-family: var(--texto);
+  font-style: normal;
+}

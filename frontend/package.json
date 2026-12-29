@@ -12,6 +12,8 @@
     "dioramas": "node e2e/dioramas.mjs",
     "e2e:celular": "node e2e/celular.mjs",
     "banderas": "node scripts/banderas.mjs",
+    "globo": "node scripts/globo.mjs",
+    "pantallas": "node scripts/pantallas.mjs",
     "preview": "vite preview"
   },
   "dependencies": {

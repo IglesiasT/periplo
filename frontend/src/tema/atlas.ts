@@ -146,6 +146,7 @@ export const atlas: Tema = {
     haloRotulo: velo,
     rotulos: { mayusculas: false, mayusculasAgua: false, espaciado: 1, escala: 1 },
   },
+  globo: { mar: aguada, tierra: '#e8dcc2' },
   // Lo visitado va entintado, como un atlas coloreado a mano. El deseo no se rellena: solo lleva un contorno.
   estados: {
     visitada: carmin,
