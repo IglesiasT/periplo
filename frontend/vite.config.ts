@@ -6,8 +6,9 @@ import react from '@vitejs/plugin-react'
 import { defineConfig, type Plugin, type ProxyOptions } from 'vite'
 
 /** Qué no se lleva el celular al instalar la app: las banderas, que son muchas y se guardan a medida que hacen falta, la
- *  vitrina en 3D, que ahí no está, y las fuentes en el formato viejo o de otros alfabetos. */
-const NO_SE_LLEVA = /^sw\.js$|^banderas\/|^assets\/Vitrina-|\.woff$|-(cyrillic|greek|vietnamese)-.*\.woff2$/
+ *  vitrina en 3D, que ahí no está, las fuentes en el formato viejo o de otros alfabetos y las de las pantallas de error
+ *  sueltas, que sin ellas usan las del sistema. */
+const NO_SE_LLEVA = /^sw\.js$|^banderas\/|^letras\/|^assets\/Vitrina-|\.woff$|-(cyrillic|greek|vietnamese)-.*\.woff2$/
 
 /** Deja dist/sw.js: src/sw.js con la lista de archivos de esta compilación y una versión que cambia con cualquiera. */
 function serviceWorker(): Plugin {

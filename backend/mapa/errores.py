@@ -1,4 +1,4 @@
-"""Lo que se ve cuando Django falla."""
+"""Lo que contesta Django cuando falla, si no llega a taparlo pantallas.py: la segunda red."""
 from html import escape
 
 from django.core.exceptions import DisallowedHost

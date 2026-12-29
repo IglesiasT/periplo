@@ -116,6 +116,10 @@ const ESCENARIOS = {
     responder: ({ ruta }) => (ruta.startsWith('/api/') ? json({ detail: 'El servidor falló al responder.' }, 500) : undefined),
     esperar: "document.querySelector('.aviso-datos')?.textContent.includes('se descompuso')",
   },
+  sinCopiaEnElCelular: {
+    responder: ({ ruta }) => (ruta.startsWith('/api/') ? json({ detail: 'No quedó guardado en el teléfono.' }, 504) : undefined),
+    esperar: "document.querySelector('.aviso-datos')?.textContent.includes('durmiendo')",
+  },
   epocaIncompleta: {
     url: '/?anio=1800',
     responder: ({ ruta }) => (ruta === '/api/historia/' ? json([1500, 1800]) : ruta === '/api/historia/1800/' ? json({ anio: 1800 }) : undefined),

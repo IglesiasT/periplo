@@ -2,6 +2,7 @@
 Las pantallas de error de lo que contesta Django: nunca la suya (la amarilla de DEBUG, el "Not Found" pelado ni la de
 DRF), esté DEBUG prendido o no. Las escribe `npm run pantallas` en mapa/paginas_error/ (ver
 frontend/src/pantallas/generar.tsx). Lo que falló sigue saliendo entero en la consola.
+Si fallara esto mismo, queda errores.py: que a otro dispositivo no le llegue el detalle.
 """
 from pathlib import Path
 
@@ -12,10 +13,10 @@ CARPETA = Path(__file__).resolve().parent / 'paginas_error'
 PANTALLAS = {archivo.stem: archivo.read_text(encoding='utf-8') for archivo in CARPETA.glob('*.html')}
 
 DETALLES = {
-    400: 'El servidor no entendió el pedido.',
+    400: 'El servidor no aceptó el pedido. Desde otro dispositivo, su dirección tiene que estar en PERIPLO_HOSTS.',
     403: 'El servidor no dejó pasar este pedido.',
     404: 'No existe.',
-    500: 'El servidor falló al responder. El detalle está en la consola de Django.',
+    500: 'El servidor falló al responder. El detalle está en su consola, en la compu.',
 }
 
 
@@ -47,7 +48,8 @@ class PantallasDeErrorMiddleware:
         if 'text/html' in request.headers.get('Accept', ''):
             nueva = pantalla(str(codigo), respuesta.status_code)
         else:
-            nueva = JsonResponse({'detail': DETALLES[codigo]}, status=respuesta.status_code)
+            nueva = JsonResponse({'detail': DETALLES[codigo]}, status=respuesta.status_code,
+                                 json_dumps_params={'ensure_ascii': False})
         if 'Allow' in respuesta:
             nueva['Allow'] = respuesta['Allow']
         respuesta.close()

@@ -25,7 +25,7 @@ const recargar = (texto: string) => <button type="button" data-recargar="">{text
 const PAGINAS: Record<string, Suelta> = {
   400: {
     escena: 'perdido', titulo: 'No se entendió el pedido', acciones: IR_AL_MAPA,
-    texto: 'Django no lo aceptó. Si entraste desde otro dispositivo, fijate que la dirección esté en PERIPLO_HOSTS, en backend/.env.',
+    texto: 'Django no lo aceptó. Si entraste desde otro dispositivo, fijate que la dirección esté en PERIPLO_HOSTS, en backend/.env, y volvé a prender Django.',
   },
   403: {
     escena: 'perdido', titulo: 'Por acá no se pasa', acciones: IR_AL_MAPA,
