@@ -78,6 +78,8 @@ async function deAPocos(pedidos: (() => Promise<unknown>)[]) {
   }))
 }
 
+const LIMITE = 60_000
+
 class SinConexion extends Error {}
 class SinLugar extends Error {}
 
@@ -88,11 +90,14 @@ function exigirGuardado(respuesta: Response) {
   if (!respuesta.ok && respuesta.status !== 404) throw new Error(`${respuesta.url} respondió ${respuesta.status}`)
 }
 
-async function leer<T>(url: string): Promise<T> {
-  const respuesta = await fetch(url)
+/** Con un límite: un pedido que no termina dejaría la copia a medio renovar para siempre. */
+async function pedirGuardado(url: string, opciones?: RequestInit): Promise<Response> {
+  const respuesta = await fetch(url, { signal: AbortSignal.timeout(LIMITE), ...opciones })
   exigirGuardado(respuesta)
-  return respuesta.json() as Promise<T>
+  return respuesta
 }
+
+const leer = async <T>(url: string) => (await pedirGuardado(url)).json() as Promise<T>
 
 /** Lo que quedó guardado de fotos que ya no existen y de regiones que ya no están en el diario. */
 export function sobrantes(guardadas: string[], fotos: Pick<Foto, 'miniatura'>[], regiones: string[]): string[] {
@@ -113,8 +118,14 @@ async function sacarSobrantes(fotos: Foto[], regiones: string[]) {
 
 /** Instala el service worker y espera a que atienda los pedidos de esta página. */
 async function instalar() {
-  const registro = await navigator.serviceWorker.register('/sw.js')
-  if (navigator.serviceWorker.controller) return
+  const registrando = navigator.serviceWorker.register('/sw.js')
+  if (navigator.serviceWorker.controller) {
+    // Ya atiende: registrarlo es solo buscar una versión nueva, y eso no se espera. Con la compu apagada no termina
+    // nunca, y quedaría trabado todo lo que sigue, también cuando la compu vuelva.
+    registrando.catch(() => undefined)
+    return
+  }
+  const registro = await registrando
   // Instalado pero sin atender esta página (se la recargó salteando la caché): nada de lo que se pida se guardaría.
   if (registro.active) throw new Error('El service worker no atiende esta página')
   await new Promise<void>((listo, fallar) => {
@@ -142,12 +153,12 @@ async function guardarTodo() {
     const regiones = regionesParaLlevar({ viajes, fichas, marcas, sueltas })
     // Los encuadres y las imágenes que ya están guardados los contesta el service worker, sin pedirlos de nuevo.
     await deAPocos([
-      ...regiones.map((codigo) => () => fetch(urlRegion(codigo)).then(exigirGuardado)),
-      ...encuadresParaLlevar({ viajes, logros }, regiones).map((codigos) => () => fetch('/api/encuadre/', {
+      ...regiones.map((codigo) => () => pedirGuardado(urlRegion(codigo))),
+      ...encuadresParaLlevar({ viajes, logros }, regiones).map((codigos) => () => pedirGuardado('/api/encuadre/', {
         method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ codigos }),
-      }).then(exigirGuardado)),
+      })),
       ...[...regiones.map(urlBandera), ...fotos.map((f) => f.miniatura)].filter((url) => url !== null)
-        .map((url) => () => fetch(url).then(exigirGuardado)),
+        .map((url) => () => pedirGuardado(url)),
     ])
     await sacarSobrantes(fotos, regiones)
     cambiar({ lista: 'si' })

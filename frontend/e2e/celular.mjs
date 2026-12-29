@@ -299,7 +299,11 @@ try {
   comprobar('lo que no está guardado lo dice enseguida', await hasta("document.querySelector('#pestania-contenido')?.textContent.includes('No quedó guardado')", 10000),
     await evaluar("document.querySelector('#pestania-contenido')?.textContent"))
   comprobar('y sigue avisando que no hay conexión', await copiaDice('Sin conexión', 1000))
-  // La compu vuelve con la app abierta: se actualiza sola.
+  // La compu vuelve con la app abierta: se actualiza sola. Antes, el navegador busca una versión nueva del service worker
+  // y queda esperando a la compu apagada: eso no la tiene que trabar.
+  await evaluar("void navigator.serviceWorker.register('/sw.js').catch(() => undefined)")
+  await abrir('/?region=JPN')
+  await espera(3000)
   prendida = true
   comprobar('cuando la compu vuelve, se actualiza sola', await hasta(
     "!document.querySelector('.estado-copia')?.textContent.startsWith('Sin conexión') && document.querySelector('.panel h2')?.textContent === 'Japón'", 60000,

@@ -17,6 +17,7 @@ const PACIENCIA = 2000
 const ESPERA_PREGUNTA = 3000
 // Si no está, por un rato se contesta con la copia de entrada, para no esperar lo mismo en cada pedido.
 const TREGUA = 15000
+const LIMITE_IMAGEN = 20000
 let caidaHasta = 0
 
 const espera = (ms) => new Promise((listo) => setTimeout(listo, ms))
@@ -145,6 +146,7 @@ async function imagen(pedido) {
   const cache = await caches.open(IMAGENES)
   const guardada = await cache.match(pedido.url)
   if (guardada) return guardada
-  const respuesta = await fetch(pedido)
+  // Con un límite, por lo mismo que en deLaCompu: colgada, ocupa una conexión.
+  const respuesta = await fetch(pedido, { signal: AbortSignal.timeout(LIMITE_IMAGEN) })
   return respuesta.ok ? guardar(cache, pedido.url, respuesta) : respuesta
 }
